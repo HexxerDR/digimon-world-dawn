@@ -1,0 +1,44 @@
+    .text       start:0x022a4ca0 end:0x022a5740 kind:code align:32
+    .rodata     start:0x022a5740 end:0x022a5790 kind:rodata align:4
+    .ctor       start:0x022a5790 end:0x022a5790 kind:rodata align:4
+    .bss        start:0x022a57a0 end:0x022a57c0 kind:bss align:32
+
+src/ov15/func_022A4CA0.c:
+    complete
+    .text       start:0x022a4ca0 end:0x022a4d00
+
+src/ov15/func_022A4D00.c:
+    complete
+    .text       start:0x022a4d00 end:0x022a4d20
+
+src/ov15/func_022A4D20.c:
+    complete
+    .text       start:0x022a4d20 end:0x022a4eb4
+
+src/ov15/func_022A4EB4.c:
+    complete
+    .text       start:0x022a4eb4 end:0x022a4f5c
+
+src/ov15/func_022A4F5C.c:
+    complete
+    .text       start:0x022a4f5c end:0x022a54f8
+
+src/ov15/func_022A54F8.c:
+    complete
+    .text       start:0x022a54f8 end:0x022a5540
+
+src/ov15/func_022A5540.c:
+    complete
+    .text       start:0x022a5540 end:0x022a5638
+
+src/ov15/func_022A5638.c:
+    complete
+    .text       start:0x022a5638 end:0x022a5690
+
+src/ov15/func_022A5690.c:
+    complete
+    .text       start:0x022a5690 end:0x022a56dc
+
+src/ov15/func_022A56DC.c:
+    complete
+    .text       start:0x022a56dc end:0x022a5740

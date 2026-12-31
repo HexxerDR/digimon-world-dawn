@@ -1,0 +1,15 @@
+# Names of variables and flags in the script files. kind | number | name | evidence (function of the game that shows it)
+# Variables: number 0 = 0x8009, the first of the 64 variables of all scripts (0214B048). v2 and v_touched mean the same.
+var | 2 | v_touched | 0x800B: command 33 (0203FBE8) runs the script of this area, or from 100 of this character
+var | 3 | v_area_main | 0x800C: command 34 (0203FC64) puts the player into this area of the main screen
+var | 4 | v_area | 0x800D: command 48 (020402D8) stores the area of arrival, command 35 (0203FDC0) uses it
+var | 9 | v_mode | 0x8012: 0x13 before a menu (command 186), 1 when the map is back (task 02045310), 2 = the player walks (021FE6C8, command 189)
+var | 10 | v_answer | 0x8013: answer of the questions 178 and 342 (02044B50, 02044E64), -1 = none
+var | 18 | v_battle | 0x801B: result of the battle (commands 212 to 214)
+var | 22 | v_notice | 0x801F: answer of the notice window (command 246, 020468B8)
+var | 23 | v_menu | 0x8020: number of the menu (commands 186, 187, 211), result of the save screen (command 234)
+var | 24 | v_farm | 0x8021: number of the farm (commands 289, 294)
+var | 26 | v_quest | 0x8023: quest that runs, -1 = none (021FAC64)
+var | 27 | v_destination | 0x8024: place chosen on the map (command 339, 020495D8), -1 = none
+flag | 0xc1d | f_sub_stopped | while it is on, the commands ending in _sub do nothing (0202EAFC(0xc1d) in their handlers)
+flag | 0xbb9 | f_areas_off | on with command 50 (022049A0), off with 02204968: the areas of the sub screen do not work

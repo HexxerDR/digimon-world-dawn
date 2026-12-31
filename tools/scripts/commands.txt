@@ -1,0 +1,402 @@
+# The commands of the event scripts: the 385 entries of the table 0211DAE4 (arm9), read by disasm.py and asm.py.
+# number | name | state | operands | flow | handler | reads | evidence
+#   state   PROVEN = our C of the handler shows it, GUESS = the name is a guess, NONE = no name yet, only what the handler calls
+#   operands name:type in the order of the ROM ("char" = char:char). Types:
+#     num s8 const        number with sign; unum u8 without; hex chex in hex; const and chex cannot be a variable
+#     flag                number of a flag of the save data; msg = text, file * 100 + entry of MSG.PAK; char = slot of a map
+#     item                character, 0 = player; item = number of an item
+#     word hex32          32 bits; flagstate = flag:on or flag:off; flagstates = any number of them
+#     reg                 register r0 to r7 of the thread ([r2] = the register whose number is in r2); regopt = or none
+#     var                 variable v0 to v63 of all scripts; regcmp, varcmp = comparison like r3 == 5
+#     jump back           label in front of us / behind us (16 bits, halfwords); script = label (32 bits from the start of the file)
+#     script0 scriptword  script or none; mapscript = label that must stand in maps.txt; cases = number: script, ...
+#     only3               this operand is there only when the first one is 3
+#   flow    stop = the command behind it is not run; null = the table has no handler, the game would crash
+#   reads   halfwords behind the number of the command (+ = more, by the count in the command)
+# _main and _sub: the same for the characters, map, sprites and texts of the main and the sub screen. Most commands
+# ending in _sub do nothing while the flag 0xc1d is on.
+  0 | goto_back                 | PROVEN | label:back                                                             | stop | 0203EC60 | 1   | pc - *pc; the thread goes on there in the next frame (0203EC50)
+  1 | goto_next_frame           | PROVEN | label:jump                                                             | stop | 0203EC7C | 1   | pc + *pc; the thread goes on there in the next frame (0203EC50)
+  2 | call                      | PROVEN | script                                                                 |      | 0203ED54 | 2   | 02049774 keeps the place on the stack (4 deep) and goes to the script
+  3 | return                    | PROVEN | -                                                                      | stop | 0203ED70 | 0   | pc = stack[0], the stack moves up
+  4 | goto_script               | PROVEN | script                                                                 | stop | 0203ED98 | 2   | pc = SCRIPT_AT(script)
+  5 | wait                      | PROVEN | frames:num                                                             |      | 0203EDF8 | 1   | 0203E960(thread, frames): waits so many frames, below 0 until something lets it go on
+  6 | goto_unless_flag          | PROVEN | label:jump flag:flagstate                                              |      | 0203EEE4 | 2   | 0202EAFC(flag) == state goes on, else pc += pc[0]
+  7 | goto                      | PROVEN | label:jump                                                             | stop | 0203ED40 | 1   | pc += pc[0]
+  8 | set_random                | PROVEN | below:unum                                                             |      | 0203EE20 | 1   | t->random = random number below n (02082090)
+  9 | flag_on                   | PROVEN | flag                                                                   |      | 0203EE74 | 1   | 0202EA00 sets the bit in the flags of the save data
+ 10 | flag_off                  | PROVEN | flag                                                                   |      | 0203EE84 | 1   | 0202EA98 clears the bit in the flags of the save data
+ 11 | thread_bit_on             | PROVEN | bit:const                                                              |      | 0203EE94 | 1   | 0202BD2C(bit, t->bits)
+ 12 | thread_bit_off            | PROVEN | bit:const                                                              |      | 0203EEBC | 1   | 0202BD68(bit, t->bits)
+ 13 | goto_unless_thread_bit    | PROVEN | label:jump bit:num state:const                                         |      | 0203EF38 | 3   | 0202BDAC(bit, t->bits) == state goes on, else pc += pc[0]
+ 14 | music                     | PROVEN | music:num                                                              |      | 0203EF74 | 1   | 0204BECC: next piece of music; 9999 = music ends (0204BF00)
+ 15 | sound                     | PROVEN | sound:num                                                              |      | 0203EF9C | 1   | 0204BFA4: next sound; below 0 = the sound ends (0204BFC4)
+ 16 | reg_inc                   | PROVEN | reg                                                                    |      | 0203EFC0 | 1   | regs[i]++
+ 17 | reg_dec                   | PROVEN | reg                                                                    |      | 0203F060 | 1   | regs[i]--
+ 18 | reg_add                   | PROVEN | reg value:num                                                          |      | 0203EFE4 | 2   | regs[i] += v
+ 19 | reg_neg                   | PROVEN | reg                                                                    |      | 0203F014 | 1   | regs[i] = -regs[i]
+ 20 | reg_sub                   | PROVEN | reg value:num                                                          |      | 0203F034 | 2   | regs[i] = regs[i] - v
+ 21 | reg_set                   | PROVEN | reg value:num                                                          |      | 0203F084 | 2   | regs[i] = v
+ 22 | goto_unless_reg           | PROVEN | label:jump test:regcmp                                                 |      | 0203F0A8 | 3   | high byte 0 to 5: == < > <= >= !=; not true: pc += pc[0]
+ 23 | goto_unless_keys          | PROVEN | label:jump keys:chex                                                   |      | 0203F1C8 | 2   | 0x0000 held, 0x1000 pressed, 0x2000 repeated, 0x3000 pressed twice, 0x4000 let go (020808B8); 0x8000 = exactly these (never true with 0x2000, ROM bug)
+ 24 | end                       | PROVEN | -                                                                      | stop | 0203F2C8 | 0   | waits until the path of the sprite is done, then 0203E7D4 ends the thread and its children
+ 25 | cmd_025                   | NONE   | kind:num                                                               |      | 0203F360 | 1   | calls 0211DA7C[kind]: 0202E7A8 (empty), 022A6648 and 022A4CA0 (tasks of ov17), 0202E7AC
+ 26 | area_set_main             | PROVEN | area:unum left:num top:num right:num bottom:num sides:hex script:scriptword |      | 0203F628 | 8   | 022046CC fills 022174D4[area] (tiles; 0xffff = next free one); the script is not used
+ 27 | area_set_sub              | PROVEN | area:unum left:num top:num right:num bottom:num sides:hex script:script0 |      | 0203F6A8 | 8   | 02204760 fills 02217394[area] (tiles); the script (0214B0C8) runs when the player is there; sides: 1 up 2 left 4 down 8 right, 0x10 = with button A
+ 28 | char_new_main             | PROVEN | kind:unum x:num y:num palette:unum flags:hex32                         |      | 0203F74C | 6   | 02060560: new character in the last free slot; kind from 10000 = the Digimon with this place in the list
+ 29 | char_new_sub              | PROVEN | kind:unum x:num y:num palette:unum flags:hex32                         |      | 0203F7DC | 6   | 02060A74: as char_new_main
+ 30 | char_set_main             | PROVEN | kind:unum x:num y:num palette:unum flags:hex32 char                    |      | 0203F880 | 7   | 02060F88: new character in the given slot; palette = row of its colors (e->palette, +0x8C; row 0x2F is the shadow)
+ 31 | char_set_sub              | PROVEN | kind:unum x:num y:num palette:unum flags:hex32 char                    |      | 0203F934 | 7   | 0206143C: as char_set_main
+ 32 | cmd_032                   | NONE   | -                                                                      | null | -        | 0   | no handler in the table
+ 33 | call_touched              | PROVEN | -                                                                      |      | 0203FBE8 | 0   | variable 0x800B: below 100 the script of this area (0214B0C8), from 100 of this character (0214B148); then the variable is -1
+ 34 | player_set_main           | PROVEN | x:num y:num                                                            |      | 0203FC64 | 2   | 02060F88 puts character 0 at x, y; -1, -1 = in the middle of the area in variable 0x800C
+ 35 | player_set_sub            | PROVEN | x:num y:num                                                            |      | 0203FDC0 | 2   | 0206143C puts character 0 at x, y; -1, -1 = in the middle of the area in variable 0x800D
+ 36 | party_set_main            | PROVEN | -                                                                      |      | 0203FF34 | 0   | the first three Digimon of the party (02032EAC) as characters 1 to 3 behind the player
+ 37 | party_set_sub             | PROVEN | -                                                                      |      | 02040054 | 0   | the first three Digimon of the party (02032EAC) as characters 1 to 3 behind the player
+ 38 | var_set                   | PROVEN | var value:num                                                          |      | 02041CF0 | 2   | 0203E8EC(var, v)
+ 39 | wait_var                  | PROVEN | var value:num                                                          |      | 02041D24 | 2   | repeats every frame until the variable has the value
+ 40 | var_add                   | PROVEN | var value:num                                                          |      | 02041D84 | 2   | 0214B048[var] += v
+ 41 | var_sub                   | PROVEN | var value:num                                                          |      | 02041DCC | 2   | 0214B048[var] -= v
+ 42 | goto_unless_var           | PROVEN | label:jump test:varcmp                                                 |      | 02041E14 | 3   | high digit 0 to 5: == < > <= >= !=; not true: pc += pc[0]
+ 43 | goto_unless_var_and       | PROVEN | label:jump var:chex value:num                                          |      | 02041F4C | 3   | (v & variable) != 0 goes on; ROM bug: the number is cut to 12 bits, the place is wrong
+ 44 | goto_unless_var_or        | PROVEN | label:jump var:chex value:num                                          |      | 02041FB0 | 3   | (v | variable) != 0 goes on; ROM bug as in 43
+ 45 | goto_if_var               | PROVEN | label:jump var:chex value:num                                          |      | 02042014 | 3   | v == variable: pc += pc[0]; ROM bug as in 43
+ 46 | map_end_main              | PROVEN | -                                                                      |      | 020402A8 | 0   | 02203660 ends the tasks of the characters and of the map, black background
+ 47 | map_end_sub               | PROVEN | -                                                                      |      | 020402C0 | 0   | 02203688 ends the tasks of the characters and of the map, black background
+ 48 | goto_map                  | PROVEN | script:mapscript area:unum                                             | stop | 020402D8 | 3   | 022036B0: number of the map = place of the script in the table; area goes to variable 0x800D; pc = script
+ 49 | areas_off_main            | PROVEN | -                                                                      |      | 0203FC48 | 0   | 0220498C: 02217344 = 0 (places on, main screen)
+ 50 | areas_off_sub             | PROVEN | -                                                                      |      | 0203FC54 | 0   | 022049A0: 02217345 = 0 (places on, sub screen), flag 0xbb9 on
+ 51 | char_wander_main          | PROVEN | char width:num height:num                                              |      | 02040324 | 3   | 020641B4: action 4, walks about in a box around its place
+ 52 | char_wander_sub           | PROVEN | char width:num height:num                                              |      | 02040360 | 3   | 02064224: action 4, walks about in a box around its place
+ 53 | char_wander_stop_main     | PROVEN | char                                                                   |      | 020403B4 | 1   | 02064294: wander.stopped = 1
+ 54 | char_wander_stop_sub      | PROVEN | char                                                                   |      | 020403CC | 1   | 020642B0: wander.stopped = 1
+ 55 | char_wander_go_main       | PROVEN | char                                                                   |      | 020403FC | 1   | 020642CC: wander.stopped = 0
+ 56 | char_wander_go_sub        | PROVEN | char                                                                   |      | 02040414 | 1   | 020642E8: wander.stopped = 0
+ 57 | char_wander_end_main      | PROVEN | char                                                                   |      | 02040444 | 1   | 02064304: action = 0
+ 58 | char_wander_end_sub       | PROVEN | char                                                                   |      | 0204045C | 1   | 0206431C: action = 0
+ 59 | char_walk_main            | PROVEN | char mode:u8 x:num y:num speed:s8                                      |      | 0204048C | 5   | 02064800: walks to x, y; mode 0 = eight directions, 1 = straight; speed -1 = there at once
+ 60 | char_walk_sub             | PROVEN | char mode:u8 x:num y:num speed:s8                                      |      | 020404F8 | 5   | 0206486C: walks to x, y; mode 0 = eight directions, 1 = straight; speed -1 = there at once
+ 61 | wait_walk_main            | PROVEN | char                                                                   |      | 02040AB8 | 1   | repeats until 0206501C: action is not 5 (walk)
+ 62 | wait_walk_sub             | PROVEN | char                                                                   |      | 02040AF0 | 1   | repeats until 02065048: action is not 5 (walk)
+ 63 | camera_to_char_main       | PROVEN | char speed:num                                                         |      | 02040B40 | 2   | 020667E4 moves the map of the screen to the character; -1 = at once
+ 64 | camera_to_char_sub        | PROVEN | char speed:num                                                         |      | 02040B6C | 2   | 020669C4 moves the map of the screen to the character; -1 = at once
+ 65 | camera_free_main          | GUESS  | char                                                                   |      | 02040BB0 | 1   | 02066BA4 clears bit 2 of the character and stops the movement of the map
+ 66 | camera_free_sub           | GUESS  | char                                                                   |      | 02040BC8 | 1   | 02066BDC clears bit 2 of the character and stops the movement of the map
+ 67 | path_begin_main           | PROVEN | char loops:num list:u8                                                 |      | 02040D74 | 3   | 020650D0: the character runs a list of path commands (02173DC0); loops -1 = for ever
+ 68 | path_begin_sub            | PROVEN | char loops:num list:u8                                                 |      | 02040DB0 | 3   | 02065130: the character runs a list of path commands (02173DC0); loops -1 = for ever
+ 69 | wait_path_main            | PROVEN | char                                                                   |      | 02040E4C | 1   | repeats until 0206550C: action is not 6 (list)
+ 70 | wait_path_sub             | PROVEN | char                                                                   |      | 02040E84 | 1   | repeats until 02065538: action is not 6 (list)
+ 71 | path_end_main             | PROVEN | -                                                                      |      | 02040ED4 | 0   | 02065564 writes the end mark -1 of the list
+ 72 | path_end_sub              | PROVEN | -                                                                      |      | 02040EE0 | 0   | 020655C0 writes the end mark -1 of the list
+ 73 | path_walk_main            | PROVEN | mode:num x:num y:num speed:num                                         |      | 02040F00 | 4   | 0206561C writes 0 = walk to x, y; speed from 1000: 02065784 writes 11
+ 74 | path_walk_sub             | PROVEN | mode:num x:num y:num speed:num                                         |      | 02040F78 | 4   | 020656D0 writes 0 = walk to x, y; speed from 1000: 02065840 writes 11
+ 75 | path_walk_by_main         | PROVEN | mode:num dx:num dy:num speed:s8                                        |      | 02041008 | 4   | 020658FC writes 1 = walk to its place now + dx, dy
+ 76 | path_walk_by_sub          | PROVEN | mode:num dx:num dy:num speed:s8                                        |      | 02041058 | 4   | 020659C0 writes 1 = walk to its place now + dx, dy
+ 77 | path_wait_walk_main       | PROVEN | -                                                                      |      | 020410C0 | 0   | 02065A84 writes 2 = until the walk is done
+ 78 | path_wait_walk_sub        | PROVEN | -                                                                      |      | 020410CC | 0   | 02065AD4 writes 2 = until the walk is done
+ 79 | path_wait_main            | PROVEN | frames:num                                                             |      | 020410EC | 1   | 02065B24 writes 3 = wait
+ 80 | path_wait_sub             | PROVEN | frames:num                                                             |      | 020410FC | 1   | 02065B88 writes 3 = wait
+ 81 | path_sides_main           | PROVEN | sides:num                                                              |      | 02041128 | 1   | 02065BEC writes 4 = 02062A64, direction from bits: 1 up 2 left 4 down 8 right
+ 82 | path_sides_sub            | PROVEN | sides:u8                                                               |      | 0204113C | 1   | 02065C50 writes 4 = 02062A64, direction from bits: 1 up 2 left 4 down 8 right
+ 83 | path_turn_on_main         | PROVEN | -                                                                      |      | 02041168 | 0   | 02065CB4 writes 5 = bit 0x4000 off, the direction follows the walk
+ 84 | path_turn_on_sub          | PROVEN | -                                                                      |      | 02041174 | 0   | 02065D04 writes 5 = bit 0x4000 off, the direction follows the walk
+ 85 | path_turn_off_main        | PROVEN | -                                                                      |      | 02041194 | 0   | 02065D54 writes 6 = bit 0x4000 on, the direction stays
+ 86 | path_turn_off_sub         | PROVEN | -                                                                      |      | 020411A0 | 0   | 02065DA4 writes 6 = bit 0x4000 on, the direction stays
+ 87 | path_dir_main             | PROVEN | dir:num                                                                |      | 020411C0 | 1   | 02065DF4 writes 7 = 02062B9C, direction
+ 88 | path_dir_sub              | PROVEN | dir:num                                                                |      | 020411D0 | 1   | 02065E58 writes 7 = 02062B9C, direction
+ 89 | path_anim_on_main         | PROVEN | -                                                                      |      | 020411FC | 0   | 02065EBC writes 8 = bit 0x8000 off, the picture moves
+ 90 | path_anim_on_sub          | PROVEN | -                                                                      |      | 02041208 | 0   | 02065F0C writes 8 = bit 0x8000 off, the picture moves
+ 91 | path_anim_off_main        | PROVEN | -                                                                      |      | 02041228 | 0   | 02065F5C writes 9 = bit 0x8000 on, the picture stands
+ 92 | path_anim_off_sub         | PROVEN | -                                                                      |      | 02041234 | 0   | 02065FAC writes 9 = bit 0x8000 on, the picture stands
+ 93 | path_frame_main           | PROVEN | frame:num                                                              |      | 02041254 | 1   | 02065FFC writes 10 = 02062B8C, frame
+ 94 | path_frame_sub            | PROVEN | frame:num                                                              |      | 02041264 | 1   | 02066060 writes 10 = 02062B8C, frame
+ 95 | char_turn_on_main         | PROVEN | char                                                                   |      | 02041290 | 1   | 02066C14 clears 0x4000: the direction follows the walk (02062BB4)
+ 96 | char_turn_on_sub          | PROVEN | char                                                                   |      | 020412A8 | 1   | 02066C24 clears 0x4000: the direction follows the walk (02062BB4)
+ 97 | char_turn_off_main        | PROVEN | char                                                                   |      | 020412D8 | 1   | 02066C34 sets 0x4000: the direction stays during a walk
+ 98 | char_turn_off_sub         | PROVEN | char                                                                   |      | 020412F0 | 1   | 02066C44 sets 0x4000: the direction stays during a walk
+ 99 | char_dir_main             | PROVEN | char dir:num                                                           |      | 02041320 | 2   | 02062B9C: c->dir, 0 to 7, 8 to 15 when it walks
+100 | char_dir_sub              | PROVEN | char dir:num                                                           |      | 0204135C | 2   | 02062B9C: c->dir, 0 to 7, 8 to 15 when it walks
+101 | char_anim_on_main         | PROVEN | char                                                                   |      | 020413AC | 1   | 02066C54 clears 0x8000: the picture moves
+102 | char_anim_on_sub          | PROVEN | char                                                                   |      | 020413C4 | 1   | 02066C64 clears 0x8000: the picture moves
+103 | char_anim_off_main        | PROVEN | char                                                                   |      | 020413F4 | 1   | 02066C74 sets 0x8000: the picture stands
+104 | char_anim_off_sub         | PROVEN | char                                                                   |      | 0204140C | 1   | 02066C84 sets 0x8000: the picture stands
+105 | char_frame_main           | PROVEN | char frame:num                                                         |      | 0204143C | 2   | 02062B8C: c->frame
+106 | char_frame_sub            | PROVEN | char frame:num                                                         |      | 02041478 | 2   | 02062B8C: c->frame
+107 | char_action_on_main       | PROVEN | char                                                                   |      | 020414C8 | 1   | 02066C94 clears 0x10000: what it does by itself goes on (02062C6C)
+108 | char_action_on_sub        | PROVEN | char                                                                   |      | 020414E0 | 1   | 02066CA4 clears 0x10000: what it does by itself goes on
+109 | char_action_off_main      | PROVEN | char                                                                   |      | 02041510 | 1   | 02066CB4 sets 0x10000: it stands still (020639B4)
+110 | char_action_off_sub       | PROVEN | char                                                                   |      | 02041528 | 1   | 02066CC4 sets 0x10000: it stands still (020639B4)
+111 | char_show_main            | PROVEN | char                                                                   |      | 02041558 | 1   | 02066CD4 clears 0x1000: it is drawn
+112 | char_show_sub             | PROVEN | char                                                                   |      | 02041570 | 1   | 02066CE4 clears 0x1000: it is drawn
+113 | char_hide_main            | PROVEN | char                                                                   |      | 020415A0 | 1   | 02066CF4 sets 0x1000: it is not drawn
+114 | char_hide_sub             | PROVEN | char                                                                   |      | 020415B8 | 1   | 02066D04 sets 0x1000: it is not drawn
+115 | char_solid_on_main        | PROVEN | char                                                                   |      | 020415E8 | 1   | 02066D14 clears 0x20000: the map and others stop it
+116 | char_solid_on_sub         | PROVEN | char                                                                   |      | 02041600 | 1   | 02066D24 clears 0x20000: the map and others stop it
+117 | char_solid_off_main       | PROVEN | char                                                                   |      | 02041630 | 1   | 02066D34 sets 0x20000: nothing stops it
+118 | char_solid_off_sub        | PROVEN | char                                                                   |      | 02041648 | 1   | 02066D60 sets 0x20000: nothing stops it
+119 | char_walk_by_main         | PROVEN | char mode:u8 dx:num dy:num speed:s8                                    |      | 0204057C | 5   | 020648D8: walks to its place + dx, dy
+120 | char_walk_by_sub          | PROVEN | char mode:u8 dx:num dy:num speed:s8                                    |      | 020405E8 | 5   | 02064960: walks to its place + dx, dy
+121 | char_walk_to_char_main    | PROVEN | char mode:u8 goal:unum speed:s8                                        |      | 0204066C | 4   | 02064800 with the place of character goal
+122 | char_walk_to_char_sub     | PROVEN | char mode:u8 goal:unum speed:s8                                        |      | 020406E4 | 4   | 0206486C with the place of character goal
+123 | char_remove_main          | PROVEN | char                                                                   |      | 0203FB9C | 1   | 02061CA8 takes the character away
+124 | char_remove_sub           | PROVEN | char                                                                   |      | 0203FBB4 | 1   | 02061D5C takes the character away
+125 | back_color_main           | PROVEN | red:unum green:unum blue:unum                                          |      | 02041708 | 3   | color 0 of the palette (0204CBA0 with 0x4000), 0 to 31 each
+126 | back_color_sub            | PROVEN | red:unum green:unum blue:unum                                          |      | 02041760 | 3   | color 0 of the palette (0204CBB4 with 0x4000), 0 to 31 each
+127 | char_map_priority_main    | PROVEN | char place:unum                                                        |      | 020417D4 | 2   | 02066DCC: priority from the map: 4 = its number + 1, 3 = its number, 2 = its number - 1
+128 | char_map_priority_sub     | PROVEN | char place:unum                                                        |      | 02041804 | 2   | 02066E84: priority from the map: 4 = its number + 1, 3 = its number, 2 = its number - 1
+129 | char_order_main           | PROVEN | char order:unum                                                        |      | 02041908 | 2   | 02066F3C: order between the characters when they are drawn (020752F8)
+130 | char_order_sub            | PROVEN | char order:unum                                                        |      | 02041938 | 2   | 02066F54: order between the characters when they are drawn (020752F8)
+131 | reg_random                | PROVEN | reg below:num                                                          |      | 02042088 | 2   | regs[i] = random number below n (02082090)
+132 | cmd_132                   | NONE   | number:num mode:num                                                    |      | 020420B0 | 2   | 020505F8(number, 0xffff, 0xffff, mode, 0), waits until it is gone (02050C6C)
+133 | char_icon_main            | PROVEN | kind:num char:num                                                      |      | 020421F8 | 2   | sprite 0xe2, sequence kind, at the upper right of the character for 70 frames; kind + 0x100 = does not wait
+134 | cmd_134                   | NONE   | number:num mode:num id:num                                             |      | 02042128 | 3   | 020505F8(number, 0xffff, 0xffff, mode, id + 1), waits until it is gone (02050C6C)
+135 | start                     | PROVEN | script                                                                 |      | 02042434 | 2   | 0203E6CC: a new thread runs the script
+136 | start_address             | PROVEN | script:word reg                                                        |      | 02042474 | 3   | 0203E6CC with the number itself as address (ROM bug or debug), regs[i] = number of the thread
+137 | start_child               | PROVEN | script                                                                 |      | 020424A8 | 2   | a new thread in the first free place of the children
+138 | start_child_at            | PROVEN | script child:num                                                       |      | 02042520 | 3   | a new thread as child k; it shares the sprites
+139 | wait_child                | PROVEN | child:num                                                              |      | 020425D0 | 1   | repeats until children[k] is free
+140 | wait_thread               | PROVEN | thread:num                                                             |      | 02042604 | 1   | repeats until the thread has ended (0203E924)
+141 | fade_in_main              | PROVEN | -                                                                      |      | 02042638 | 0   | 0204CCA4: from black to the colors of the palettes, interval 0, step 4
+142 | fade_in_sub               | PROVEN | -                                                                      |      | 0204264C | 0   | 0204CD00: from black to the colors of the palettes, interval 0, step 4
+143 | fade_out_main             | PROVEN | -                                                                      |      | 02042780 | 0   | 0204CD5C: to black, interval 0, step 4
+144 | fade_out_sub              | PROVEN | -                                                                      |      | 02042798 | 0   | 0204CDB4: to black, interval 0, step 4
+145 | wait_fade_main            | PROVEN | -                                                                      |      | 02042AF8 | 0   | repeats until 0204CF78(-1) == 0: no color fade runs
+146 | wait_fade_sub             | PROVEN | -                                                                      |      | 02042B4C | 0   | repeats until 0204CF8C(-1) == 0: no color fade runs
+147 | char_walk_to_area_main    | PROVEN | char mode:u8 area:unum speed:s8                                        |      | 02040764 | 4   | 02064800 with the middle of the area (022047F4)
+148 | char_walk_to_area_sub     | PROVEN | char mode:u8 area:unum speed:s8                                        |      | 0204085C | 4   | 0206486C with the middle of the area (022048A4)
+149 | cmd_149                   | NONE   | value:unum                                                             |      | 02041980 | 1   | 0218A4A0.id = v (0xffff = none)
+150 | cmd_150                   | NONE   | value:unum                                                             |      | 02041998 | 1   | 0218A504.id = v (0xffff = none)
+151 | path_stop_main            | PROVEN | char                                                                   |      | 02040E04 | 1   | 020660C4: action 6 (list) becomes 0
+152 | path_stop_sub             | PROVEN | char                                                                   |      | 02040E1C | 1   | 020660E0: action 6 (list) becomes 0
+153 | box_open_main             | PROVEN | at:num                                                                 |      | 02042BA0 | 1   | message box; at = character who speaks, below 0 = fixed place -1 - at of 021181D4 (0205093C)
+154 | box_open_sub              | PROVEN | at:num                                                                 |      | 02042C20 | 1   | message box; at = character who speaks, below 0 = fixed place -1 - at (02050A04)
+155 | box_close_main            | PROVEN | -                                                                      |      | 02042DD0 | 0   | the message box ends, waits until it is gone
+156 | box_close_sub             | PROVEN | -                                                                      |      | 02042E40 | 0   | the message box ends, waits until it is gone
+157 | say_main                  | PROVEN | msg name:num                                                           |      | 02046EF8 | 2   | text in the open box (0203D390, 0203D40C), name and face of name (020438B4, 020306EC); waits until it is read
+158 | say_sub                   | PROVEN | msg name:num                                                           |      | 02046FA0 | 2   | text in the open box (0203D390, 0203D40C), name and face of name (020438B4, 020306EC); waits until it is read
+159 | wait_keys                 | PROVEN | keys:hex                                                               |      | 02043E5C | 1   | repeats until one of the buttons is pressed (02080ABC)
+160 | child_wait                | PROVEN | child:unum                                                             |      | 02043ECC | 1   | 0203E950: child k waits for ever
+161 | child_go                  | PROVEN | child:unum                                                             |      | 02043EEC | 1   | 0203EBC4: child k goes on
+162 | color_effects_stop_main   | PROVEN | -                                                                      |      | 02043F0C | 0   | 0204D094(-1): bit 7 of the palette effects; ROM bug: it tests for 0xff, not -1
+163 | color_effects_stop_sub    | PROVEN | -                                                                      |      | 02043F1C | 0   | 0204D0A8(-1): bit 7 of the palette effects; ROM bug: it tests for 0xff, not -1
+164 | color_effects_go_main     | PROVEN | -                                                                      |      | 02043F2C | 0   | 0204D108(-1): all palette effects go on
+165 | color_effects_go_sub      | PROVEN | -                                                                      |      | 02043F3C | 0   | 0204D11C(-1): all palette effects go on
+166 | goto_unless_flags         | PROVEN | label:jump flags:flagstates                                            |      | 02043F4C | 2+  | all flags have their state: goes on, else pc += pc[0]
+167 | goto_unless_any_flag      | PROVEN | label:jump flags:flagstates                                            |      | 02043FC8 | 2+  | one of the flags has its state: goes on, else pc += pc[0]
+168 | sprite_main               | PROVEN | sprite:unum x:num y:num palette:unum order:unum priority:unum          |      | 02044048 | 6   | 0207A944: sprite of the thread; palette = place of its colors (0207B7B4); 10000 to 12000 = 11000 + place on the map
+169 | sprite_sub                | PROVEN | sprite:unum x:num y:num palette:unum order:unum priority:unum          |      | 020441C4 | 6   | 0207AAA8: sprite of the thread; palette = place of its colors (0207B7B4); 10000 to 12000 = 11000 + place on the map
+170 | sprite_move               | PROVEN | x:num y:num                                                            |      | 02044334 | 2   | 0207C37C, 0207C3C8; 10000 to 12000 = 11000 + place on the map
+171 | sprite_move_by            | PROVEN | dx:num dy:num                                                          |      | 02044498 | 2   | 0207C37C, 0207C3C8 with its place + dx, dy
+172 | sprite_remove             | PROVEN | -                                                                      |      | 02044514 | 0   | 0207AC54, 0207AD14
+173 | sprite_path               | PROVEN | x1:num y1:num x2:num y2:num frames:num                                 |      | 02044568 | 5   | 0202BDEC: curve over point 1 to point 2; frames + 0x100 / 0x200 = point 1 / 2 from its place; waits
+174 | sprite_anim               | PROVEN | anim:unum loops:num                                                    |      | 0204470C | 2   | 0207C034, 0207C078: sequence, how often (-1 = for ever)
+175 | wait_sprite_gone          | PROVEN | -                                                                      |      | 02044828 | 0   | repeats while the thread has a sprite on the main screen
+176 | sprite_forget             | PROVEN | -                                                                      |      | 02044854 | 0   | the thread has no sprite any more, the picture stays
+177 | goto_if_reg               | PROVEN | label:jump reg value:num                                               |      | 0203EC98 | 3   | v == regs[i]: pc += pc[0], the thread goes on there in the next frame
+178 | ask_two                   | PROVEN | answer1:msg answer2:msg flags:num                                      |      | 02044918 | 3   | 0202D01C: two answers on the sub screen, answer in variable 0x8013 (0, 1, -1); flags: 2 = starts at the second
+179 | digimon_new               | PROVEN | species:unum level:num                                                 |      | 020419C8 | 2   | 02030C64: new Digimon, into the party (02033000), with this level
+180 | item_add                  | PROVEN | item:num                                                               |      | 02041B58 | 1   | 0205ECC8(item, 1), its name goes into the first text variable (0203DB84)
+181 | goto_unless_item_fits     | PROVEN | label:jump item:num                                                    |      | 02041BFC | 2   | 0205EE2C(item, 1) == 1 goes on: there is room for it
+182 | goto_unless_item          | PROVEN | label:jump item:num owned:num                                          |      | 02041C54 | 3   | 0205EF5C(item): owned 0 = goes on without it, else goes on with it
+183 | char_walk_near_char_main  | PROVEN | char mode:u8 goal:unum dx:num dy:num speed:s8                          |      | 0204096C | 6   | 02064800 with the place of character goal + dx, dy
+184 | char_walk_near_char_sub   | PROVEN | char mode:u8 goal:unum dx:num dy:num speed:s8                          |      | 02040A08 | 6   | 0206486C with the place of character goal + dx, dy
+185 | cmd_185                   | NONE   | -                                                                      |      | 02045A5C | 0   | task 02045A94: the map ends, the menu 02039204 runs, the map comes back
+186 | menu_1                    | PROVEN | -                                                                      |      | 020454F8 | 0   | variable 0x8012 = 0x13, 0x8020 = 1, the thread waits for ever
+187 | menu_2                    | PROVEN | kind:num                                                               |      | 02045C34 | 1   | 021F81D0 = kind, variable 0x8012 = 0x13, 0x8020 = 2
+188 | cmd_188                   | NONE   | -                                                                      | null | -        | 0   | no handler in the table
+189 | control_off               | GUESS  | -                                                                      |      | 02045D14 | 0   | areas off, flags 0xc2c 0xc2d 0xc21 on, characters 1 to 3 stand still, nothing stops the player
+190 | control_on_main           | GUESS  | -                                                                      |      | 02045DE0 | 0   | areas on, flags 0xc2c 0xc2d 0xc21 off, characters 0 to 3 as before
+191 | control_on_sub            | GUESS  | -                                                                      |      | 02045E34 | 0   | areas on, flags 0xc2c 0xc2d 0xc21 off, characters 0 to 3 as before
+192 | char_icon_sub             | PROVEN | kind:num char:num                                                      |      | 020422AC | 2   | sprite 0xe2, sequence kind, at the upper right of the character for 70 frames; kind + 0x100 = does not wait
+193 | camera_move_main          | PROVEN | x:num y:num speed:num                                                  |      | 02040BF8 | 3   | 02203818 moves the map of the screen to x, y; -1 = at once
+194 | camera_move_sub           | PROVEN | x:num y:num speed:num                                                  |      | 02040C30 | 3   | 022039EC moves the map of the screen to x, y; -1 = at once
+195 | camera_move_by_main       | PROVEN | dx:num dy:num speed:num                                                |      | 02040C80 | 3   | 02203BC0: its place + dx, dy
+196 | camera_move_by_sub        | PROVEN | dx:num dy:num speed:num                                                |      | 02040CB8 | 3   | 02203CF0: its place + dx, dy
+197 | wait_camera_main          | PROVEN | -                                                                      |      | 02040D08 | 0   | repeats until 02203EA0: the map stands
+198 | wait_camera_sub           | PROVEN | -                                                                      |      | 02040D34 | 0   | repeats until 02203EC4: the map stands
+199 | cmd_199                   | NONE   | value:num                                                              |      | 02044EB0 | 1   | loads the menus (0202A610 with 3), task 02286BD8(v), stops the scripts
+200 | cmd_200                   | NONE   | -                                                                      |      | 02044F04 | 0   | ends the task of command 199 (02286C44); with flag 0xbbd: flag 0xbbb on and again
+201 | nop_201                   | PROVEN | -                                                                      |      | 02044F5C | 0   | empty handler
+202 | nop_202                   | PROVEN | -                                                                      |      | 02044F60 | 0   | empty handler
+203 | char_blink_red_main       | PROVEN | char:num                                                               |      | 02044F90 | 1   | 020660FC with the color 0x0421
+204 | char_blink_red_sub        | PROVEN | char:num                                                               |      | 02044FA8 | 1   | 02066194 with the color 0x0421
+205 | char_blink_off_main       | PROVEN | char:num                                                               |      | 02044FDC | 1   | 0206622C
+206 | char_blink_off_sub        | PROVEN | char:num                                                               |      | 02044FEC | 1   | 020662A4
+207 | char_blink_main           | PROVEN | char:num color:hex                                                     |      | 02045018 | 2   | 020660FC: blinks in this color
+208 | char_blink_sub            | PROVEN | char:num color:hex                                                     |      | 02045044 | 2   | 02066194: blinks in this color
+209 | end_child                 | PROVEN | child:num                                                              |      | 0203F308 | 1   | waits until the path of the sprite is done, then ends child k (0203E7D4)
+210 | cmd_210                   | NONE   | -                                                                      |      | 02045088 | 0   | task 020450BC: the map ends, the task 020D1470 runs, the map comes back
+211 | menu_3                    | PROVEN | -                                                                      |      | 02045248 | 0   | variable 0x8012 = 0x13, 0x8020 = 3, the thread waits for ever
+212 | battle                    | PROVEN | -                                                                      |      | 02045538 | 0   | task 020537DC loads the battle (overlay ov02); result in variable 0x801B
+213 | goto_unless_battle_0      | PROVEN | label:jump                                                             |      | 020455E0 | 1   | variable 0x801B == 0 goes on, else pc += pc[0]
+214 | goto_unless_battle_1      | PROVEN | label:jump                                                             |      | 02045614 | 1   | variable 0x801B == 1 goes on, else pc += pc[0]
+215 | battle_flags              | PROVEN | flags:num                                                              |      | 02045648 | 1   | 02054854: bits 0216C5AB for the battle; bit 0x80 also sets flag 0xc41
+216 | battle_background         | PROVEN | background:num                                                         |      | 02045674 | 1   | 0205488C: row of 02254B0C, the background of the battle
+217 | battle_music              | PROVEN | music:num                                                              |      | 02045688 | 1   | 020548AC: music of the battle (ov02: 0204BECC(020548BC()))
+218 | battle_enemies            | GUESS  | enemy1:num enemy2:num enemy3:num enemy4:num enemy5:num                 |      | 02045698 | 5   | 020548CC: five numbers for the battle, -1 = none
+219 | party_heal                | PROVEN | -                                                                      |      | 02045718 | 0   | 02033CAC: hp and mp of the whole party to their highest value
+220 | music_keep                | PROVEN | -                                                                      |      | 020457C4 | 0   | 0214B002 = number of the music now
+221 | music_back                | PROVEN | -                                                                      |      | 020457DC | 0   | 0204BECC(0214B002)
+222 | digimon_say_main          | PROVEN | msg who:num                                                            |      | 02043930 | 2   | text in the open box; msg is the one for kind 6 of the Digimon (mon->unk1D), for the others the game takes 0211DA6C[kind] + msg - 8019; who = 10000 + its place in the list
+223 | digimon_say_sub           | PROVEN | msg who:num                                                            |      | 02043A34 | 2   | text in the open box; msg is the one for kind 6 of the Digimon (mon->unk1D), for the others the game takes 0211DA6C[kind] + msg - 8019; who = 10000 + its place in the list
+224 | reg_char_place_main       | PROVEN | char:num regx:reg regy:reg                                             |      | 02045810 | 3   | regs[x], regs[y] = place of the character on the map
+225 | reg_char_place_sub        | PROVEN | char:num regx:reg regy:reg                                             |      | 0204585C | 3   | regs[x], regs[y] = place of the character on the map
+226 | digimon_box_open_main     | PROVEN | who:num at:num                                                         |      | 02043B38 | 2   | as box_open_main, not while flag 0xc27 is set; sets 0xc2a; who is not used
+227 | digimon_box_open_sub      | PROVEN | who:num at:num                                                         |      | 02043BB0 | 2   | as box_open_sub, not while flag 0xc27 is set; sets 0xc2a; who is not used
+228 | map_colors_go_main        | PROVEN | -                                                                      |      | 0203F5FC | 0   | 022033B0 starts the color changes of the map
+229 | map_colors_go_sub         | PROVEN | -                                                                      |      | 0203F608 | 0   | 022034D0 starts the color changes of the map
+230 | wait_flag                 | PROVEN | flag state:num                                                         |      | 02043E8C | 2   | repeats every frame until the flag has the state
+231 | nop_231                   | PROVEN | -                                                                      |      | 020454F4 | 0   | empty handler
+232 | map_restart               | PROVEN | -                                                                      | stop | 0203F42C | 0   | 02203778: pc = script of the map in the save data (0203E5B4); flags 0 to 0x45 and 0xc1c to 0xc7f off, then 0xc1d 0xc1f 0xc2c on
+233 | cmd_233                   | NONE   | -                                                                      |      | 0203F59C | 0   | characters of the sub screen with bit 0x100000 and without script go away; flags 0xc1d 0xc21 off; 02034038
+234 | save_screen               | PROVEN | -                                                                      |      | 0203F480 | 0   | 0207728C runs the save screen, waits; result in variable 0x8020 (1, 0, -1) and flag 0xc3b
+235 | cmd_235                   | NONE   | -                                                                      | null | -        | 0   | no handler in the table
+236 | party_say_sub             | PROVEN | msg who:num                                                            |      | 02045998 | 2   | text in the open box, name and face of the Digimon with this place in the list; variable 0x801D = 1
+237 | box_open_now_sub          | PROVEN | at:num                                                                 |      | 02043C28 | 1   | as box_open_sub, does not wait for flag 0xc2a; sets flag 0xc29
+238 | goto_script_if_flag       | PROVEN | script flag:flagstate                                                  |      | 02045F18 | 3   | the flag has the state: pc = SCRIPT_AT(script), else goes on
+239 | cmd_239                   | NONE   | who:num part:num number0:msg number1:msg number2:num                   |      | 02044868 | 5   | task 02044A68 (question) with the kind of a Digimon; it stores the thread in another field than the task reads
+240 | goto_unless_rank          | GUESS  | label:jump rank:num                                                    |      | 02045ED8 | 2   | save data +0x3A28 >= v goes on, else pc += pc[0]
+241 | item_remove               | PROVEN | item:num                                                               |      | 02041BC8 | 1   | 0205ECC8(item, -1), its name goes into the first text variable (0203DB84)
+242 | cmd_242                   | NONE   | amount:unum                                                            |      | 020460E4 | 1   | 020338C4: save data +0x3A2C += v, 0 to 999999
+243 | rank_up                   | GUESS  | -                                                                      |      | 020460FC | 0   | 02033268: save data +0x3A28 one higher, at most 5
+244 | money_add                 | PROVEN | amount:word                                                            |      | 02046108 | 2   | 02033918: money += v, at most 999999
+245 | reg_digimon_where         | PROVEN | reg who:num                                                            |      | 02046150 | 2   | 02030528: 1 = in the party, 0 = on a farm, 2 = neither, 99 = there is none
+246 | ask_notice                | PROVEN | text:num start:num kind:num                                            |      | 0204681C | 3   | 0202C1A8: a question in the notice window, answer in variable 0x801F (0, 1)
+247 | ask_notice_close          | PROVEN | -                                                                      |      | 020469E0 | 0   | 0202CB34 takes the notice window away
+248 | area_forget_main          | PROVEN | -                                                                      |      | 02046CC8 | 0   | 02204B18: 02217348 = 0xffff, no area of arrival
+249 | area_forget_sub           | PROVEN | -                                                                      |      | 02046CD4 | 0   | 02204B30: 02217346 = 0xffff, no area of arrival
+250 | farm_training             | PROVEN | -                                                                      |      | 02046CE0 | 0   | task 02046D28: the map ends, 020E8B70 trains the Digimon on the farms (variable 0x8013 = 0), the map comes back
+251 | char_shadow_on_main       | PROVEN | char                                                                   |      | 02041678 | 1   | 02066D8C clears 0x40000: the second picture (shadow) is drawn
+252 | char_shadow_on_sub        | PROVEN | char                                                                   |      | 02041690 | 1   | 02066D9C clears 0x40000: the second picture (shadow) is drawn
+253 | char_shadow_off_main      | PROVEN | char                                                                   |      | 020416C0 | 1   | 02066DAC sets 0x40000: the second picture (shadow) is not drawn
+254 | char_shadow_off_sub       | PROVEN | char                                                                   |      | 020416D8 | 1   | 02066DBC sets 0x40000: the second picture (shadow) is not drawn
+255 | window_show_main          | PROVEN | how:num                                                                |      | 02047048 | 1   | 02047198: 0, 3 = at once, 1 = slides in, 2 = half transparent; waits
+256 | window_show_sub           | PROVEN | how:num                                                                |      | 020470D8 | 1   | 02047198: 0, 3 = at once, 1 = slides in, 2 = half transparent; waits
+257 | window_hide_main          | PROVEN | how:num                                                                |      | 02047374 | 1   | 020474C4: 1 = slides out, else at once; the window ends; waits
+258 | window_hide_sub           | PROVEN | how:num                                                                |      | 020473FC | 1   | 020474C4: 1 = slides out, else at once; the window ends; waits
+259 | window_load_main          | PROVEN | graphic:num                                                            |      | 02047694 | 1   | 0204E8D4, 0204F510: window of 32 x 24 tiles with this graphic
+260 | window_load_sub           | PROVEN | graphic:num                                                            |      | 02047768 | 1   | 0204E95C, 0204F510: window of 32 x 24 tiles with this graphic
+261 | color_turn_main           | GUESS  | start:num count:num interval:num step:num times:num                    |      | 0204783C | 5   | 0204D180: palette effect over count colors from start
+262 | color_turn_sub            | GUESS  | start:num count:num interval:num step:num times:num                    |      | 020478C4 | 5   | 0204D1B0: palette effect over count colors from start
+263 | color_turn_end_main       | GUESS  | -                                                                      |      | 0204794C | 0   | 0204D030 ends the effect of command 261
+264 | color_turn_end_sub        | GUESS  | -                                                                      |      | 0204797C | 0   | 0204D044 ends the effect of command 262
+265 | cmd_265                   | NONE   | -                                                                      |      | 02045C74 | 0   | task 020D9D34: loads the scene for the kind of menu_2 (021F81D0)
+266 | notice_open               | PROVEN | x:num y:num kind:num                                                   |      | 02045FBC | 3   | 022A4EB4: window of the row kind of 022A5740; -1 = its own place; waits until it is open
+267 | notice_close              | PROVEN | value:unum                                                             |      | 02046054 | 1   | 022A5690: the window of notice_open ends; waits
+268 | notice_text               | PROVEN | number:num value:num flags:hex                                         |      | 0204608C | 3   | 022A56DC: text in the window of notice_open; waits
+269 | map_task_end_main         | PROVEN | -                                                                      |      | 0203F3C0 | 0   | 02200C64 ends the task of the map
+270 | map_task_end_sub          | PROVEN | -                                                                      |      | 0203F3CC | 0   | 02200C94 ends the task of the map
+271 | screens_clear             | PROVEN | -                                                                      |      | 0203F3D8 | 0   | 0202EB88(0xe), palettes to 0 (0204C114, 0204C158), all sprites away (0207AC0C, 0207AC30)
+272 | menu_4                    | PROVEN | -                                                                      |      | 020455A0 | 0   | variable 0x8012 = 0x13, 0x8020 = 4, the thread waits for ever
+273 | cmd_273                   | NONE   | -                                                                      |      | 020454CC | 0   | task 02045310: the map ends, overlay ov12 runs, the map comes back
+274 | goto_script_if_equal      | PROVEN | script a:num b:num                                                     |      | 02045F80 | 4   | a == b: pc = SCRIPT_AT(script), no way back (020479AC)
+275 | picture_brighter_main     | PROVEN | -                                                                      |      | 02042988 | 0   | task 0203E9DC: level -16 to 0 in steps of 4; waits
+276 | picture_brighter_sub      | PROVEN | -                                                                      |      | 020429E4 | 0   | task 0203EA9C: level -16 to 0 in steps of 4; waits
+277 | picture_darker_main       | PROVEN | -                                                                      |      | 02042A40 | 0   | task 0203E9DC: level 0 to -16 in steps of 4; waits
+278 | picture_darker_sub        | PROVEN | -                                                                      |      | 02042A9C | 0   | task 0203EA9C: level 0 to -16 in steps of 4; waits
+279 | scene                     | PROVEN | kind:num                                                               |      | 020479C4 | 1   | task 02047A04: the map ends, 0211DAB4[kind] runs (3 to 5), the map comes back
+280 | menu_13                   | PROVEN | -                                                                      |      | 02045288 | 0   | variable 0x8012 = 0x13, 0x8020 = 0xd, the thread waits for ever
+281 | cmd_281                   | NONE   | -                                                                      |      | 020452C8 | 0   | task 02053ABC: loads the battle overlay (0202A610 with 0) like command 212; variables 0x801A, 0x801B = 0
+282 | nop_282                   | PROVEN | value:num                                                              |      | 02044F64 | 1   | reads its operand, nothing else
+283 | nop_283                   | PROVEN | -                                                                      |      | 02047BFC | 0   | empty handler
+284 | goto_unless_reset         | PROVEN | label:jump                                                             |      | 02047C00 | 1   | 02049AA4: 0x027FFC20 (parameter of OS_ResetSystem) != 0 goes on, else pc += pc[0]
+285 | thread_goto               | PROVEN | thread:num script                                                      |      | 0203EDBC | 3   | 0203E7B4(i)->pc = SCRIPT_AT(script)
+286 | party_to_player_main      | PROVEN | -                                                                      |      | 02040188 | 0   | characters 1 to 3 get the place of the player
+287 | party_to_player_sub       | PROVEN | -                                                                      |      | 02040218 | 0   | characters 1 to 3 get the place of the player
+288 | enter_player_name         | PROVEN | -                                                                      |      | 02047C2C | 0   | name entry (0205871C) for the name in the save data; then as menu 14: variable 0x8012 = 0x13, 0x8020 = 0xe
+289 | enter_farm_name           | PROVEN | -                                                                      |      | 02047C94 | 0   | name entry for the farm in variable 0x8021; then as menu 14
+290 | cmd_290                   | NONE   | -                                                                      |      | 02047D28 | 0   | 02058898(5, 0, 8, 0): name entry for something of kind 5; then as menu 14
+291 | name_entry                | PROVEN | -                                                                      |      | 02047DF8 | 0   | task 0205871C: the screen of the name entry
+292 | colors_to_main            | PROVEN | color:num interval:num step:num                                        |      | 020428E0 | 3   | 0202E110: all palettes go to the color
+293 | colors_to_sub             | PROVEN | color:num interval:num step:num                                        |      | 02042934 | 3   | 0202E1BC: all palettes go to the color
+294 | farm_new                  | PROVEN | -                                                                      |      | 02044F70 | 0   | variable 0x8021 = 020CD184(): sets up the next farm
+295 | enter_digimon_name        | PROVEN | -                                                                      |      | 02047D8C | 0   | name entry for the Digimon of 020588E8; then as menu 14
+296 | char_priority_main        | PROVEN | char priority:unum                                                     |      | 0204184C | 2   | c->priority, c->priority2, at most 3
+297 | char_priority_sub         | PROVEN | char priority:unum                                                     |      | 020418A0 | 2   | c->priority, c->priority2, at most 3
+298 | random_to_reg             | PROVEN | below:unum reg                                                         |      | 0203EE40 | 2   | regs[i] = random number below n (02082090)
+299 | image_load_main           | PROVEN | image:num bg:num palette:num                                           |      | 02047E1C | 3   | 0204A3FC, 0204B12C: picture (palette, tiles, map) into the background
+300 | image_load_sub            | PROVEN | image:num bg:num palette:num                                           |      | 02047EE0 | 3   | 0204A3FC, 0204B158: picture (palette, tiles, map) into the background
+301 | image_show_main           | PROVEN | how:num bg:num                                                         |      | 02047FA4 | 2   | 0204810C: 0 from black, 1 from white, 2 and 3 from white with other speeds, 9 at once; waits
+302 | image_show_sub            | PROVEN | how:num bg:num                                                         |      | 02048058 | 2   | 02048300: 0 from black, 1 from white, 2 and 3 from white with other speeds, 9 at once; waits
+303 | image_hide_main           | PROVEN | how:num bg:num                                                         |      | 020484F4 | 2   | 0204865C: 0 to black, 1 to white, 2 and 3 to white with other speeds, 9 at once; the picture ends; waits
+304 | image_hide_sub            | PROVEN | how:num bg:num                                                         |      | 020485A8 | 2   | 0204882C: 0 to black, 1 to white, 2 and 3 to white with other speeds, 9 at once; the picture ends; waits
+305 | bg_place_main             | PROVEN | bg:num x:num y:num                                                     |      | 020489FC | 3   | 0204B62C
+306 | bg_place_sub              | PROVEN | bg:num x:num y:num                                                     |      | 02048A34 | 3   | 0204B64C
+307 | bg_place_by_main          | PROVEN | bg:num dx:num dy:num                                                   |      | 02048A6C | 3   | 0204B66C, 0204B62C: its place + dx, dy
+308 | bg_place_by_sub           | PROVEN | bg:num dx:num dy:num                                                   |      | 02048AD8 | 3   | 0204B694, 0204B64C: its place + dx, dy
+309 | colors_from_main          | PROVEN | start:num count:num color:hex interval:num step:num reg:regopt         |      | 02048B44 | 6   | 0204CCA4: colors go from this color to their own; regs[i] = number of the effect and waits; -1 = neither
+310 | colors_from_sub           | PROVEN | start:num count:num color:hex interval:num step:num reg:regopt         |      | 02048BF8 | 6   | 0204CD00: colors go from this color to their own; regs[i] = number of the effect and waits; -1 = neither
+311 | colors_part_to_main       | PROVEN | start:num count:num color:hex interval:num step:num reg:regopt         |      | 02048CAC | 6   | 0204CD5C: colors go to this color; regs[i] = number of the effect and waits; -1 = neither
+312 | colors_part_to_sub        | PROVEN | start:num count:num color:hex interval:num step:num reg:regopt         |      | 02048D60 | 6   | 0204CDB4: colors go to this color; regs[i] = number of the effect and waits; -1 = neither
+313 | goto_if_flag              | PROVEN | label:jump flag                                                        |      | 0203ECF8 | 2   | 0202EAFC(flag) != 0: pc += pc[0], the thread goes on there in the next frame
+314 | goto_unless_keys_or_touch | PROVEN | label:jump keys:hex                                                    |      | 02048E14 | 2   | button pressed (02080ABC) or the sprite of the sub screen touched (0202BF7C) goes on
+315 | species_count_add         | PROVEN | species:num amount:num                                                 |      | 02048E80 | 2   | 02033B88: count of this species, 0 to 999; from 100 on 020330B8 marks it
+316 | goto_unless_stage_count   | PROVEN | label:jump stage:num count:num                                         |      | 02048ECC | 3   | 02030640(stage) >= count goes on: so many Digimon of this stage
+317 | goto_unless_party_species | PROVEN | label:jump species:num                                                 |      | 02048F24 | 2   | one of the ten places 02030B1C holds this species: goes on
+318 | goto_unless_touch         | PROVEN | label:jump x:num y:num width:num height:num                            |      | 02048F90 | 5   | 0208117C and the touched place is in the box: goes on
+319 | sleep                     | PROVEN | -                                                                      |      | 02049054 | 0   | 0203E950: the thread waits until another one lets it go on
+320 | parent_go                 | PROVEN | -                                                                      |      | 02049074 | 0   | 0203EBC4(parent)
+321 | stage                     | PROVEN | kind:num                                                               |      | 0204908C | 1   | task 020490E4: 0211DA8C[kind - 100] runs instead of the scripts, waits
+322 | reset_game                | PROVEN | parameter:word                                                         |      | 020491F4 | 2   | 02049A98: OS_ResetSystem(parameter)
+323 | cmd_323                   | NONE   | amount:num                                                             |      | 02048EB0 | 1   | 0203383C(020588E8(), v): value +0x70 (0 to 100) of the Digimon of 020588E8
+324 | reg_count                 | PROVEN | what:num reg species:only3                                             |      | 02041A18 | 2+  | what 0 = Digimon on all farms, 1 = save data +0x3A2C (at most 10000), 2 = Digimon in the list, 3 = count of a species (only then the third operand is there)
+325 | fade_in_speed_main        | PROVEN | interval:num step:num                                                  |      | 02042730 | 2   | 02042660: fade_in_main with its own speed
+326 | fade_in_speed_sub         | PROVEN | interval:num step:num                                                  |      | 02042758 | 2   | 020426C8: fade_in_sub with its own speed
+327 | fade_out_speed_main       | PROVEN | interval:num step:num                                                  |      | 02042880 | 2   | 020427B0: fade_out_main with its own speed
+328 | fade_out_speed_sub        | PROVEN | interval:num step:num                                                  |      | 020428B0 | 2   | 02042818: fade_out_sub with its own speed
+329 | input_clear               | PROVEN | kind:num value:num                                                     |      | 02041AF8 | 2   | kind 0: 02080A80 and 02081110 forget buttons and touch
+330 | cmd_330                   | NONE   | value:num                                                              |      | 02041B24 | 1   | task 022A4CA0 of ov15 with this value, flag 0xc3d on, waits
+331 | map_load_main             | PROVEN | map:unum                                                               |      | 02049210 | 1   | 02200808(map): map, characters and background color (row of enctbl.bin, 020CE7EC)
+332 | map_load_sub              | PROVEN | map:unum                                                               |      | 020492A4 | 1   | 022009DC(map): map, characters and background color (row of enctbl.bin, 020CE7EC); all areas and characters lose their scripts
+333 | call_switch               | PROVEN | value:num default:script cases:cases                                   |      | 020493E4 | 4+  | call of the script behind the first equal number, else of the default; at most 64
+334 | goto_switch               | PROVEN | value:num default:script cases:cases                                   | stop | 02049494 | 4+  | pc = the script behind the first equal number, else the default; at most 64
+335 | char_talk_main            | PROVEN | kind:unum x:num y:num palette:unum flags:hex32 char script:scriptword  |      | 0203F9F4 | 9   | as char_set_main; the script is not used
+336 | char_talk_sub             | PROVEN | kind:unum x:num y:num palette:unum flags:hex32 char script:script0     |      | 0203FAA8 | 9   | as char_set_sub; the script (0214B148) runs when the player speaks to it; it also gets bit 0x100000
+337 | reg_char_screen_main      | PROVEN | char:num regx:reg regy:reg                                             |      | 020458A8 | 3   | regs[x], regs[y] = place of the character on the screen
+338 | reg_char_screen_sub       | PROVEN | char:num regx:reg regy:reg                                             |      | 02045920 | 3   | regs[x], regs[y] = place of the character on the screen
+339 | choose_destination        | PROVEN | -                                                                      |      | 0204954C | 0   | task 020495D8: 020C9FC0, the map on which the player chooses a destination; result in variable 0x8024
+340 | wait_sprite_anim          | PROVEN | -                                                                      |      | 0204476C | 0   | repeats while loopCount is below loopMax (+0x34, +0x36)
+341 | sprite_order              | PROVEN | order:unum                                                             |      | 020447DC | 1   | 0207D320, 0207D358: order when it is drawn (020752F8)
+342 | ask                       | PROVEN | question:msg answer1:msg answer2:msg flags:num                         |      | 02044BE0 | 4   | 0202D068: question with two answers, -1 = none; answer in variable 0x8013 (0, 1, -1); flags: 4 = sub screen, 2 = starts at the second
+343 | party_hp_percent          | PROVEN | percent:num                                                            |      | 02045724 | 1   | hp = hp * percent / 100, at least 1, whole party
+344 | battle_menu_off           | GUESS  | bits:u8                                                                |      | 020456F8 | 1   | 02054914: sets bits of 0216C5AA; ov02 tests them for the commands of its menu
+345 | menu_17                   | PROVEN | -                                                                      |      | 02045C9C | 0   | variable 0x8012 = 0x13, 0x8020 = 0x11
+346 | cmd_346                   | NONE   | -                                                                      |      | 02045CD0 | 0   | task 020CB790 (scene switch), waits
+347 | blend_main                | PROVEN | screens:num level:num step:num                                         |      | 02046180 | 3   | 0202E268: backgrounds (bits) with transparency level 0 to 100, step per frame
+348 | blend_sub                 | PROVEN | screens:num level:num step:num                                         |      | 02046200 | 3   | 0202E298: backgrounds (bits) with transparency level 0 to 100, step per frame
+349 | wait_blend_main           | PROVEN | -                                                                      |      | 020462E8 | 0   | repeats while blend_main runs
+350 | wait_blend_sub            | PROVEN | -                                                                      |      | 02046314 | 0   | repeats while blend_sub runs
+351 | char_draw_mode_main       | PROVEN | char:num mode:num                                                      |      | 02046340 | 2   | 020618F0: c->mode, mode of the sprite (G2_SetOBJAttr): 0 normal, 1 half transparent
+352 | char_draw_mode_sub        | PROVEN | char:num mode:num                                                      |      | 02046368 | 2   | 02061924: c->mode, mode of the sprite (G2_SetOBJAttr): 0 normal, 1 half transparent
+353 | sprite_blend              | PROVEN | on:num                                                                 |      | 02046390 | 1   | bit 0x20 of the sprite = half transparent (objMode 1); ROM bug: for the sub screen it takes the number of the main sprite
+354 | slide_begin               | PROVEN | pattern:num flags:num                                                  |      | 02046708 | 2   | 020E05B8: 48 sliding pieces; flags 1 = main screen, else sub screen
+355 | slide_end                 | PROVEN | -                                                                      |      | 0204676C | 0   | 020E0A40 for both screens
+356 | goto_unless_money         | PROVEN | label:jump amount:word                                                 |      | 02046118 | 3   | 02033948: money >= amount goes on, else pc += pc[0]
+357 | layers_main               | PROVEN | layers:num                                                             |      | 020467F4 | 1   | 02049BC8: bits 8 to 12 of the display control, main screen: bit 0 to 3 = background 0 to 3, bit 4 = sprites are seen
+358 | layers_sub                | PROVEN | layers:num                                                             |      | 02046808 | 1   | 02049C0C: bits 8 to 12 of the display control, sub screen: bit 0 to 3 = background 0 to 3, bit 4 = sprites are seen
+359 | wait_slide                | PROVEN | -                                                                      |      | 020467AC | 0   | repeats until 020E0A18: both slide tasks are done
+360 | child_reg_set             | PROVEN | child:num reg value:num                                                |      | 02043C6C | 3   | child->regs[i] = v
+361 | reg_from_child            | PROVEN | reg child:num from:reg                                                 |      | 02043CB0 | 3   | regs[i] = child->regs[from]
+362 | child_reg_add             | PROVEN | child:num reg value:num                                                |      | 02043D00 | 3   | child->regs[i] += v
+363 | child_reg_sub             | PROVEN | child:num reg value:num                                                |      | 02043D54 | 3   | child->regs[i] -= v
+364 | parent_reg_set            | PROVEN | reg value:num                                                          |      | 02043DA8 | 2   | parent->regs[i] = v
+365 | parent_reg_from           | PROVEN | from:reg reg                                                           |      | 02043DDC | 2   | parent->regs[to] = regs[from]
+366 | wait_reg                  | PROVEN | reg value:num                                                          |      | 02043E1C | 2   | repeats every frame until the register has the value
+367 | sprite_follow             | PROVEN | char:num                                                               |      | 020463F4 | 1   | the sprite moves with the character; -1 = with the map, -2 = with nothing
+368 | goto_destination          | PROVEN | destination:num                                                        |      | 02046530 | 1   | place of the row of 0211BE44 (020CB6BC) or of the quest: number of the map and the area; pc = its script
+369 | quest_begin               | PROVEN | quest:num                                                              |      | 020465CC | 1   | 021FA9A8: this quest runs now
+370 | cmd_370                   | NONE   | -                                                                      |      | 020469EC | 0   | 020DF9C0: menu of up to four choices, waits
+371 | place_notice              | GUESS  | -                                                                      |      | 02046A14 | 0   | 020E0238: notice with the text of the map, once for each place; waits
+372 | goto_unless_quest_step1   | GUESS  | label:jump                                                             |      | 02046B5C | 1   | quest that runs: flag +0x28 on, +0x2A off, variable 0x801D == 0: sets +0x2A, goes on
+373 | goto_unless_quest_step2   | GUESS  | label:jump                                                             |      | 02046BD4 | 1   | quest that runs: flag +0x2A on, +0x2C off, variable 0x801D == 0: goes on
+374 | goto_unless_quest_step3   | GUESS  | label:jump                                                             |      | 02046C44 | 1   | quest that runs: flag +0x2C on, +0x30 off, variable 0x801D == 0: sets +0x2E, goes on
+375 | nop_375                   | PROVEN | value:num                                                              |      | 02046CBC | 1   | reads its operand, nothing else
+376 | goto_unless_quest         | PROVEN | label:jump quest:num                                                   |      | 02046B20 | 2   | 021FAC88: this quest runs: goes on
+377 | quest_finish              | PROVEN | -                                                                      |      | 020465F8 | 0   | 021FABAC: flag of the quest on, no quest runs any more
+378 | cmd_378                   | NONE   | -                                                                      |      | 02046604 | 0   | 020E6DCC: opens a screen with sprites, waits until it is there
+379 | cmd_379                   | NONE   | -                                                                      |      | 02046680 | 0   | 020E6E50: closes the screen of command 378, waits until it is gone
+380 | nop_380                   | PROVEN | -                                                                      |      | 02046EF4 | 0   | empty handler
+381 | control_on_now_sub        | GUESS  | -                                                                      |      | 02045E88 | 0   | as control_on_sub
+382 | cmd_382                   | NONE   | -                                                                      |      | 02046A64 | 0   | 0213D300 has an entry: task 022A9FC4 of ov13 (moves that were learned), waits
+383 | item_show                 | GUESS  | -                                                                      |      | 02046AAC | 0   | flag 0xc4c: task 022A9E74 of ov13 shows the item of the last item_add, waits
+384 | cmd_384                   | NONE   | -                                                                      |      | 02046B14 | 0   | 0214C324 |= 0x100
