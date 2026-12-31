@@ -1,0 +1,14 @@
+# your ROM, what is made from it, and tools that are not ours to share
+/orig/*
+!/orig/README.md
+/extract/
+/build/
+/tools/mwccarm
+/tools/dsd.exe
+/tools/arm7_bios.bin
+*.nds
+*.exe
+*.dll
+*.o
+__pycache__/
+/.branch_files

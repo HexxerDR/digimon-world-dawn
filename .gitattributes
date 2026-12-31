@@ -1,0 +1,5 @@
+# files are kept exactly as they are: line numbers and line endings matter to some of them
+* -text
+*.c linguist-language=C
+*.h linguist-language=C
+*.inc linguist-language=C
