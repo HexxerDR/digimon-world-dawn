@@ -1,0 +1,25 @@
+#include "types.h"
+#include "arm9_ca.h"
+
+extern char g_arm9_02047484[];
+extern s8 g_arm9_0214AFF8[];
+
+void func_arm9_02047374(u8 *p)
+{
+    u8 *o;
+    s32 k = func_arm9_02049800((s32)p);
+    if (g_arm9_0214AFF8[1] == -1)
+        return;
+    o = sub_02082320(g_arm9_02047484, 0x107);
+    if (k == 0)
+        *(s32 *)(o + 0x1c) = 0x1f4;
+    if (k == 1)
+        *(s32 *)(o + 0x1c) = 0x258;
+    if (k == 2)
+        *(s32 *)(o + 0x1c) = 0x2bc;
+    if (k == 3)
+        *(s32 *)(o + 0x1c) = 0x320;
+    o[0x68] = *(u16 *)(p + 2);
+    sub_0203e950(*(u16 *)(p + 2));
+    func_arm9_0203EC50(p);
+}

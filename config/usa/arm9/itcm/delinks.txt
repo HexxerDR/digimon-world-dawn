@@ -1,0 +1,23 @@
+    .text       start:0x01ff8000 end:0x01ff8608 kind:code align:32
+    .bss        start:0x01ff8620 end:0x01ff8620 kind:bss align:32
+src/itcm/func_01FF8280.c:
+    complete
+    .text       start:0x01ff8280 end:0x01ff8294
+src/itcm/func_01FF8294.c:
+    complete
+    .text       start:0x01ff8294 end:0x01ff83c4
+src/itcm/func_01FF83C4.c:
+    complete
+    .text       start:0x01ff83c4 end:0x01ff84a4
+src/itcm/func_01FF84A4.c:
+    complete
+    .text       start:0x01ff84a4 end:0x01ff84e4
+src/itcm/func_01FF84E4.c:
+    complete
+    .text       start:0x01ff84e4 end:0x01ff8544
+src/itcm/func_01FF8544.c:
+    complete
+    .text       start:0x01ff8544 end:0x01ff85b8
+src/itcm/func_01FF85B8.c:
+    complete
+    .text       start:0x01ff85b8 end:0x01ff8608

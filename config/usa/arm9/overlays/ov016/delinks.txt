@@ -1,0 +1,55 @@
+    .text       start:0x022a4ca0 end:0x022a5ebc kind:code align:32
+    .ctor       start:0x022a5ebc end:0x022a5ebc kind:rodata align:4
+    .data       start:0x022a5ec0 end:0x022a5f60 kind:data align:32
+    .bss        start:0x022a5f60 end:0x022a5f80 kind:bss align:32
+src/ov16/func_022A4CA0.c:
+    complete
+    .text       start:0x022a4ca0 end:0x022a4d20
+src/ov16/func_022A4D20.c:
+    complete
+    .text       start:0x022a4d20 end:0x022a4da4
+src/ov16/func_022A4DA4.c:
+    complete
+    .text       start:0x022a4da4 end:0x022a4eb0
+src/ov16/func_022A4EB0.c:
+    complete
+    .text       start:0x022a4eb0 end:0x022a4f30
+src/ov16/func_022A4F30.c:
+    complete
+    .text       start:0x022a4f30 end:0x022a4fb4
+src/ov16/func_022A4FB4.c:
+    complete
+    .text       start:0x022a4fb4 end:0x022a50ac
+src/ov16/func_022A50AC.c:
+    complete
+    .text       start:0x022a50ac end:0x022a50c8
+src/ov16/func_022A50C8.c:
+    complete
+    .text       start:0x022a50c8 end:0x022a50e4
+src/ov16/func_022A50E4.c:
+    complete
+    .text       start:0x022a50e4 end:0x022a5120
+src/ov16/func_022A5120.c:
+    complete
+    .text       start:0x022a5120 end:0x022a5844
+src/ov16/func_022A5844.c:
+    complete
+    .text       start:0x022a5844 end:0x022a5990
+src/ov16/func_022A5990.c:
+    complete
+    .text       start:0x022a5990 end:0x022a5a68
+src/ov16/func_022A5A68.c:
+    complete
+    .text       start:0x022a5a68 end:0x022a5a9c
+src/ov16/func_022A5A9C.c:
+    complete
+    .text       start:0x022a5a9c end:0x022a5de4
+src/ov16/func_022A5DE4.c:
+    complete
+    .text       start:0x022a5de4 end:0x022a5e10
+src/ov16/func_022A5E10.c:
+    complete
+    .text       start:0x022a5e10 end:0x022a5ea0
+src/ov16/func_022A5EA0.c:
+    complete
+    .text       start:0x022a5ea0 end:0x022a5ebc

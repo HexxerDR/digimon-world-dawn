@@ -1,0 +1,108 @@
+#ifndef OV14_P_H
+#define OV14_P_H
+#include "types.h"
+#include "ov14_z.h"
+
+typedef struct P_Spr {
+    u16 h00;
+    u16 pad02;
+    s32 w04;
+    s32 w08;
+    s8 b0c;
+    u8 pad0d[3];
+    s32 w10;
+    s32 w14;
+    s32 w18;
+    s32 w1c;
+    u16 h20;
+    u16 h22;
+    u16 h24;
+    u16 h26;
+    u16 h28;
+    u16 pad2a;
+    s32 w2c;
+} P_Spr;
+
+s32 sub_020cd124(void);
+u8 sub_0204e95c(s32, s32, s8);
+u8 sub_0204f510(P_Spr *);
+s32 sub_020cf314(s32 *, s32, s32, s32);
+extern s32 g_022A74CC;
+void func_022A7014_2(u8 *, s32);
+s32 sub_0207a944(u16, s16, s16, s32, u16);
+void sub_0207d320(s32, u16);
+void sub_0207d260(s32, u16);
+void sub_0202e268(s32, s32);
+u32 sub_0203d390(s32);
+s32 sub_0203d40c(s32);
+void sub_0203d3dc(void);
+void sub_02051724(u8, s32, s16, s8, s32, s32, u16, u16, u16);
+void sub_022a51fc(u8 *);
+void sub_020d2ee8(s32, s32, s32);
+void func_02290058(s32, s32, s32, s32);
+void sub_022a560c(s32, s32);
+void sub_022a56ec(s32);
+void sub_020cc960(s32, s32, s32);
+s32 sub_020ccba0(s32);
+s32 sub_022a57a4(void);
+void func_02290138(s32);
+s32 sub_020cccd4(s32);
+s32 sub_022a56dc(void);
+void sub_020cca80(s32, s32, s32);
+void func_022900EC(void);
+void sub_022a56a0(void);
+void sub_020d2f58(void);
+s32 func_0229010C(void);
+s32 sub_022a56c0(void);
+s32 sub_020d2f78(void);
+void sub_020823d8(void);
+typedef struct P_Box { u8 b0, b1, b2, b3; } P_Box;
+typedef struct P_Q4 { u16 h0, h1, h2, h3; } P_Q4;
+typedef struct P_Tab {
+    P_Box a;
+    P_Box b;
+    u8 pad[4];
+    P_Q4 q;
+} P_Tab;
+extern P_Tab g_022A7384_P;
+void func_022A647C_a(u8 *);
+void func_0204FF5C_q(u8, s8, P_Q4, s32, s32);
+s32 sub_020cfe24(s32, s32, s32, s32);
+s32 sub_0203defc(u16);
+s32 sub_020ccee8(void);
+void func_02051A04_a(u8, s32, s16, s32, s16, s32, s32, u8, s32, s32, u16);
+void func_020CFC44_a(s32, s32, s32, s32);
+extern u8 g_021391FC_P[][0x78];
+extern u8 g_02135A50_P;
+extern u8 g_021393DC_P;
+void func_0228A2D4(s32, s32, s32);
+void func_0228A3CC(s32, u8 *, u8 *, u8 *);
+void sub_022a6b1c(s32, s32);
+void sub_022a6c08(s32);
+s32 sub_022a6c70(void);
+s32 sub_022a6bf0(void);
+void sub_022a6bb4(void);
+void func_0228A3A0(s32, s32);
+s32 func_0228A384(void);
+s32 sub_022a6bd4(void);
+typedef struct P_S5 { s32 w0; s32 w4; u16 h8, hA, hC, hE; s32 w10; } P_S5;
+void func_022861D4(s32, s32, s32, s32, s32);
+void sub_020e8fec(P_S5, s32, s32, s32);
+void sub_020e9330(s32);
+s32 *sub_020e9400(void);
+void func_02286834(s32);
+s32 sub_020e9320(void);
+void func_022867B8(void);
+void sub_020e92e4(void);
+s32 sub_020e9304(void);
+extern s32 g_022A73C8;
+extern s32 g_0218EA0C_P;
+extern u32 g_0218EA10_P;
+s32 sub_020c6d68(s32, s32, s32);
+void sub_020807b4(void);
+s32 sub_0202a5f4(void);
+u32 sub_020807f4(void);
+s32 sub_022a63e4(u8 *);
+void sub_022a65a4(u8 *);
+void sub_020cfec4(s32, s32, s32, s32);
+#endif

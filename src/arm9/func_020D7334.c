@@ -1,0 +1,30 @@
+#include "types.h"
+#include "arm9_d.h"
+
+s32 func_arm9_020D7334(s32 x)
+{
+    if (x < 0) return 0x29;
+    if (x == 0) return 0x28;
+    if ((x >= 0x4e20 && x <= 0x4e84) || (x >= 0x4e86 && x <= 0x4e8b) || x == 0x4e8d ||
+        (x >= 0x4e8f && x <= 0x5207) || (x >= 0xcb24 && x <= 0xcb83) ||
+        (x >= 0xcb88 && x <= 0xcbe7) || (x >= 0xcbec && x <= 0xcc4b) ||
+        (x >= 0xcc4c && x <= 0xccaf) || (x >= 0xcf08 && x <= 0xcf6b) ||
+        (x >= 0xcf6c && x <= 0xcfcf) || (x >= 0xcfd0 && x <= 0xd033)) {
+        return 0x1d;
+    }
+    if (x == 0x4e85 || (x >= 0x59d8 && x <= 0x5dbf)) return 0x1e;
+    if (x == 0x4e8c) return 0x1f;
+    if (x == 0x4e8e) return 0x20;
+    if (x >= 0xc800 && x <= 0xc863) return 0x21;
+    if (x >= 0xc350 && x <= 0xc3b3) return 0x22;
+    if ((x >= 0xc738 && x <= 0xc79b) || (x >= 0xc79c && x <= 0xc79e) ||
+        (x >= 0xc7a0 && x <= 0xc7ff) || (x >= 0xc800 && x <= 0xc8c7)) {
+        return 0x23;
+    }
+    if (x == 0xc79f) return 0x24;
+    if ((x >= 0xcb20 && x <= 0xcb23) || (x >= 0xcb84 && x <= 0xcb87) ||
+        (x >= 0xcbe8 && x <= 0xcbeb)) {
+        return 0x25;
+    }
+    return x == 0x13a2e ? 0x26 : 0x27;
+}
