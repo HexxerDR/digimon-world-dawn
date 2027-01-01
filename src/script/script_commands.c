@@ -207,7 +207,6 @@ enum {
     FOLLOW_NOTHING = -2,
 
     COLOR_WHITE = 0x7fff,
-    COLOR_STEP_GREY = 0x421,            /* char_blink_red: one step each of red, green and blue, so not red as the command is named */
     NO_HANDLE = -1,                     /* sWindowMain, sWindowGraphicMain, sColorCycleMain and those of the sub screen */
     FIRST_MAP_WITH_PLACE = 0xec,        /* the map of gMapPlaceNames[0] */
     FIRST_MAP_WITH_GATE_DISK = 0x35,    /* on the maps before it the gate disk can't be used */
@@ -4953,20 +4952,20 @@ void ScriptCmd_FarmNew(ScriptThread *thread)
     Script_SetVar(SCRIPT_VAR_FARM, Farm_Create());
 }
 
-/* 0x02044F90 Command 203 char_blink_red_main */
-void ScriptCmd_CharBlinkRedMain(ScriptThread *thread)
+/* 0x02044F90 Command 203 char_blink_light_main */
+void ScriptCmd_CharBlinkLightMain(ScriptThread *thread)
 {
-    Character_BlinkMain(Script_NextValue(thread), COLOR_STEP_GREY);
+    Character_BlinkMain(Script_NextValue(thread), BLINK_LIGHT);
 }
 
-/* 0x02044FA8 Command 204 char_blink_red_sub */
-void ScriptCmd_CharBlinkRedSub(ScriptThread *thread)
+/* 0x02044FA8 Command 204 char_blink_light_sub */
+void ScriptCmd_CharBlinkLightSub(ScriptThread *thread)
 {
     s16 slot = Script_NextValue(thread);
     if (Flag_Test(FLAG_MAP_RESTORED) != 0) {
         return;
     }
-    Character_BlinkSub(slot, COLOR_STEP_GREY);
+    Character_BlinkSub(slot, BLINK_LIGHT);
 }
 
 /* 0x02044FDC Command 205 char_blink_off_main */
@@ -7787,7 +7786,7 @@ ScriptCommand sScriptCommands[385] = {
     ScriptCmd_ControlOnMain, ScriptCmd_ControlOnSub, ScriptCmd_CharIconSub, ScriptCmd_CameraMoveMain, ScriptCmd_CameraMoveSub,
     ScriptCmd_CameraMoveByMain, ScriptCmd_CameraMoveBySub, ScriptCmd_WaitCameraMain, ScriptCmd_WaitCameraSub, ScriptCmd_FarmViewOpen,
     /* 200 */
-    ScriptCmd_FarmViewClose, ScriptCmd_Nop201, ScriptCmd_Nop202, ScriptCmd_CharBlinkRedMain, ScriptCmd_CharBlinkRedSub,
+    ScriptCmd_FarmViewClose, ScriptCmd_Nop201, ScriptCmd_Nop202, ScriptCmd_CharBlinkLightMain, ScriptCmd_CharBlinkLightSub,
     ScriptCmd_CharBlinkOffMain, ScriptCmd_CharBlinkOffSub, ScriptCmd_CharBlinkMain, ScriptCmd_CharBlinkSub, ScriptCmd_EndChild,
     /* 210 */
     ScriptCmd_FarmPc, ScriptCmd_MenuFarmPc, ScriptCmd_Battle, ScriptCmd_GotoUnlessBattleWon, ScriptCmd_GotoUnlessBattleLost,

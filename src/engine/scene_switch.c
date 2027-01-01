@@ -430,7 +430,7 @@ void Drifters_Create(s32 species, s16 x, s16 y, s16 dirX, s16 dirY, u16 index, u
         character->priority = priority;
         character->velX = dirX;
         character->velY = dirY;
-        Character_SetFlagsSub(sDrifterCharacters[index], 0x70);
+        Character_SetFlagsSub(sDrifterCharacters[index], CHARACTER_ON_SCREEN);
         Character_TurnOffSub(sDrifterCharacters[index]);
         Character_SetPose(character, pose);
     } else {
@@ -439,7 +439,7 @@ void Drifters_Create(s32 species, s16 x, s16 y, s16 dirX, s16 dirY, u16 index, u
         character->priority = priority;
         character->velX = dirX;
         character->velY = dirY;
-        Character_SetFlagsMain(sDrifterCharacters[index], 0x70);
+        Character_SetFlagsMain(sDrifterCharacters[index], CHARACTER_ON_SCREEN);
         Character_TurnOffMain(sDrifterCharacters[index]);
         Character_SetPose(character, pose);
     }

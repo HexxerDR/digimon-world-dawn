@@ -1995,8 +1995,9 @@ void Battle_UseUpItem(Battle *battle, u16 item) {
    friendship, the latter once in a battle (CORE_FELL_ONCE); a hit that leaves exactly 0 HP does neither here. An enemy made of several
    parts takes everything with the first part, a buff with all. A stun adds one turnWait to the turnCounter. If counterattacks have
    already taken all HP of the attacker, the hit takes no HP.
-   Oddities of the original: BUFF_RESIST_EARTH_... changes no stat; BUFF_RESIST_ALL_... only dark to wind, and since the loop over the
-   parts uses the same j, it ends there. */
+   Bugs of the original: BUFF_RESIST_EARTH_... changes no stat. BUFF_RESIST_ALL_... changes only dark, fire, earth and wind, though the
+   texts of its moves say all resistances; holy, steel, water and thunder stay as they are (seen in the running game). And since the
+   loop over the parts uses the same j, it ends there. */
 void Battle_ApplyHit(UnitCore *core, BattleHit *hit) {
     s32 count;
     Battle *battle;

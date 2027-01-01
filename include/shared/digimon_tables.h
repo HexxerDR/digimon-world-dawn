@@ -148,10 +148,10 @@ typedef struct PlaceTexts {
 } PlaceTexts;
 
 /* The names of the items 0x121 to 0x1a3: the key items, and the DigiEggs among them */
-typedef struct EggTexts {
+typedef struct KeyItemTexts {
     u32 offset[131];
     u16 text[1394];
-} EggTexts;
+} KeyItemTexts;
 
 typedef struct EquipTexts {
     u32 offset[146];
@@ -184,7 +184,7 @@ extern const GroundTexts gGroundTexts;          /* kinds of ground */
 extern const StateTexts gStateTexts;            /* words for families, personalities, growth types, tamer ranks ... */
 extern const ItemTexts gItemNames;              /* items 0x56 to 0x8e */
 extern const PlaceTexts gPlaceNames;
-extern const EggTexts gKeyItemNames;            /* items 0x121 to 0x1a3 */
+extern const KeyItemTexts gKeyItemNames;        /* items 0x121 to 0x1a3 */
 extern const EquipTexts gEquipNames;            /* items 0x8f to 0x120 */
 extern const HelpTexts gHelpTexts;              /* help lines of the menus */
 extern const TraitTexts gTraitNames;

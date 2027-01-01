@@ -3422,7 +3422,7 @@ void MoveListPanel_Open(s16 index, void *setup)
     listSetup.width = 10;
     listSetup.tile = panel->tile;
     listSetup.font = panel->font;
-    listSetup.unreadE = -1;
+    listSetup.unusedE = -1;
     listSetup.visible = MOVE_ROWS;
     listSetup.total = MOVE_ROWS;
     listSetup.places = sMoveNamePlaces;
@@ -3443,7 +3443,7 @@ void MoveListPanel_Open(s16 index, void *setup)
     listSetup.width = 3;
     listSetup.tile = panel->tile + 120;
     listSetup.font = panel->font;
-    listSetup.unreadE = -1;
+    listSetup.unusedE = -1;
     listSetup.visible = MOVE_ROWS;
     listSetup.total = MOVE_ROWS;
     listSetup.places = sMoveCostPlaces;
@@ -3464,7 +3464,7 @@ void MoveListPanel_Open(s16 index, void *setup)
     listSetup.width = 3;
     listSetup.tile = panel->tile + 156;
     listSetup.font = panel->font;
-    listSetup.unreadE = -1;
+    listSetup.unusedE = -1;
     listSetup.visible = MOVE_ROWS;
     listSetup.total = MOVE_ROWS;
     listSetup.places = sMovePowerPlaces;
@@ -3485,7 +3485,7 @@ void MoveListPanel_Open(s16 index, void *setup)
     listSetup.width = 5;
     listSetup.tile = panel->tile + 192;
     listSetup.font = panel->font;
-    listSetup.unreadE = -1;
+    listSetup.unusedE = -1;
     listSetup.visible = MOVE_ROWS;
     listSetup.total = MOVE_ROWS;
     listSetup.places = sMoveLevelPlaces;
@@ -4056,7 +4056,7 @@ void TraitListPanel_Open(s16 index, void *setup)
     listSetup.width = 9;
     listSetup.tile = panel->tile;
     listSetup.font = panel->font;
-    listSetup.unreadE = -1;
+    listSetup.unusedE = -1;
     listSetup.visible = TRAIT_ROWS;
     listSetup.total = TRAIT_ROWS;
     listSetup.places = sTraitNamePlaces;
@@ -5114,7 +5114,7 @@ void ItemListPanel_Open(s16 index, void *setup)
     listSetup.width = 11;
     listSetup.tile = panel->tile;
     listSetup.font = panel->font;
-    listSetup.unreadE = -1;
+    listSetup.unusedE = -1;
     listSetup.visible = visible;
     listSetup.total = ITEM_KINDS;
     listSetup.places = sItemNamePlaces;
@@ -5134,7 +5134,7 @@ void ItemListPanel_Open(s16 index, void *setup)
     listSetup.width = 3;
     listSetup.tile = panel->tile + 132;
     listSetup.font = panel->font;
-    listSetup.unreadE = -1;
+    listSetup.unusedE = -1;
     listSetup.visible = visible;
     listSetup.total = (panel->count < SHOWN_ROWS) ? SHOWN_ROWS : visible;
     listSetup.places = sItemCountPlaces;
@@ -5586,7 +5586,7 @@ void KeyItemListPanel_Open(s16 index, void *setup)
     listSetup.width = 11;
     listSetup.tile = panel->tile;
     listSetup.font = panel->font;
-    listSetup.unreadE = -1;
+    listSetup.unusedE = -1;
     listSetup.visible = visible;
     listSetup.total = ITEM_KINDS; /* the original gives the number of the items here, not KEY_ITEM_KINDS */
     listSetup.places = sKeyItemNamePlaces;

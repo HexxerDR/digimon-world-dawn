@@ -4759,7 +4759,8 @@ void GoodsShop_ShowBuyList(Shop *shop)
     }
 }
 
-/* 0x0228D498 closes the window of GoodsShop_ShowBuyList and hides its sprites. */
+/* 0x0228D498 closes the window of GoodsShop_ShowBuyList and hides its sprites. Called when the player leaves the buying list; after a
+ * purchase GoodsShop_CloseSellList does it. */
 void GoodsShop_CloseBuyList(Shop *shop)
 {
     u32 i;
@@ -4857,7 +4858,8 @@ void GoodsShop_ShowSellList(Shop *shop)
     }
 }
 
-/* 0x0228D870 the same as GoodsShop_CloseBuyList, for the player's list. */
+/* 0x0228D870 the same as GoodsShop_CloseBuyList, line for line, for the player's list. The goods shop also closes its buying list with it
+ * after a purchase, and EquipShop_Main its own lists in two states: all of them use WINDOW_ITEM_LIST, so it makes no difference. */
 void GoodsShop_CloseSellList(Shop *shop)
 {
     u32 i;
@@ -5357,7 +5359,7 @@ void EquipShop_ShowParty(Shop *shop, u16 equipId)
                     (member / 3) * 8 + 20 + (member % 3) * 40, (member / 3) * 58 + 114, member);
                 character = Character_GetSub(sPartyCharacters[member]);
                 character->priority = 1;
-                Character_SetFlagsSub(sPartyCharacters[member], 0x70);
+                Character_SetFlagsSub(sPartyCharacters[member], CHARACTER_ON_SCREEN);
                 Character_TurnOffSub(sPartyCharacters[member]);
                 Character_SetPose(character, POSE_UP);
                 member++;

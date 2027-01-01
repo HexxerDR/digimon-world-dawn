@@ -3190,7 +3190,7 @@ void DigimonMenu_OpenEquipList(MenuTask *task)
     texts.width = 10;
     texts.tile = 0xb1;
     texts.font = FONT_00;
-    texts.unreadE = -1;
+    texts.unusedE = -1;
     texts.visible = list->visible;
     texts.total = list->count;
     texts.places = gDigimonMenuListRowPositions;

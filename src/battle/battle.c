@@ -40,7 +40,7 @@ typedef struct XY {
 /* what Font_GetMain gives: the Graphic of windows.c, only the members used here */
 typedef struct FontWidth {
     u8 pad0[2];
-    u16 id;             /* 0x02: guess, by its use in TextListSetup.font */
+    u16 id;             /* 0x02: number of the font */
     u8 pad4[0xa];
     u16 width;          /* 0x0e: of a letter, pixels */
 } FontWidth;
@@ -6292,7 +6292,7 @@ void CommandMenu_Run(BattleTask *task) {
                 list.width = 11;
                 list.tile = 150;
                 list.font = font->id;
-                list.unreadE = -1;
+                list.unusedE = -1;
                 list.visible = MENUS->moveLines >= MENU_ROWS ? MENU_ROWS : MENUS->moveLines;
                 list.total = MENUS->moveLines;
                 list.places = sMoveTextPlaces;
@@ -8038,7 +8038,7 @@ void CommandMenu_Run(BattleTask *task) {
                 list.width = 19;
                 list.tile = 150;
                 list.font = font->id;
-                list.unreadE = -1;
+                list.unusedE = -1;
                 list.visible = MENUS->itemLines >= MENU_ROWS ? MENU_ROWS : MENUS->itemLines;
                 list.total = MENUS->itemLines;
                 list.places = sItemTextPlaces;

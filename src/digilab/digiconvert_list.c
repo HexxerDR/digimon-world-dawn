@@ -1906,7 +1906,7 @@ void DigiconvertList_CreateLists(DigiconvertListTask *task)
     setup.font = FONT_DG;
     setup.texts = task->data->names;
     setup.order = task->data->current;
-    setup.unreadE = -1;
+    setup.unusedE = -1;
     setup.visible = task->place->rows;
     setup.total = task->place->topMax + task->place->rows;
     setup.places = gDigiconvertNamePlaces;
@@ -1929,7 +1929,7 @@ void DigiconvertList_CreateLists(DigiconvertListTask *task)
     setup.font = FONT_N;
     setup.texts = task->data->scanTexts;
     setup.order = task->data->scanOrder;
-    setup.unreadE = -1;
+    setup.unusedE = -1;
     setup.visible = LIST_ROWS;
     setup.total = LIST_ROWS;
     setup.first = 0;

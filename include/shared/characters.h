@@ -17,13 +17,14 @@ enum {
     CHARACTER_IN_USE = 1,               /* set by the functions that make a character */
     CHARACTER_HAS_CAMERA = 2,           /* the map follows it */
 
-    CHARACTER_ROLE = 0xf0,              /* the bits of the role, one of the next six */
+    CHARACTER_ROLE = 0xf0,              /* the bits of the role, one of the next seven */
     CHARACTER_PLAYER = 0x10,
     CHARACTER_FOLLOWER_1 = 0x20,        /* the first behind the player */
     CHARACTER_FOLLOWER_2 = 0x30,
     CHARACTER_FOLLOWER_3 = 0x40,
     CHARACTER_STANDING = 0x50,
     CHARACTER_WANDERING = 0x60,
+    CHARACTER_ON_SCREEN = 0x70,         /* not on a map but on the screen of a menu or scene, which moves it itself; no code asks for it */
 
     CHARACTER_COLLIDES = 0x100,         /* the map and the other characters stop it */
     CHARACTER_IGNORES_MAP = 0x200,      /* only the other characters do */
@@ -37,6 +38,11 @@ enum {
     CHARACTER_NO_SHADOW = 0x40000,
     CHARACTER_ACTIVE_OFFSCREEN = 0x80000,       /* a standing one goes on while it is outside the screen */
     CHARACTER_HAS_SCRIPT = 0x100000     /* set by char_talk_sub */
+};
+
+/* Colour for Character_BlinkMain and Character_BlinkSub */
+enum {
+    BLINK_LIGHT = 0x421                 /* one step each of red, green and blue: the character gets lighter and darker again */
 };
 
 /* Sides of a character (Character_SetSides); two together = slanting */

@@ -218,8 +218,8 @@
 200 | farm_view_close           | PROVEN | -                                                                      |      | 02044F04 | 0   | ends the task of command 199 (02286C44); with flag 0xbbd: flag 0xbbb on and again
 201 | nop_201                   | PROVEN | -                                                                      |      | 02044F5C | 0   | empty handler
 202 | nop_202                   | PROVEN | -                                                                      |      | 02044F60 | 0   | empty handler
-203 | char_blink_red_main       | PROVEN | char:num                                                               |      | 02044F90 | 1   | 020660FC with the color 0x0421
-204 | char_blink_red_sub        | PROVEN | char:num                                                               |      | 02044FA8 | 1   | 02066194 with the color 0x0421
+203 | char_blink_light_main     | PROVEN | char:num                                                               |      | 02044F90 | 1   | 020660FC with the color 0x0421: gets lighter
+204 | char_blink_light_sub      | PROVEN | char:num                                                               |      | 02044FA8 | 1   | 02066194 with the color 0x0421: gets lighter
 205 | char_blink_off_main       | PROVEN | char:num                                                               |      | 02044FDC | 1   | 0206622C
 206 | char_blink_off_sub        | PROVEN | char:num                                                               |      | 02044FEC | 1   | 020662A4
 207 | char_blink_main           | PROVEN | char:num color:hex                                                     |      | 02045018 | 2   | 020660FC: blinks in this color

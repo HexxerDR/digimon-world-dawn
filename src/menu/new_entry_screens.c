@@ -1133,7 +1133,7 @@ void MoveScreen_UpdateWalker(NewEntryTask *task)
         gMoveScreenWalker.character = Character_CreateSub(kind, -32, 180, 0);
         character = Character_GetSub(gMoveScreenWalker.character);
         character->priority = 0;
-        Character_SetFlagsSub(gMoveScreenWalker.character, 0x70);
+        Character_SetFlagsSub(gMoveScreenWalker.character, CHARACTER_ON_SCREEN);
         Character_TurnOffSub(gMoveScreenWalker.character);
         Character_SetPose(character, POSE_WALK + POSE_RIGHT);
         gMoveScreenWalker.x = -32;

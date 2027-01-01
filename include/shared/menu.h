@@ -325,7 +325,7 @@ typedef struct TextListSetup {
     u8 width;               /* 0x09: tiles of a row */
     s16 tile;               /* 0x0A */
     u16 font;               /* 0x0C */
-    s16 unreadE;            /* 0x0E: always -1; TextList_Create does not use it */
+    s16 unusedE;            /* 0x0E: always -1; TextList_Create copies it, and nobody reads the copy */
     s16 visible;            /* 0x10: rows that are shown at the same time */
     s16 total;              /* 0x12 */
     const void *places;     /* 0x14: x and y of each row, two halfwords, in tiles */

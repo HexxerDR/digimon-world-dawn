@@ -125,7 +125,7 @@ s32 TextList_Create(void *descArg)
     list->font = desc->font;
     list->texts = desc->texts;
     list->entries = desc->order;
-    list->unread2C = desc->unreadE;
+    list->unread2C = desc->unusedE;
     list->numRows = desc->visible;
     list->numEntries = desc->total;
     list->positions = (s16 *)desc->places;

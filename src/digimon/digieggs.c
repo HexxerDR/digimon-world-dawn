@@ -1762,7 +1762,7 @@ void FamilyTree_OnCursor(s32 unused, s32 spot)
         if (oldSpot != -1) {
             Character_StopBlinkSub(task->characters[(s8)task->memberOfSpot[oldSpot]]);
         }
-        Character_BlinkSub(task->characters[(s8)task->memberOfSpot[spot]], 0x421);
+        Character_BlinkSub(task->characters[(s8)task->memberOfSpot[spot]], BLINK_LIGHT);
         FamilyTree_ShowMember(task->windowMain, task->digimon, (s8)task->memberOfSpot[spot]);
         box = Character_GetBoxSub(task->characters[(s8)task->memberOfSpot[spot]]);
         Sprite_SetPosSub(window[AT_WINDOW_SPRITES + 12], box.x + box.w / 2 + 8, box.y); /* the pointer */

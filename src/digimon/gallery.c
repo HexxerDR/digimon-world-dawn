@@ -2199,7 +2199,7 @@ void Gallery_CreateList(GalleryTask *task)
     list.font = FONT_DG;
     list.texts = task->names;
     list.order = sGalleryTabList;
-    list.unreadE = -1;
+    list.unusedE = -1;
     list.visible = task->rows;
     list.total = task->topMax + task->rows;
     list.places = sGalleryRowPlaces;
