@@ -7,33 +7,33 @@
 #include "ov03_util.h"
 
 /* anime.c */
-void func_ov03_0222F198(void); /* DWCi_ANIMElEnd */
-void func_ov03_0222F1D8(s32 variant); /* DWCi_ANIMElInitEx */
+void DWCi_ANIMElEnd(void); /* DWCi_ANIMElEnd */
+void DWCi_ANIMElInitEx(s32 variant); /* DWCi_ANIMElInitEx */
 
 /* sound.c */
-void func_ov03_02244D2C(void); /* DWCi_SNDlStop */
+void DWCi_SNDlStop(void); /* DWCi_SNDlStop */
 
 /* the scenes: each is handed to 02233B00 */
-void func_ov03_02236880(void); /* DWCi_SceneOptMovComm */
-void func_ov03_02236B28(void); /* DWCi_SceneOptMovComplete */
-void func_ov03_02236DD8(void); /* DWCi_SceneOptMovConfirm */
-void func_ov03_02237194(void); /* DWCi_SceneOptMovConfirm1 */
-void func_ov03_022373F8(void); /* DWCi_SceneOptMovDisconnect */
-void func_ov03_022377F4(void); /* DWCi_SceneOptMovFailure */
-void func_ov03_02237BE8(void); /* DWCi_SceneOptMovUser */
-void func_ov03_022380E8(void); /* DWCi_SceneOptMovWait */
-void func_ov03_0223877C(void); /* DWCi_SceneSetAossButton */
-void func_ov03_02238A14(void); /* DWCi_SceneSetAossComplete */
-void func_ov03_0223A11C(void); /* DWCi_SceneSetApList */
-void func_ov03_0223ACD4(void); /* DWCi_SceneSetEdit32 */
-void func_ov03_022403E4(void); /* DWCi_SceneSetSearch */
-void func_ov03_02241A08(void); /* DWCi_SceneSetSelectWay */
-void func_ov03_022424C0(void); /* DWCi_SceneSetTestConfirm */
+void DWCi_SceneOptMovComm(void); /* DWCi_SceneOptMovComm */
+void DWCi_SceneOptMovComplete(void); /* DWCi_SceneOptMovComplete */
+void DWCi_SceneOptMovConfirm(void); /* DWCi_SceneOptMovConfirm */
+void DWCi_SceneOptMovConfirm1(void); /* DWCi_SceneOptMovConfirm1 */
+void DWCi_SceneOptMovDisconnect(void); /* DWCi_SceneOptMovDisconnect */
+void DWCi_SceneOptMovFailure(void); /* DWCi_SceneOptMovFailure */
+void DWCi_SceneOptMovUser(void); /* DWCi_SceneOptMovUser */
+void DWCi_SceneOptMovWait(void); /* DWCi_SceneOptMovWait */
+void DWCi_SceneSetAossButton(void); /* DWCi_SceneSetAossButton */
+void DWCi_SceneSetAossComplete(void); /* DWCi_SceneSetAossComplete */
+void DWCi_SceneSetApList(void); /* DWCi_SceneSetApList */
+void DWCi_SceneSetEdit32(void); /* DWCi_SceneSetEdit32 */
+void DWCi_SceneSetSearch(void); /* DWCi_SceneSetSearch */
+void DWCi_SceneSetSelectWay(void); /* DWCi_SceneSetSelectWay */
+void DWCi_SceneSetTestConfirm(void); /* DWCi_SceneSetTestConfirm */
 
 /* screen.c */
-void func_ov03_02243414(void); /* DWCi_SCREENlRenew */
-void func_ov03_0224342C(void); /* DWCi_SCREENlEnd */
-void func_ov03_0224345C(const void *screen); /* DWCi_SCREENlInit: copies 0x600 bytes */
+void DWCi_SCREENlRenew(void); /* DWCi_SCREENlRenew */
+void DWCi_SCREENlEnd(void); /* DWCi_SCREENlEnd */
+void DWCi_SCREENlInit(const void *screen); /* DWCi_SCREENlInit: copies 0x600 bytes */
 
 /* scrollbar.c: what 02243A94 tells */
 enum {
@@ -47,13 +47,13 @@ enum {
     OV03_SCROLL_DOWN_END /* and let go */
 };
 
-void func_ov03_02243A58(void); /* DWCi_SBlDisable */
-void func_ov03_02243A70(void); /* DWCi_SBlEnable */
-void func_ov03_02243A88(s32 position); /* DWCi_SBlSet */
-u8 func_ov03_02243A94(void); /* DWCi_SBlGetState */
-u8 func_ov03_02243AA8(void); /* DWCi_SBlGet: the position */
-void func_ov03_02243ABC(void); /* DWCi_SBlEnd */
-void func_ov03_02243AFC(s32 kind, s32 range, u16 x, u16 y, s32 position); /* DWCi_SBlInit */
+void DWCi_SBlDisable(void); /* DWCi_SBlDisable */
+void DWCi_SBlEnable(void); /* DWCi_SBlEnable */
+void DWCi_SBlSet(s32 position); /* DWCi_SBlSet */
+u8 DWCi_SBlGetState(void); /* DWCi_SBlGetState */
+u8 DWCi_SBlGet(void); /* DWCi_SBlGet: the position */
+void DWCi_SBlEnd(void); /* DWCi_SBlEnd */
+void DWCi_SBlInit(s32 kind, s32 range, u16 x, u16 y, s32 position); /* DWCi_SBlInit */
 
 /* search.c: an access point that the scan found */
 enum { OV03_AP_OPEN, OV03_AP_WEP, OV03_AP_WPA /* the utility cannot set this one */ };
@@ -65,20 +65,20 @@ typedef struct {
     u8 security; /* 0x28 */
 } Ov03ApEntry;
 
-s32 func_ov03_02243E80(Ov03ApEntry **entries); /* DWCi_SEARCHlGetApInfo: their number */
-void func_ov03_022440B4(void); /* DWCi_SEARCHlEnd */
+s32 DWCi_SEARCHlGetApInfo(Ov03ApEntry **entries); /* DWCi_SEARCHlGetApInfo: their number */
+void DWCi_SEARCHlEnd(void); /* DWCi_SEARCHlEnd */
 
 /* setting.c */
-void func_ov03_02244768(s32 index); /* DWCi_SETTINGlSetSetting */
-void func_ov03_02244C48(const u8 *ssid); /* DWCi_SETTINGlSetSsid */
+void DWCi_SETTINGlSetSetting(s32 index); /* DWCi_SETTINGlSetSetting */
+void DWCi_SETTINGlSetSsid(const u8 *ssid); /* DWCi_SETTINGlSetSsid */
 
 /* font.c */
-void func_ov03_0224B01C(Ov03Text *text, s32 cl); /* DWCi_FNTlClear */
-void func_ov03_0224B06C(Ov03Text *text, s32 x, s32 y, s32 cl, s32 width, const u16 *str, s32 font); /* DWCi_FNTlDrawStringEx */
-void func_ov03_0224B1CC(Ov03Text *text); /* DWCi_FNTlDeleteBg */
+void DWCi_FNTlClear(Ov03Text *text, s32 cl); /* DWCi_FNTlClear */
+void DWCi_FNTlDrawStringEx(Ov03Text *text, s32 x, s32 y, s32 cl, s32 width, const u16 *str, s32 font); /* DWCi_FNTlDrawStringEx */
+void DWCi_FNTlDeleteBg(Ov03Text *text); /* DWCi_FNTlDeleteBg */
 
 /* str.c */
-s32 func_ov03_0224C8E8(const u8 *s, s32 n); /* DWCi_STRlNLen */
+s32 DWCi_STRlNLen(const u8 *s, s32 n); /* DWCi_STRlNLen */
 
 /* The SDK's PAD_DetectFold (nitro/pad.h), under a name of ours: the button word that the arm7 writes, bit 15 = closed */
 static inline BOOL Ov03DetectFold(void)

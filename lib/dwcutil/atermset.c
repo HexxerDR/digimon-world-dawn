@@ -1,13 +1,12 @@
-/* ov03_0222b2bc: the access point setup of Nintendo's DWC utility (atermset.c, ATERM's one-touch setup). A thread scans until an access
+/* atermset.c (ov03, 0x0222B2BC): the access point setup of Nintendo's DWC utility (atermset.c, ATERM's one-touch setup). A thread scans until an access
  * point opens its setup, joins it and trades a hello and a session key for the network's settings, in UDP broadcasts on port 486;
  * the messages are encrypted with AES key wrap. In the same file: a second copy of the wrapper around the WCM (apc.c) with a ring of
  * four events, Rijndael (rijndael-alg-fst.c of the reference code) and MD5 (md5c.c of RFC 1321).
  * Our own C. File border, names in the comments, struct fields and order of the variables from pokebw2, lib/dwcutil/src/atermset.c
  * (a newer version). THUMB code. Definitions from the last address to the first: the compiler puts them out in reverse order. */
 #include "types.h"
-#include "shared/arm9_lib.h"
-#include "shared/arm9_lib_e.h"
-#include "shared/arm9_lib_h.h"
+#include "shared/nitro_sdk.h"
+#include "shared/runtime.h"
 #include "ov03_util.h"
 
 #define SWAP16(x) ((u16)((((x) >> 8) & 0xff) | (((x) << 8) & 0xff00)))
@@ -103,15 +102,15 @@ typedef struct {
 } WepKey;
 
 typedef struct {
-    u8 unk000[0x100];
+    u8 pad0[0x100];
     u8 ssid[0x20]; /* 0x100 */
-    u8 unk120[0xc];
+    u8 pad120[0xc];
     u32 security; /* 0x12c: 0 = none, 1 = WEP, 2 and 3 = passphrase */
     u32 keyCount; /* 0x130 */
-    u8 unk134[0x28];
+    u8 pad134[0x28];
     WepKey keys[4]; /* 0x15c */
     u8 passphrase[0x48]; /* 0x1fc */
-    u8 unk244[0x10];
+    u8 pad244[0x10];
 } NetSettings;
 
 /* the same for the caller */
@@ -157,92 +156,108 @@ typedef struct {
     u8 buffer[64];
 } Md5;
 
-void func_ov03_0222B2BC(void);
-s32 func_ov03_0222B2F0(Status *status);
-s32 func_ov03_0222B51C(u8 *dst, const s8 *mac);
-s32 func_ov03_0222B558(u8 *dst, s8 value);
-void func_ov03_0222B594(void *p);
-void *func_ov03_0222B5A8(u32 count, u32 size);
-u32 func_ov03_0222B5D4(void);
-void func_ov03_0222B5F8(u8 *digest, const void *data, u32 length);
-void func_ov03_0222B624(s8 *dst, s32 value, u32 length);
-void func_ov03_0222B63C(u8 *dst, const u8 *src, u32 length);
-void func_ov03_0222B658(u32 *dst, const u8 *src, u32 length);
-void func_ov03_0222B688(u8 *dst, const u32 *src, u32 length);
-void func_ov03_0222B6B8(u32 *state, const u8 *block);
-void func_ov03_0222BF14(u8 *digest, Md5 *md5);
-void func_ov03_0222BF70(Md5 *md5, const u8 *input, u32 length);
-void func_ov03_0222BFF0(Md5 *md5);
-void func_ov03_0222C01C(const u32 *rk, s32 rounds, const u8 *ct, u8 *pt);
-void func_ov03_0222C444(const u32 *rk, s32 rounds, const u8 *pt, u8 *ct);
-s32 func_ov03_0222C864(u32 *rk, const u8 *key, s32 keyBits);
-s32 func_ov03_0222CA28(u32 *rk, const u8 *key, s32 keyBits);
-void func_ov03_0222CD10(const u8 *a, const u8 *b, u8 *dst);
-s32 func_ov03_0222CD5C(Block *out, Block *in, u32 length, const u8 *key, u32 keyLength);
-s32 func_ov03_0222CF50(u8 *out, const u8 *in, u32 length, const u8 *key, u32 keyLength);
-void func_ov03_0222D15C(void *arg);
-s32 func_ov03_0222D19C(void);
-s32 func_ov03_0222D5B8(void);
-s32 func_ov03_0222D74C(u8 *out, const s8 *text, s32 length);
-s32 func_ov03_0222D81C(const u8 *message);
-s32 func_ov03_0222D9E8(FirstKey *key, const Ov03SockAddr *from);
-s32 func_ov03_0222DB04(Mac *mac);
-s32 func_ov03_0222DB14(u8 *out);
-s32 func_ov03_0222DBB8(const u8 *packet, s32 type, u8 *out, const u8 *key);
-s32 func_ov03_0222DC18(const u8 *packet, s32 *secure);
-s32 func_ov03_0222DCF8(u8 *out, s32 type, const void *data, s32 length);
-u8 *func_ov03_0222DD24(u8 *out, s32 type, const void *data, s32 length);
-s32 func_ov03_0222DD8C(u8 *out, s32 type, u8 *message, s32 length, const u8 *key);
-const u8 *func_ov03_0222DE50(const u8 *message, u32 *type, u32 *length);
-const u8 *func_ov03_0222DE88(const u8 **cursor, const u8 *end, u32 *type, u32 *length);
-const u8 *func_ov03_0222DEDC(const u8 *packet, u32 *type, u32 *length);
-s32 func_ov03_0222DF4C(s32 sock, const Ov03SockAddr *from, const void *data, s32 length);
-s32 func_ov03_0222DF58(s32 sock, const void *data, s32 length);
-s32 func_ov03_0222DF9C(s32 sock, const Ov03SockAddr *to, const u8 *ownAddress, const void *data, s32 length);
-s32 func_ov03_0222DFBC(void);
-s32 func_ov03_0222E2A8(const ScanList *now, const ScanList *before, s32 *index);
-void func_ov03_0222E47C(void);
-s32 func_ov03_0222E4E4(void);
-s32 func_ov03_0222E638(void);
-s32 func_ov03_0222E698(s32 apCount);
-void func_ov03_0222E760(s32 event);
-void func_ov03_0222E76C(s32 event, s32 param);
-s32 func_ov03_0222E7A8(void);
-void func_ov03_0222E7E8(void);
-void func_ov03_0222E81C(u32 name, void *p, s32 size);
-void *func_ov03_0222E84C(u32 name, s32 size);
-s32 func_ov03_0222E884(void);
-s32 func_ov03_0222E890(Ov03WcmCallback callback, void *work, u32 size);
-s32 func_ov03_0222E988(const void *ap, const void *wep, u32 option);
-s32 func_ov03_0222EA38(void);
-s32 func_ov03_0222EAA0(void);
-s32 func_ov03_0222EAE0(const u8 *bssid, const u8 *essid, s32 length, u32 option);
-s32 func_ov03_0222EBEC(void *dst, s32 max);
-s32 func_ov03_0222EC38(void);
+void SendNotify(void);
+s32 ATERMi_ApConfigGetState(Status *status);
+s32 PutMac(u8 *dst, const s8 *mac);
+s32 PutHex(u8 *dst, s8 value);
+void atermset_Free(void *p);
+void *Calloc(u32 count, u32 size);
+u32 atermset_GetTickCount(void);
+void MD5Encode(u8 *digest, const void *data, u32 length);
+void atermset_MD5_memset(s8 *dst, s32 value, u32 length);
+void atermset_MD5_memcpy(u8 *dst, const u8 *src, u32 length);
+void atermset_Decode(u32 *dst, const u8 *src, u32 length);
+void atermset_Encode(u8 *dst, const u32 *src, u32 length);
+void atermset_MD5Transform(u32 *state, const u8 *block);
+void MY_MD5Final(u8 *digest, Md5 *md5);
+void MY_MD5Update(Md5 *md5, const u8 *input, u32 length);
+void MY_MD5Init(Md5 *md5);
+void rijndaelDecrypt(const u32 *rk, s32 rounds, const u8 *ct, u8 *pt);
+void rijndaelEncrypt(const u32 *rk, s32 rounds, const u8 *pt, u8 *ct);
+s32 rijndaelKeySetupDec(u32 *rk, const u8 *key, s32 keyBits);
+s32 rijndaelKeySetupEnc(u32 *rk, const u8 *key, s32 keyBits);
+void aeskw_xor64(const u8 *a, const u8 *b, u8 *dst);
+s32 keywrap_decrypt(Block *out, Block *in, u32 length, const u8 *key, u32 keyLength);
+s32 keywrap_encrypt(u8 *out, const u8 *in, u32 length, const u8 *key, u32 keyLength);
+void AutoConfigThread(void *arg);
+s32 AutoConfigThreadEx(void);
+s32 StoreNetParam(void);
+s32 AsciiToHex(u8 *out, const s8 *text, s32 length);
+s32 GetWLanSetElement(const u8 *message);
+s32 GetMacEncKey(FirstKey *key, const Ov03SockAddr *from);
+s32 GetAdapterMac(Mac *mac);
+s32 SetSearchRes(u8 *out);
+s32 GetCommandElement(const u8 *packet, s32 type, u8 *out, const u8 *key);
+s32 IsSearchCommand(const u8 *packet, s32 *secure);
+s32 SetSingleElement(u8 *out, s32 type, const void *data, s32 length);
+u8 *SetElementData(u8 *out, s32 type, const void *data, s32 length);
+s32 SetFrameData(u8 *out, s32 type, u8 *message, s32 length, const u8 *key);
+const u8 *GetFirstElement(const u8 *message, u32 *type, u32 *length);
+const u8 *GetElementData(const u8 **cursor, const u8 *end, u32 *type, u32 *length);
+const u8 *GetFrameData(const u8 *packet, u32 *type, u32 *length);
+s32 SendFrame(s32 sock, const Ov03SockAddr *from, const void *data, s32 length);
+s32 SendBroadcast(s32 sock, const void *data, s32 length);
+s32 SendFrameViaInterface(s32 sock, const Ov03SockAddr *to, const u8 *ownAddress, const void *data, s32 length);
+s32 ScanAP(void);
+s32 CheckAccessPoint(const ScanList *now, const ScanList *before, s32 *index);
+void DisconnectAP(void);
+s32 atermset_ConnectAP(void);
+s32 FreeAtermApcNetwork(void);
+s32 InitAtermApcNetwork(s32 apCount);
+void atermset_alarmCallback(s32 event);
+void AtermApc_callback(s32 event, s32 param);
+s32 AtermApc_GetEvent(void);
+void AtermApc_InitEventBuf(void);
+void soFree(u32 name, void *p, s32 size);
+void *soAlloc(u32 name, s32 size);
+s32 APC_GetState(void);
+s32 atermset_APC_Init(Ov03WcmCallback callback, void *work, u32 size);
+s32 atermset_APC_Connect(const void *ap, const void *wep, u32 option);
+s32 atermset_APC_End(void);
+s32 atermset_APC_Disconnect(void);
+s32 atermset_APC_SearchStart(const u8 *bssid, const u8 *essid, s32 length, u32 option);
+s32 atermset_APC_GetAPList(void *dst, s32 max);
+s32 atermset_APCi_MoveIdleState(void);
 
 /* In the order of the public version, "= 0" as there: with it all variables stand as in the ROM (the compiler sorts by size and mixes
    equal sizes). The ten tables of 256 numbers are written out from the ROM */
-u8 data_022531E4[PACKET_SIZE]; /* sAcPacket */
-u8 data_022529E4[PACKET_SIZE]; /* sAcMessage */
-u8 data_022525C4[0x22]; /* sAcApSsid */
-u8 data_022525A4[0x20]; /* sAcEssid: the network to search for */
-u8 data_02252584[0x20]; /* sAcSessionKey: 8 bytes from the access point, 16 of ours */
-u8 data_0225255C[0x10]; /* sAcKey: the key of the first messages */
-Mac data_02252534; /* sAcOwnMac */
-u8 data_02252544[6]; /* sAcBssid: the access point to search for */
-Mac data_0225253C; /* sAcApMac */
-BOOL data_02250350 = TRUE; /* sAcDebug */
-u32 data_02250354 = 0x800; /* sAcStackSize */
-u32 data_02250358 = NO_DEADLINE; /* sAcDeadline, in milliseconds */
-u8 *data_0225034C = data_022529E4 + 8; /* sAcItems: the items of the message */
-s32 data_0225035C = 0x40; /* sAcConfigApCount: written, never read */
-char data_02250360[] = "******"; /* sAcStealthSsid: the name of an access point that hides its own */
+/* 0x022531E4 */
+u8 FrameData[PACKET_SIZE]; /* sAcPacket */
+/* 0x022529E4 */
+u8 ElementData[PACKET_SIZE]; /* sAcMessage */
+/* 0x022525C4 */
+u8 gAPSSID[0x22]; /* sAcApSsid */
+/* 0x022525A4 */
+u8 atermset_apci_essid_buf[0x20]; /* sAcEssid: the network to search for */
+/* 0x02252584 */
+u8 aKeySource[0x20]; /* sAcSessionKey: 8 bytes from the access point, 16 of ours */
+/* 0x0225255C */
+u8 aMacEncKey[0x10]; /* sAcKey: the key of the first messages */
+/* 0x02252534 */
+Mac btAdapterMAC; /* sAcOwnMac */
+/* 0x02252544 */
+u8 atermset_apci_bssid_buf[6]; /* sAcBssid: the access point to search for */
+/* 0x0225253C */
+Mac gAPMac; /* sAcApMac */
+/* 0x02250350 */
+BOOL bDebug = TRUE; /* sAcDebug */
+/* 0x02250354 */
+u32 gThreadStackSize = 0x800; /* sAcStackSize */
+/* 0x02250358 */
+u32 gAtermApTimeout = NO_DEADLINE; /* sAcDeadline, in milliseconds */
+/* 0x0225034C */
+u8 *lpElementData = ElementData + 8; /* sAcItems: the items of the message */
+/* 0x0225035C */
+s32 gMaxBssIdList = 0x40; /* sAcConfigApCount: written, never read */
+/* 0x02250360 */
+char gszStealth[] = "******"; /* sAcStealthSsid: the name of an access point that hides its own */
 /* sAcSocConfig: 192.168.0.176, 255.255.255.0, 192.168.0.200, 192.168.0.32, big endian */
-Ov03SocConfig data_022503BC = {
+/* 0x022503BC */
+Ov03SocConfig AtermSOConfig = {
     0,
     0x100,
-    func_ov03_0222E84C,
-    func_ov03_0222E81C,
+    soAlloc,
+    soFree,
     0,
     0xb000a8c0,
     0x00ffffff,
@@ -260,19 +275,31 @@ Ov03SocConfig data_022503BC = {
     "NINTENDO-DS",
     { 4, 0, 0 }
 };
-NetSettings data_02252790 = { 0 }; /* sAcSettings */
-NetResult data_022526A8 = { 0 }; /* sAcResult */
-Ov03Thread data_022525E8 = { 0 }; /* sAcThread */
-Ov03Mutex data_0225256C = { 0 }; /* sAcSocMutex */
-s32 data_0225254C[4] = { 0 }; /* sAcEvents */
-u8 data_022524B0 = 0; /* sAcHasSsid: the settings name the network */
-BOOL data_022524D0 = FALSE; /* sAcConnected */
-void *data_022524EC = NULL; /* sAcWcmWork */
-s32 data_022524C4 = 0; /* sAcPacketSize */
-void *data_022524D8 = NULL; /* sAcWepDesc */
-s32 data_022524C8 = 0; /* sAcApIndex: the access point that has opened its setup */
+/* 0x02252790 */
+NetSettings AutoProfile = { 0 }; /* sAcSettings */
+/* 0x022526A8 */
+NetResult gAtermApConfigParam = { 0 }; /* sAcResult */
+/* 0x022525E8 */
+Ov03Thread gAtermThread = { 0 }; /* sAcThread */
+/* 0x0225256C */
+Ov03Mutex AllocLock = { 0 }; /* sAcSocMutex */
+/* 0x0225254C */
+s32 event_buf[4] = { 0 }; /* sAcEvents */
+/* 0x022524B0 */
+u8 btAutoResult = 0; /* sAcHasSsid: the settings name the network */
+/* 0x022524D0 */
+BOOL bApConnect = FALSE; /* sAcConnected */
+/* 0x022524EC */
+void *apci_IWBuffer = NULL; /* sAcWcmWork */
+/* 0x022524C4 */
+s32 cbFrameData = 0; /* sAcPacketSize */
+/* 0x022524D8 */
+void *atermset_apci_Wep = NULL; /* sAcWepDesc */
+/* 0x022524C8 */
+s32 gAPId = 0; /* sAcApIndex: the access point that has opened its setup */
 /* Td2 */
-const u32 data_0224CF8C[256] = {
+/* 0x0224CF8C */
+const u32 atermset_Td2[256] = {
     0xa75051f4, 0x65537e41, 0xa4c31a17, 0x5e963a27, 0x6bcb3bab, 0x45f11f9d, 0x58abacfa, 0x03934be3,
     0xfa552030, 0x6df6ad76, 0x769188cc, 0x4c25f502, 0xd7fc4fe5, 0xcbd7c52a, 0x44802635, 0xa38fb562,
     0x5a49deb1, 0x1b6725ba, 0x0e9845ea, 0xc0e15dfe, 0x7502c32f, 0xf012814c, 0x97a38d46, 0xf9c66bd3,
@@ -307,7 +334,8 @@ const u32 data_0224CF8C[256] = {
     0x017139a8, 0xb3de080c, 0xe49cd8b4, 0xc1906456, 0x84617bcb, 0xb670d532, 0x5c74486c, 0x5742d0b8,
 };
 /* Td3 */
-const u32 data_0224D38C[256] = {
+/* 0x0224D38C */
+const u32 atermset_Td3[256] = {
     0xf4a75051, 0x4165537e, 0x17a4c31a, 0x275e963a, 0xab6bcb3b, 0x9d45f11f, 0xfa58abac, 0xe303934b,
     0x30fa5520, 0x766df6ad, 0xcc769188, 0x024c25f5, 0xe5d7fc4f, 0x2acbd7c5, 0x35448026, 0x62a38fb5,
     0xb15a49de, 0xba1b6725, 0xea0e9845, 0xfec0e15d, 0x2f7502c3, 0x4cf01281, 0x4697a38d, 0xd3f9c66b,
@@ -342,7 +370,8 @@ const u32 data_0224D38C[256] = {
     0xa8017139, 0x0cb3de08, 0xb4e49cd8, 0x56c19064, 0xcb84617b, 0x32b670d5, 0x6c5c7448, 0xb85742d0,
 };
 /* Td4 */
-const u32 data_0224D78C[256] = {
+/* 0x0224D78C */
+const u32 atermset_Td4[256] = {
     0x52525252, 0x09090909, 0x6a6a6a6a, 0xd5d5d5d5, 0x30303030, 0x36363636, 0xa5a5a5a5, 0x38383838,
     0xbfbfbfbf, 0x40404040, 0xa3a3a3a3, 0x9e9e9e9e, 0x81818181, 0xf3f3f3f3, 0xd7d7d7d7, 0xfbfbfbfb,
     0x7c7c7c7c, 0xe3e3e3e3, 0x39393939, 0x82828282, 0x9b9b9b9b, 0x2f2f2f2f, 0xffffffff, 0x87878787,
@@ -377,7 +406,8 @@ const u32 data_0224D78C[256] = {
     0xe1e1e1e1, 0x69696969, 0x14141414, 0x63636363, 0x55555555, 0x21212121, 0x0c0c0c0c, 0x7d7d7d7d,
 };
 /* Te0 */
-const u32 data_0224DB8C[256] = {
+/* 0x0224DB8C */
+const u32 atermset_Te0[256] = {
     0xc66363a5, 0xf87c7c84, 0xee777799, 0xf67b7b8d, 0xfff2f20d, 0xd66b6bbd, 0xde6f6fb1, 0x91c5c554,
     0x60303050, 0x02010103, 0xce6767a9, 0x562b2b7d, 0xe7fefe19, 0xb5d7d762, 0x4dababe6, 0xec76769a,
     0x8fcaca45, 0x1f82829d, 0x89c9c940, 0xfa7d7d87, 0xeffafa15, 0xb25959eb, 0x8e4747c9, 0xfbf0f00b,
@@ -412,7 +442,8 @@ const u32 data_0224DB8C[256] = {
     0x824141c3, 0x299999b0, 0x5a2d2d77, 0x1e0f0f11, 0x7bb0b0cb, 0xa85454fc, 0x6dbbbbd6, 0x2c16163a,
 };
 /* Te1 */
-const u32 data_0224DF8C[256] = {
+/* 0x0224DF8C */
+const u32 atermset_Te1[256] = {
     0xa5c66363, 0x84f87c7c, 0x99ee7777, 0x8df67b7b, 0x0dfff2f2, 0xbdd66b6b, 0xb1de6f6f, 0x5491c5c5,
     0x50603030, 0x03020101, 0xa9ce6767, 0x7d562b2b, 0x19e7fefe, 0x62b5d7d7, 0xe64dabab, 0x9aec7676,
     0x458fcaca, 0x9d1f8282, 0x4089c9c9, 0x87fa7d7d, 0x15effafa, 0xebb25959, 0xc98e4747, 0x0bfbf0f0,
@@ -447,7 +478,8 @@ const u32 data_0224DF8C[256] = {
     0xc3824141, 0xb0299999, 0x775a2d2d, 0x111e0f0f, 0xcb7bb0b0, 0xfca85454, 0xd66dbbbb, 0x3a2c1616,
 };
 /* Te2 */
-const u32 data_0224E38C[256] = {
+/* 0x0224E38C */
+const u32 atermset_Te2[256] = {
     0x63a5c663, 0x7c84f87c, 0x7799ee77, 0x7b8df67b, 0xf20dfff2, 0x6bbdd66b, 0x6fb1de6f, 0xc55491c5,
     0x30506030, 0x01030201, 0x67a9ce67, 0x2b7d562b, 0xfe19e7fe, 0xd762b5d7, 0xabe64dab, 0x769aec76,
     0xca458fca, 0x829d1f82, 0xc94089c9, 0x7d87fa7d, 0xfa15effa, 0x59ebb259, 0x47c98e47, 0xf00bfbf0,
@@ -482,7 +514,8 @@ const u32 data_0224E38C[256] = {
     0x41c38241, 0x99b02999, 0x2d775a2d, 0x0f111e0f, 0xb0cb7bb0, 0x54fca854, 0xbbd66dbb, 0x163a2c16,
 };
 /* Te3 */
-const u32 data_0224E78C[256] = {
+/* 0x0224E78C */
+const u32 atermset_Te3[256] = {
     0x6363a5c6, 0x7c7c84f8, 0x777799ee, 0x7b7b8df6, 0xf2f20dff, 0x6b6bbdd6, 0x6f6fb1de, 0xc5c55491,
     0x30305060, 0x01010302, 0x6767a9ce, 0x2b2b7d56, 0xfefe19e7, 0xd7d762b5, 0xababe64d, 0x76769aec,
     0xcaca458f, 0x82829d1f, 0xc9c94089, 0x7d7d87fa, 0xfafa15ef, 0x5959ebb2, 0x4747c98e, 0xf0f00bfb,
@@ -517,7 +550,8 @@ const u32 data_0224E78C[256] = {
     0x4141c382, 0x9999b029, 0x2d2d775a, 0x0f0f111e, 0xb0b0cb7b, 0x5454fca8, 0xbbbbd66d, 0x16163a2c,
 };
 /* Te4 */
-const u32 data_0224EB8C[256] = {
+/* 0x0224EB8C */
+const u32 atermset_Te4[256] = {
     0x63636363, 0x7c7c7c7c, 0x77777777, 0x7b7b7b7b, 0xf2f2f2f2, 0x6b6b6b6b, 0x6f6f6f6f, 0xc5c5c5c5,
     0x30303030, 0x01010101, 0x67676767, 0x2b2b2b2b, 0xfefefefe, 0xd7d7d7d7, 0xabababab, 0x76767676,
     0xcacacaca, 0x82828282, 0xc9c9c9c9, 0x7d7d7d7d, 0xfafafafa, 0x59595959, 0x47474747, 0xf0f0f0f0,
@@ -552,7 +586,8 @@ const u32 data_0224EB8C[256] = {
     0x41414141, 0x99999999, 0x2d2d2d2d, 0x0f0f0f0f, 0xb0b0b0b0, 0x54545454, 0xbbbbbbbb, 0x16161616,
 };
 /* Td0 */
-const u32 data_0224EF8C[256] = {
+/* 0x0224EF8C */
+const u32 atermset_Td0[256] = {
     0x51f4a750, 0x7e416553, 0x1a17a4c3, 0x3a275e96, 0x3bab6bcb, 0x1f9d45f1, 0xacfa58ab, 0x4be30393,
     0x2030fa55, 0xad766df6, 0x88cc7691, 0xf5024c25, 0x4fe5d7fc, 0xc52acbd7, 0x26354480, 0xb562a38f,
     0xdeb15a49, 0x25ba1b67, 0x45ea0e98, 0x5dfec0e1, 0xc32f7502, 0x814cf012, 0x8d4697a3, 0x6bd3f9c6,
@@ -587,7 +622,8 @@ const u32 data_0224EF8C[256] = {
     0x39a80171, 0x080cb3de, 0xd8b4e49c, 0x6456c190, 0x7bcb8461, 0xd532b670, 0x486c5c74, 0xd0b85742,
 };
 /* Td1 */
-const u32 data_0224F38C[256] = {
+/* 0x0224F38C */
+const u32 atermset_Td1[256] = {
     0x5051f4a7, 0x537e4165, 0xc31a17a4, 0x963a275e, 0xcb3bab6b, 0xf11f9d45, 0xabacfa58, 0x934be303,
     0x552030fa, 0xf6ad766d, 0x9188cc76, 0x25f5024c, 0xfc4fe5d7, 0xd7c52acb, 0x80263544, 0x8fb562a3,
     0x49deb15a, 0x6725ba1b, 0x9845ea0e, 0xe15dfec0, 0x02c32f75, 0x12814cf0, 0xa38d4697, 0xc66bd3f9,
@@ -622,39 +658,65 @@ const u32 data_0224F38C[256] = {
     0x7139a801, 0xde080cb3, 0x9cd8b4e4, 0x906456c1, 0x617bcb84, 0x70d532b6, 0x74486c5c, 0x42d0b857,
 };
 /* rcon */
-const u32 data_0224CF64[10] = { 0x01000000, 0x02000000, 0x04000000, 0x08000000, 0x10000000,
+/* 0x0224CF64 */
+const u32 atermset_rcon[10] = { 0x01000000, 0x02000000, 0x04000000, 0x08000000, 0x10000000,
                                 0x20000000, 0x40000000, 0x80000000, 0x1b000000, 0x36000000 };
-void (*data_0225252C)(const Status *status) = NULL; /* sAcCallback */
-s32 data_02252528 = 0; /* sAcStatusResult */
-s32 data_02252524 = 0; /* sAcWcmStarted */
-s32 data_02252520 = 0; /* sAcApCount: room in the list */
-s32 data_0225251C = 0; /* sAcEventRead */
-s32 data_02252518 = 0; /* sAcEventWrite */
-BOOL data_02252514 = FALSE; /* sAcRunning */
-const u8 *data_022524F4 = NULL; /* sAcSearchBssid */
-void *data_022524F0 = NULL; /* sAcWcmBuffer */
-void *data_022524FC = NULL; /* sAcBssDesc */
-u32 data_02252510 = 0; /* sAcSearchOption */
-u32 data_02252508 = 0; /* sAcConnectOption */
-void *data_02252504 = NULL; /* sAcBlock */
-s32 data_02252500 = 0; /* sAcSecure: the access point asks for our address */
-BOOL data_022524C0 = FALSE; /* sAcCancel */
-s32 data_022524DC = WCM_OFF; /* sAcWcmState */
-void (*data_022524BC)(void *p) = NULL; /* sAcFree */
-u8 *data_022524E0 = NULL; /* sAcStack */
-void *(*data_022524B4)(u32 size) = NULL; /* sAcAlloc */
-Ov03WcmCallback data_02252530 = NULL; /* sAcWcmCallback */
-s32 data_022524E8 = STATE_NONE; /* sAcState */
-s32 data_022524E4 = 0; /* sAcMessageSize */
-Ov03WcmConfig *data_022524B8 = NULL; /* sAcWcmConfig */
-const u8 *data_022524F8 = NULL; /* sAcSearchEssid */
-Ov03BssDesc *data_0225250C = NULL; /* sAcApList */
-BOOL data_022524D4 = FALSE; /* sAcSocStarted */
-s32 data_022524CC = 0; /* sAcStep */
-u8 data_0225037C[64] = { 0x80 }; /* PADDING of the MD5 */
+void (*gAtermNotify)(const Status *status) = NULL; /* sAcCallback */
+/* 0x02252528 */
+s32 gAtermApResult = 0; /* sAcStatusResult */
+/* 0x02252524 */
+s32 bInitAtermApNetwork = 0; /* sAcWcmStarted */
+/* 0x02252520 */
+s32 gMaxApList = 0; /* sAcApCount: room in the list */
+/* 0x0225251C */
+s32 event_get_ptr = 0; /* sAcEventRead */
+/* 0x02252518 */
+s32 event_set_ptr = 0; /* sAcEventWrite */
+/* 0x02252514 */
+BOOL gAtermThreadId = FALSE; /* sAcRunning */
+/* 0x022524F4 */
+const u8 *atermset_apci_bssid_ptr = NULL; /* sAcSearchBssid */
+/* 0x022524F0 */
+void *apc_work = NULL; /* sAcWcmBuffer */
+/* 0x022524FC */
+void *atermset_apci_wmbssdesc = NULL; /* sAcBssDesc */
+/* 0x02252510 */
+u32 atermset_apci_search_option = 0; /* sAcSearchOption */
+/* 0x02252508 */
+u32 atermset_apci_connect_option = 0; /* sAcConnectOption */
+/* 0x02252504 */
+void *atermapc_work = NULL; /* sAcBlock */
+/* 0x02252500 */
+s32 bDualCfg = 0; /* sAcSecure: the access point asks for our address */
+/* 0x022524C0 */
+BOOL bAtermApCanceled = FALSE; /* sAcCancel */
+/* 0x022524DC */
+s32 atermset_apci_state = WCM_OFF; /* sAcWcmState */
+void (*gAtermFree)(void *p) = NULL; /* sAcFree */
+/* 0x022524E0 */
+u8 *gThreadStack = NULL; /* sAcStack */
+void *(*gAtermAlloc)(u32 size) = NULL; /* sAcAlloc */
+/* 0x02252530 */
+Ov03WcmCallback atermset_apci_user_callback = NULL; /* sAcWcmCallback */
+/* 0x022524E8 */
+s32 gAtermApState = STATE_NONE; /* sAcState */
+/* 0x022524E4 */
+s32 cbElementData = 0; /* sAcMessageSize */
+/* 0x022524B8 */
+Ov03WcmConfig *apci_IWConfig = NULL; /* sAcWcmConfig */
+/* 0x022524F8 */
+const u8 *atermset_apci_essid_ptr = NULL; /* sAcSearchEssid */
+/* 0x0225250C */
+Ov03BssDesc *ap_list = NULL; /* sAcApList */
+/* 0x022524D4 */
+BOOL bSO_Startup = FALSE; /* sAcSocStarted */
+/* 0x022524CC */
+s32 AutoPhase = 0; /* sAcStep */
+/* 0x0225037C */
+u8 atermset_PADDING[64] = { 0x80 }; /* PADDING of the MD5 */
 
 /* 0x0222ECBC APCi_Notify: the WCM reports the end of an operation */
-void func_ov03_0222ECBC(Ov03WcmNotice *notice)
+void atermset_APCi_Notify(Ov03WcmNotice *notice)
 {
     if (notice == NULL) {
         return;
@@ -662,204 +724,204 @@ void func_ov03_0222ECBC(Ov03WcmNotice *notice)
     switch (notice->type) {
     case 1: /* started */
         if (notice->result == 0) {
-            if (data_022524DC == WCM_STOPPING) {
-                data_022524DC = WCM_IDLE;
-                if (data_02252530) {
-                    data_02252530(OV03_WCM_STARTED, 0);
+            if (atermset_apci_state == WCM_STOPPING) {
+                atermset_apci_state = WCM_IDLE;
+                if (atermset_apci_user_callback) {
+                    atermset_apci_user_callback(OV03_WCM_STARTED, 0);
                 }
-            } else if (data_022524DC == WCM_SEARCH_STARTING) {
-                if (sub_0208450c(data_022524F4, data_022524F8, data_02252510) == OV03_WCM_ACCEPTED) {
+            } else if (atermset_apci_state == WCM_SEARCH_STARTING) {
+                if (WCM_SearchAsync(atermset_apci_bssid_ptr, atermset_apci_essid_ptr, atermset_apci_search_option) == OV03_WCM_ACCEPTED) {
                     return;
                 }
-                data_022524DC = WCM_IDLE;
-                if (data_02252530) {
-                    data_02252530(OV03_WCM_FAILED, 0);
+                atermset_apci_state = WCM_IDLE;
+                if (atermset_apci_user_callback) {
+                    atermset_apci_user_callback(OV03_WCM_FAILED, 0);
                 }
-            } else if (data_022524DC == WCM_CONNECTING) {
-                if (sub_0208403c(data_022524FC, data_022524D8, data_02252508) == OV03_WCM_ACCEPTED) {
+            } else if (atermset_apci_state == WCM_CONNECTING) {
+                if (WCM_ConnectAsync(atermset_apci_wmbssdesc, atermset_apci_Wep, atermset_apci_connect_option) == OV03_WCM_ACCEPTED) {
                     return;
                 }
-                data_022524DC = WCM_IDLE;
-                if (data_02252530) {
-                    data_02252530(OV03_WCM_FAILED, 0);
+                atermset_apci_state = WCM_IDLE;
+                if (atermset_apci_user_callback) {
+                    atermset_apci_user_callback(OV03_WCM_FAILED, 0);
                 }
             }
         } else {
-            data_022524DC = WCM_READY;
-            if (data_02252530) {
-                data_02252530(OV03_WCM_FAILED, 0);
+            atermset_apci_state = WCM_READY;
+            if (atermset_apci_user_callback) {
+                atermset_apci_user_callback(OV03_WCM_FAILED, 0);
             }
         }
         break;
     case 3: /* the search has begun */
         if (notice->result == 0) {
-            if (data_022524DC == WCM_SEARCH_STARTING) {
-                data_022524DC = WCM_SEARCHING;
-                if (data_02252530) {
-                    data_02252530(OV03_WCM_SEARCHING, 0);
+            if (atermset_apci_state == WCM_SEARCH_STARTING) {
+                atermset_apci_state = WCM_SEARCHING;
+                if (atermset_apci_user_callback) {
+                    atermset_apci_user_callback(OV03_WCM_SEARCHING, 0);
                 }
             }
         } else {
-            data_022524DC = WCM_IDLE;
-            if (data_02252530) {
-                data_02252530(OV03_WCM_SEARCH_FAILED, 0);
+            atermset_apci_state = WCM_IDLE;
+            if (atermset_apci_user_callback) {
+                atermset_apci_user_callback(OV03_WCM_SEARCH_FAILED, 0);
             }
         }
         break;
     case 5: /* connected */
         if (notice->result == 0) {
-            if (data_022524DC == WCM_CONNECTING) {
-                data_022524DC = WCM_CONNECTED;
-                if (data_02252530) {
-                    data_02252530(OV03_WCM_CONNECTED, 0);
+            if (atermset_apci_state == WCM_CONNECTING) {
+                atermset_apci_state = WCM_CONNECTED;
+                if (atermset_apci_user_callback) {
+                    atermset_apci_user_callback(OV03_WCM_CONNECTED, 0);
                 }
             }
         } else {
-            data_022524DC = WCM_IDLE;
-            if (data_02252530) {
-                data_02252530(OV03_WCM_CONNECT_FAILED, 0);
+            atermset_apci_state = WCM_IDLE;
+            if (atermset_apci_user_callback) {
+                atermset_apci_user_callback(OV03_WCM_CONNECT_FAILED, 0);
             }
         }
         break;
     case 4: /* the search has ended */
         if (notice->result == 0) {
-            if (data_022524DC == WCM_STOPPING) {
-                data_022524DC = WCM_IDLE;
-                if (data_02252530) {
-                    data_02252530(OV03_WCM_SEARCH_ENDED, 0);
+            if (atermset_apci_state == WCM_STOPPING) {
+                atermset_apci_state = WCM_IDLE;
+                if (atermset_apci_user_callback) {
+                    atermset_apci_user_callback(OV03_WCM_SEARCH_ENDED, 0);
                 }
-            } else if (data_022524DC == WCM_SEARCH_STARTING) {
-                if (sub_0208450c(data_022524F4, data_022524F8, data_02252510) == OV03_WCM_ACCEPTED) {
+            } else if (atermset_apci_state == WCM_SEARCH_STARTING) {
+                if (WCM_SearchAsync(atermset_apci_bssid_ptr, atermset_apci_essid_ptr, atermset_apci_search_option) == OV03_WCM_ACCEPTED) {
                     return;
                 }
-                data_022524DC = WCM_IDLE;
-                if (data_02252530) {
-                    data_02252530(OV03_WCM_FAILED, 0);
+                atermset_apci_state = WCM_IDLE;
+                if (atermset_apci_user_callback) {
+                    atermset_apci_user_callback(OV03_WCM_FAILED, 0);
                 }
-            } else if (data_022524DC == WCM_CLEANING_UP) {
-                if (sub_02084544() == OV03_WCM_ACCEPTED) {
+            } else if (atermset_apci_state == WCM_CLEANING_UP) {
+                if (WCM_CleanupAsync() == OV03_WCM_ACCEPTED) {
                     return;
                 }
-                data_022524DC = WCM_IDLE;
-                if (data_02252530) {
-                    data_02252530(OV03_WCM_FAILED, 0);
+                atermset_apci_state = WCM_IDLE;
+                if (atermset_apci_user_callback) {
+                    atermset_apci_user_callback(OV03_WCM_FAILED, 0);
                 }
-            } else if (data_022524DC == WCM_CONNECTING) {
-                if (sub_0208403c(data_022524FC, data_022524D8, data_02252508) == OV03_WCM_ACCEPTED) {
+            } else if (atermset_apci_state == WCM_CONNECTING) {
+                if (WCM_ConnectAsync(atermset_apci_wmbssdesc, atermset_apci_Wep, atermset_apci_connect_option) == OV03_WCM_ACCEPTED) {
                     return;
                 }
-                data_022524DC = WCM_IDLE;
-                if (data_02252530) {
-                    data_02252530(OV03_WCM_FAILED, 0);
+                atermset_apci_state = WCM_IDLE;
+                if (atermset_apci_user_callback) {
+                    atermset_apci_user_callback(OV03_WCM_FAILED, 0);
                 }
             }
         } else {
-            data_022524DC = WCM_IDLE;
-            if (data_02252530) {
-                data_02252530(OV03_WCM_END_SEARCH_FAILED, 0);
+            atermset_apci_state = WCM_IDLE;
+            if (atermset_apci_user_callback) {
+                atermset_apci_user_callback(OV03_WCM_END_SEARCH_FAILED, 0);
             }
         }
         break;
     case 6: /* disconnected */
         if (notice->result == 0) {
-            if (data_022524DC == WCM_STOPPING) {
-                data_022524DC = WCM_IDLE;
-                if (data_02252530) {
-                    data_02252530(OV03_WCM_DISCONNECTED, 0);
+            if (atermset_apci_state == WCM_STOPPING) {
+                atermset_apci_state = WCM_IDLE;
+                if (atermset_apci_user_callback) {
+                    atermset_apci_user_callback(OV03_WCM_DISCONNECTED, 0);
                 }
-            } else if (data_022524DC == WCM_SEARCH_STARTING) {
-                if (sub_0208450c(data_022524F4, data_022524F8, data_02252510) == OV03_WCM_ACCEPTED) {
+            } else if (atermset_apci_state == WCM_SEARCH_STARTING) {
+                if (WCM_SearchAsync(atermset_apci_bssid_ptr, atermset_apci_essid_ptr, atermset_apci_search_option) == OV03_WCM_ACCEPTED) {
                     return;
                 }
-                data_022524DC = WCM_IDLE;
-                if (data_02252530) {
-                    data_02252530(OV03_WCM_FAILED, 0);
+                atermset_apci_state = WCM_IDLE;
+                if (atermset_apci_user_callback) {
+                    atermset_apci_user_callback(OV03_WCM_FAILED, 0);
                 }
-            } else if (data_022524DC == WCM_CLEANING_UP) {
-                if (sub_02084544() == OV03_WCM_ACCEPTED) {
+            } else if (atermset_apci_state == WCM_CLEANING_UP) {
+                if (WCM_CleanupAsync() == OV03_WCM_ACCEPTED) {
                     return;
                 }
-                data_022524DC = WCM_IDLE;
-                if (data_02252530) {
-                    data_02252530(OV03_WCM_FAILED, 0);
+                atermset_apci_state = WCM_IDLE;
+                if (atermset_apci_user_callback) {
+                    atermset_apci_user_callback(OV03_WCM_FAILED, 0);
                 }
-            } else if (data_022524DC == WCM_CONNECTING) {
-                if (sub_0208403c(data_022524FC, data_022524D8, data_02252508) == OV03_WCM_ACCEPTED) {
+            } else if (atermset_apci_state == WCM_CONNECTING) {
+                if (WCM_ConnectAsync(atermset_apci_wmbssdesc, atermset_apci_Wep, atermset_apci_connect_option) == OV03_WCM_ACCEPTED) {
                     return;
                 }
-                data_022524DC = WCM_IDLE;
-                if (data_02252530) {
-                    data_02252530(OV03_WCM_FAILED, 0);
+                atermset_apci_state = WCM_IDLE;
+                if (atermset_apci_user_callback) {
+                    atermset_apci_user_callback(OV03_WCM_FAILED, 0);
                 }
-            } else if (data_022524DC == WCM_CONNECTED) {
-                data_022524DC = WCM_IDLE;
+            } else if (atermset_apci_state == WCM_CONNECTED) {
+                atermset_apci_state = WCM_IDLE;
             }
         } else {
-            data_022524DC = WCM_IDLE;
-            if (data_02252530) {
-                data_02252530(OV03_WCM_DISCONNECT_FAILED, 0);
+            atermset_apci_state = WCM_IDLE;
+            if (atermset_apci_user_callback) {
+                atermset_apci_user_callback(OV03_WCM_DISCONNECT_FAILED, 0);
             }
         }
         break;
     case 2: /* cleaned up */
         if (notice->result == 0) {
-            if (data_022524DC == WCM_CLEANING_UP) {
-                sub_02084888();
-                data_022524DC = WCM_OFF;
-                if (data_02252530) {
-                    data_02252530(OV03_WCM_CLEANED_UP, 0);
+            if (atermset_apci_state == WCM_CLEANING_UP) {
+                WCM_Finish();
+                atermset_apci_state = WCM_OFF;
+                if (atermset_apci_user_callback) {
+                    atermset_apci_user_callback(OV03_WCM_CLEANED_UP, 0);
                 }
             }
         } else {
-            data_022524DC = WCM_IDLE;
-            if (data_02252530) {
-                data_02252530(OV03_WCM_FAILED, 0);
+            atermset_apci_state = WCM_IDLE;
+            if (atermset_apci_user_callback) {
+                atermset_apci_user_callback(OV03_WCM_FAILED, 0);
             }
         }
         break;
     case 7: /* an access point was found */
-        if (data_022524DC == WCM_SEARCHING) {
-            if (data_02252530) {
-                data_02252530(OV03_WCM_FOUND_AP, 0);
+        if (atermset_apci_state == WCM_SEARCHING) {
+            if (atermset_apci_user_callback) {
+                atermset_apci_user_callback(OV03_WCM_FOUND_AP, 0);
             }
         }
         break;
     case 8: /* all channels were searched */
-        if (data_02252530) {
-            data_02252530(OV03_WCM_SEARCH_AROUND, 0);
+        if (atermset_apci_user_callback) {
+            atermset_apci_user_callback(OV03_WCM_SEARCH_AROUND, 0);
         }
         break;
     case 9: /* terminated */
-        data_022524DC = WCM_OFF;
-        if (data_02252530) {
-            data_02252530(OV03_WCM_TERMINATED, 0);
+        atermset_apci_state = WCM_OFF;
+        if (atermset_apci_user_callback) {
+            atermset_apci_user_callback(OV03_WCM_TERMINATED, 0);
         }
         break;
     case 0:
     default:
-        if (data_02252530) {
-            data_02252530(OV03_WCM_UNKNOWN, 0);
+        if (atermset_apci_user_callback) {
+            atermset_apci_user_callback(OV03_WCM_UNKNOWN, 0);
         }
         break;
     }
 }
 
 /* 0x0222EC38 APCi_MoveIdleState: stops what is under way; 1 = the WCM took it */
-s32 func_ov03_0222EC38(void)
+s32 atermset_APCi_MoveIdleState(void)
 {
-    switch (data_022524DC) {
+    switch (atermset_apci_state) {
     case WCM_SEARCHING:
-        if (sub_0208450c(NULL, NULL, 0) == OV03_WCM_ACCEPTED) {
+        if (WCM_SearchAsync(NULL, NULL, 0) == OV03_WCM_ACCEPTED) {
             break;
         }
         return 0;
     case WCM_CONNECTED:
-        if (sub_02083f04() == OV03_WCM_ACCEPTED) {
+        if (WCM_DisconnectAsync() == OV03_WCM_ACCEPTED) {
             break;
         }
         return 0;
     case WCM_READY:
-        if (sub_02084650(data_022524B8, func_ov03_0222ECBC) == OV03_WCM_ACCEPTED) {
+        if (WCM_StartupAsync(apci_IWConfig, atermset_APCi_Notify) == OV03_WCM_ACCEPTED) {
             break;
         }
         return 0;
@@ -875,257 +937,257 @@ s32 func_ov03_0222EC38(void)
     return 1;
 }
 
-/* 0x0222EBEC UtilAcWcm_GetApList: copies up to max access points, returns how many there are */
-s32 func_ov03_0222EBEC(void *dst, s32 max)
+/* 0x0222EBEC APC_GetAPList: copies up to max access points, returns how many there are */
+s32 atermset_APC_GetAPList(void *dst, s32 max)
 {
     u8 *out = dst;
     s32 i;
     s32 count;
 
-    sub_02084e4c(1);
-    count = sub_02084ee8();
+    WCM_LockApList(1);
+    count = WCM_CountApList();
     if (count > 0) {
         for (i = 0; i < count; i++, out += sizeof(Ov03BssDesc)) {
             if (i >= max) {
                 break;
             }
-            sub_0200748c(sub_02084dd4(i), out, sizeof(Ov03BssDesc));
+            MIi_CpuCopy32(WCM_PointApList(i), out, sizeof(Ov03BssDesc));
         }
     }
-    sub_02084e4c(0);
+    WCM_LockApList(0);
     return count;
 }
 
-/* 0x0222EAE0 UtilAcWcm_Search: NULL = any */
-s32 func_ov03_0222EAE0(const u8 *bssid, const u8 *essid, s32 length, u32 option)
+/* 0x0222EAE0 APC_SearchStart: NULL = any */
+s32 atermset_APC_SearchStart(const u8 *bssid, const u8 *essid, s32 length, u32 option)
 {
-    s32 irq = sub_02006b84();
+    s32 irq = OS_DisableInterrupts();
     s32 i;
     const u8 *src;
     u8 *dst;
 
-    data_02252510 = option;
-    data_022524F4 = data_02252544;
+    atermset_apci_search_option = option;
+    atermset_apci_bssid_ptr = atermset_apci_bssid_buf;
     if (bssid != NULL) {
         src = bssid;
-        dst = data_02252544;
+        dst = atermset_apci_bssid_buf;
         for (i = 0; i < 6; i++) {
             *dst++ = *src++;
         }
     } else {
-        sub_02007528(data_02252544, 0xff, 6);
-        data_022524F4 = data_0211BA28;
+        MI_CpuFill8(atermset_apci_bssid_buf, 0xff, 6);
+        atermset_apci_bssid_ptr = WCM_Bssid_Any;
     }
-    data_022524F8 = data_022525A4;
+    atermset_apci_essid_ptr = atermset_apci_essid_buf;
     if (essid != NULL && length > 0 && length < 0x20) {
         src = essid;
-        dst = data_022525A4;
+        dst = atermset_apci_essid_buf;
         for (i = 0; i < length; i++) {
             *dst++ = *src++;
         }
         for (; i < 0x20; i++) {
-            data_022525A4[i] = 0;
+            atermset_apci_essid_buf[i] = 0;
         }
     } else {
-        sub_02007528(data_022525A4, 0xff, 0x20);
-        data_022524F8 = data_0211BA30;
+        MI_CpuFill8(atermset_apci_essid_buf, 0xff, 0x20);
+        atermset_apci_essid_ptr = WCM_Essid_Any;
     }
-    if (data_022524DC == WCM_IDLE) {
+    if (atermset_apci_state == WCM_IDLE) {
         /* takes the BSSID's buffer, not the pointer that is set above */
-        if (sub_0208450c(data_02252544, data_022524F8, data_02252510) == OV03_WCM_ACCEPTED) {
-            data_022524DC = WCM_SEARCH_STARTING;
-            sub_02006b98(irq);
+        if (WCM_SearchAsync(atermset_apci_bssid_buf, atermset_apci_essid_ptr, atermset_apci_search_option) == OV03_WCM_ACCEPTED) {
+            atermset_apci_state = WCM_SEARCH_STARTING;
+            OS_RestoreInterrupts(irq);
             return 1;
         }
     } else {
-        if (func_ov03_0222EC38() == 1) {
-            data_022524DC = WCM_SEARCH_STARTING;
-            sub_02006b98(irq);
+        if (atermset_APCi_MoveIdleState() == 1) {
+            atermset_apci_state = WCM_SEARCH_STARTING;
+            OS_RestoreInterrupts(irq);
             return 1;
         }
     }
-    sub_02006b98(irq);
+    OS_RestoreInterrupts(irq);
     return 0;
 }
 
-/* 0x0222EAA0 UtilAcWcm_Disconnect */
-s32 func_ov03_0222EAA0(void)
+/* 0x0222EAA0 APC_Disconnect */
+s32 atermset_APC_Disconnect(void)
 {
-    s32 irq = sub_02006b84();
+    s32 irq = OS_DisableInterrupts();
 
-    if (data_022524DC == WCM_CONNECTED) {
-        if (sub_02083f04() == OV03_WCM_ACCEPTED) {
-            data_022524DC = WCM_STOPPING;
-            sub_02006b98(irq);
+    if (atermset_apci_state == WCM_CONNECTED) {
+        if (WCM_DisconnectAsync() == OV03_WCM_ACCEPTED) {
+            atermset_apci_state = WCM_STOPPING;
+            OS_RestoreInterrupts(irq);
             return 1;
         }
     }
-    sub_02006b98(irq);
+    OS_RestoreInterrupts(irq);
     return 0;
 }
 
-/* 0x0222EA38 UtilAcWcm_Cleanup */
-s32 func_ov03_0222EA38(void)
+/* 0x0222EA38 APC_End */
+s32 atermset_APC_End(void)
 {
-    s32 irq = sub_02006b84();
+    s32 irq = OS_DisableInterrupts();
 
-    if (data_022524DC == WCM_IDLE) {
-        if (sub_02084544() != OV03_WCM_ACCEPTED) {
-            sub_02006b98(irq);
+    if (atermset_apci_state == WCM_IDLE) {
+        if (WCM_CleanupAsync() != OV03_WCM_ACCEPTED) {
+            OS_RestoreInterrupts(irq);
             return 0;
         }
-        data_022524DC = WCM_CLEANING_UP;
-        sub_02006b98(irq);
+        atermset_apci_state = WCM_CLEANING_UP;
+        OS_RestoreInterrupts(irq);
         return 1;
     }
-    if (func_ov03_0222EC38() == 1) {
-        data_022524DC = WCM_CLEANING_UP;
-        sub_02006b98(irq);
+    if (atermset_APCi_MoveIdleState() == 1) {
+        atermset_apci_state = WCM_CLEANING_UP;
+        OS_RestoreInterrupts(irq);
         return 1;
     }
-    sub_02006b98(irq);
+    OS_RestoreInterrupts(irq);
     return 0;
 }
 
-/* 0x0222E988 UtilAcWcm_Connect */
-s32 func_ov03_0222E988(const void *ap, const void *wep, u32 option)
+/* 0x0222E988 APC_Connect */
+s32 atermset_APC_Connect(const void *ap, const void *wep, u32 option)
 {
-    s32 irq = sub_02006b84();
+    s32 irq = OS_DisableInterrupts();
 
-    data_02252508 = option;
+    atermset_apci_connect_option = option;
     if (wep != NULL) {
-        sub_020075bc(wep, data_022524D8, WEP_DESC_SIZE);
+        MI_CpuCopy8(wep, atermset_apci_Wep, WEP_DESC_SIZE);
     } else {
-        sub_02007528(data_022524D8, 0, WEP_DESC_SIZE);
+        MI_CpuFill8(atermset_apci_Wep, 0, WEP_DESC_SIZE);
     }
-    sub_0200748c(ap, data_022524FC, sizeof(Ov03BssDesc));
-    if (func_ov03_0222EC38() == 1) {
-        data_022524DC = WCM_CONNECTING;
-        sub_02006b98(irq);
+    MIi_CpuCopy32(ap, atermset_apci_wmbssdesc, sizeof(Ov03BssDesc));
+    if (atermset_APCi_MoveIdleState() == 1) {
+        atermset_apci_state = WCM_CONNECTING;
+        OS_RestoreInterrupts(irq);
         return 1;
     }
-    if (data_022524DC == WCM_IDLE) {
-        if (sub_0208403c(data_022524FC, data_022524D8, data_02252508) == OV03_WCM_ACCEPTED) {
-            data_022524DC = WCM_CONNECTING;
-            sub_02006b98(irq);
+    if (atermset_apci_state == WCM_IDLE) {
+        if (WCM_ConnectAsync(atermset_apci_wmbssdesc, atermset_apci_Wep, atermset_apci_connect_option) == OV03_WCM_ACCEPTED) {
+            atermset_apci_state = WCM_CONNECTING;
+            OS_RestoreInterrupts(irq);
             return 1;
         }
     }
-    sub_02006b98(irq);
+    OS_RestoreInterrupts(irq);
     return 0;
 }
 
-/* 0x0222E890 UtilAcWcm_Start: divides the work (WEP key, configuration, the WCM's own work, access point, list) and starts the WCM */
-s32 func_ov03_0222E890(Ov03WcmCallback callback, void *work, u32 size)
+/* 0x0222E890 APC_Init: divides the work (WEP key, configuration, the WCM's own work, access point, list) and starts the WCM */
+s32 atermset_APC_Init(Ov03WcmCallback callback, void *work, u32 size)
 {
-    s32 irq = sub_02006b84();
+    s32 irq = OS_DisableInterrupts();
     u8 *buf = work;
 
-    data_022524D8 = buf;
-    data_022524B8 = (Ov03WcmConfig *)(((u32)buf + 0x63) & ~3);
-    data_022524EC = (void *)(((u32)data_022524B8 + 0x2f) & ~0x1f);
-    data_022524FC = (void *)(((u32)data_022524EC + OV03_WCM_WORK_SIZE + 0x1f) & ~0x1f);
-    data_022524B8->apBuffer = (void *)(((u32)data_022524FC + 0xdf) & ~0x1f);
-    data_022524B8->apBufferSize = (s32)(buf + size) - (s32)data_022524B8->apBuffer;
-    data_022524B8->apBufferMode = 0;
-    data_022524B8->dma = 3;
-    data_02252530 = callback;
-    if (data_022524DC == WCM_OFF) {
-        if (sub_020848fc(data_022524EC, OV03_WCM_WORK_SIZE) != 0) {
-            sub_02006b98(irq);
+    atermset_apci_Wep = buf;
+    apci_IWConfig = (Ov03WcmConfig *)(((u32)buf + 0x63) & ~3);
+    apci_IWBuffer = (void *)(((u32)apci_IWConfig + 0x2f) & ~0x1f);
+    atermset_apci_wmbssdesc = (void *)(((u32)apci_IWBuffer + OV03_WCM_WORK_SIZE + 0x1f) & ~0x1f);
+    apci_IWConfig->apBuffer = (void *)(((u32)atermset_apci_wmbssdesc + 0xdf) & ~0x1f);
+    apci_IWConfig->apBufferSize = (s32)(buf + size) - (s32)apci_IWConfig->apBuffer;
+    apci_IWConfig->apBufferMode = 0;
+    apci_IWConfig->dma = 3;
+    atermset_apci_user_callback = callback;
+    if (atermset_apci_state == WCM_OFF) {
+        if (WCM_Init(apci_IWBuffer, OV03_WCM_WORK_SIZE) != 0) {
+            OS_RestoreInterrupts(irq);
             return 0;
         }
-        data_022524DC = WCM_READY;
+        atermset_apci_state = WCM_READY;
     }
-    if (data_022524DC == WCM_READY) {
-        if (sub_02084650(data_022524B8, func_ov03_0222ECBC) != OV03_WCM_ACCEPTED) {
-            sub_02006b98(irq);
+    if (atermset_apci_state == WCM_READY) {
+        if (WCM_StartupAsync(apci_IWConfig, atermset_APCi_Notify) != OV03_WCM_ACCEPTED) {
+            OS_RestoreInterrupts(irq);
             return 0;
         }
-        data_022524DC = WCM_STOPPING;
-        sub_02006b98(irq);
+        atermset_apci_state = WCM_STOPPING;
+        OS_RestoreInterrupts(irq);
         return 1;
     }
-    sub_02006b98(irq);
+    OS_RestoreInterrupts(irq);
     return 0;
 }
 
 /* 0x0222E884 APC_GetState */
-s32 func_ov03_0222E884(void)
+s32 APC_GetState(void)
 {
-    return data_022524DC;
+    return atermset_apci_state;
 }
 
 /* 0x0222E84C soAlloc, for the socket library */
-void *func_ov03_0222E84C(u32 name, s32 size)
+void *soAlloc(u32 name, s32 size)
 {
     void *p;
 
     if (size > 0) {
-        sub_02005b98(&data_0225256C);
-        p = data_022524B4(size);
-        sub_02005b28(&data_0225256C);
+        OS_LockMutex(&AllocLock);
+        p = gAtermAlloc(size);
+        OS_UnlockMutex(&AllocLock);
         return p;
     }
     return NULL;
 }
 
 /* 0x0222E81C soFree */
-void func_ov03_0222E81C(u32 name, void *p, s32 size)
+void soFree(u32 name, void *p, s32 size)
 {
     if (p != NULL && size > 0) {
-        sub_02005b98(&data_0225256C);
-        data_022524BC(p);
-        sub_02005b28(&data_0225256C);
+        OS_LockMutex(&AllocLock);
+        gAtermFree(p);
+        OS_UnlockMutex(&AllocLock);
     }
 }
 
 /* 0x0222E7E8 AtermApc_InitEventBuf */
-void func_ov03_0222E7E8(void)
+void AtermApc_InitEventBuf(void)
 {
-    s32 irq = sub_02006b84();
+    s32 irq = OS_DisableInterrupts();
     s32 i;
 
-    data_02252518 = 0;
-    data_0225251C = 0;
+    event_set_ptr = 0;
+    event_get_ptr = 0;
     for (i = 0; i < 4; i++) {
-        data_0225254C[i] = 0;
+        event_buf[i] = 0;
     }
-    sub_02006b98(irq);
+    OS_RestoreInterrupts(irq);
 }
 
 /* 0x0222E7A8 AtermApc_GetEvent: 0 = none */
-s32 func_ov03_0222E7A8(void)
+s32 AtermApc_GetEvent(void)
 {
     s32 event;
     s32 read;
     s32 irq;
 
-    irq = sub_02006b84();
-    read = data_0225251C;
-    if (data_02252518 == read) {
+    irq = OS_DisableInterrupts();
+    read = event_get_ptr;
+    if (event_set_ptr == read) {
         event = 0;
     } else {
-        event = data_0225254C[read];
+        event = event_buf[read];
         read++;
-        data_0225251C = read;
+        event_get_ptr = read;
         if (read >= 4) {
-            data_0225251C = 0;
+            event_get_ptr = 0;
         }
     }
-    sub_02006b98(irq);
+    OS_RestoreInterrupts(irq);
     return event;
 }
 
 /* 0x0222E76C AtermApc_callback: keeps the event, unless the ring is full */
-void func_ov03_0222E76C(s32 event, s32 param)
+void AtermApc_callback(s32 event, s32 param)
 {
     s32 read;
     s32 write;
     s32 next;
 
-    read = data_0225251C;
-    write = data_02252518;
+    read = event_get_ptr;
+    write = event_set_ptr;
     next = write + 1;
     if (next == read) {
         return;
@@ -1133,22 +1195,22 @@ void func_ov03_0222E76C(s32 event, s32 param)
     if (write == read + 3) {
         return;
     }
-    data_0225254C[write] = event;
-    data_02252518 = next;
+    event_buf[write] = event;
+    event_set_ptr = next;
     if (next >= 4) {
-        data_02252518 = 0;
+        event_set_ptr = 0;
     }
 }
 
-/* 0x0222E760 UtilAc_OnAlarm */
-void func_ov03_0222E760(s32 event)
+/* 0x0222E760 alarmCallback */
+void atermset_alarmCallback(s32 event)
 {
-    func_ov03_0222E76C(event, 0);
+    AtermApc_callback(event, 0);
 }
 
 /* 0x0222E698 InitAtermApcNetwork: starts the WCM with room for the access points and waits for it. The round-ups are done in 64 bits
    as in the public version: the ROM adds 0x1f from a register (0222E6D2, 0222E6E2), a 32 bit sum takes #0x1f */
-s32 func_ov03_0222E698(s32 apCount)
+s32 InitAtermApcNetwork(s32 apCount)
 {
     s32 waiting;
     s32 result;
@@ -1157,22 +1219,22 @@ s32 func_ov03_0222E698(s32 apCount)
     u32 workSize;
 
     waiting = 1;
-    data_02252520 = apCount;
-    func_ov03_0222E7E8();
+    gMaxApList = apCount;
+    AtermApc_InitEventBuf();
     size = apCount * 0xd0;
-    data_02252504 = data_022524B4(size + 0x24d0 + apCount * sizeof(Ov03BssDesc));
-    if (data_02252504 == NULL) {
+    atermapc_work = gAtermAlloc(size + 0x24d0 + apCount * sizeof(Ov03BssDesc));
+    if (atermapc_work == NULL) {
         return RESULT_NO_MEMORY;
     }
-    data_022524F0 = (void *)(((unsigned long long)(u32)data_02252504 + 0x1f) & ~0x1f);
+    apc_work = (void *)(((unsigned long long)(u32)atermapc_work + 0x1f) & ~0x1f);
     workSize = size + 0x2490;
-    data_0225250C = (Ov03BssDesc *)(((unsigned long long)(u32)data_022524F0 + workSize + 0x1f) & ~0x1f);
-    if (func_ov03_0222E890(func_ov03_0222E76C, data_022524F0, workSize) == 0) {
+    ap_list = (Ov03BssDesc *)(((unsigned long long)(u32)apc_work + workSize + 0x1f) & ~0x1f);
+    if (atermset_APC_Init(AtermApc_callback, apc_work, workSize) == 0) {
         return RESULT_WIRELESS;
     }
     do {
-        sub_02004b48(10);
-        while ((event = func_ov03_0222E7A8()) != 0) {
+        OS_Sleep(10);
+        while ((event = AtermApc_GetEvent()) != 0) {
             if (event == OV03_WCM_SEARCH_AROUND || event == OV03_WCM_FOUND_AP) {
             } else if (event == OV03_WCM_STARTED) {
                 waiting = 0;
@@ -1187,18 +1249,18 @@ s32 func_ov03_0222E698(s32 apCount)
 }
 
 /* 0x0222E638 FreeAtermApcNetwork */
-s32 func_ov03_0222E638(void)
+s32 FreeAtermApcNetwork(void)
 {
     s32 stop;
     s32 waiting;
     s32 event;
 
     waiting = 1;
-    if (func_ov03_0222EA38() != 0) {
+    if (atermset_APC_End() != 0) {
         stop = 0;
         do {
-            sub_02004b48(10);
-            event = func_ov03_0222E7A8();
+            OS_Sleep(10);
+            event = AtermApc_GetEvent();
             while (event != 0) {
                 switch (event) {
                 case OV03_WCM_SEARCH_AROUND:
@@ -1211,45 +1273,45 @@ s32 func_ov03_0222E638(void)
                     waiting = stop;
                     break;
                 }
-                event = func_ov03_0222E7A8();
+                event = AtermApc_GetEvent();
             }
         } while (waiting != 0);
     }
-    if (data_02252504 != NULL) {
-        data_022524BC(data_02252504);
-        data_02252504 = NULL;
+    if (atermapc_work != NULL) {
+        gAtermFree(atermapc_work);
+        atermapc_work = NULL;
     }
     return RESULT_OK;
 }
 
 /* 0x0222E4E4 ConnectAP: joins the access point without a key and starts the sockets */
-s32 func_ov03_0222E4E4(void)
+s32 atermset_ConnectAP(void)
 {
     s32 waiting = 1;
     s32 result = RESULT_WIRELESS;
-    Ov03BssDesc *ap = &data_0225250C[data_022524C8];
+    Ov03BssDesc *ap = &ap_list[gAPId];
     Ov03Alarm alarm;
     s32 event;
 
     if (ap == NULL) {
         return 0;
     }
-    if (func_ov03_0222E988(ap, NULL, CONNECT_OPTION) == 0) {
+    if (atermset_APC_Connect(ap, NULL, CONNECT_OPTION) == 0) {
         return RESULT_WIRELESS;
     }
-    sub_020069ec(&alarm);
-    sub_02006834(&alarm, 0x3fec42, func_ov03_0222E760, ALARM_CONNECT);
+    OS_CreateAlarm(&alarm);
+    OS_SetAlarm(&alarm, 0x3fec42, atermset_alarmCallback, ALARM_CONNECT);
     do {
-        if (func_ov03_0222B5D4() >= data_02250358) {
+        if (atermset_GetTickCount() >= gAtermApTimeout) {
             result = RESULT_SCAN_TIMEOUT;
             break;
         }
-        if (data_022524C0 != 0) {
+        if (bAtermApCanceled != 0) {
             result = RESULT_CANCELLED;
             break;
         }
-        sub_02004b48(10);
-        while ((event = func_ov03_0222E7A8()) != 0) {
+        OS_Sleep(10);
+        while ((event = AtermApc_GetEvent()) != 0) {
             switch (event) {
             case OV03_WCM_SEARCH_AROUND:
             case OV03_WCM_FOUND_AP:
@@ -1261,10 +1323,10 @@ s32 func_ov03_0222E4E4(void)
                 result = RESULT_OK;
                 break;
             case OV03_WCM_CONNECT_FAILED:
-                if (data_022524C0 != 0) {
+                if (bAtermApCanceled != 0) {
                     waiting = 0;
                     result = RESULT_CANCELLED;
-                } else if (func_ov03_0222E988(ap, NULL, CONNECT_OPTION) == 0) {
+                } else if (atermset_APC_Connect(ap, NULL, CONNECT_OPTION) == 0) {
                     return result;
                 }
                 break;
@@ -1274,33 +1336,33 @@ s32 func_ov03_0222E4E4(void)
             }
         }
     } while (waiting);
-    sub_0200679c(&alarm);
-    while (func_ov03_0222E7A8() != 0) {
+    OS_CancelAlarm(&alarm);
+    while (AtermApc_GetEvent() != 0) {
     }
     if (result > 0) {
-        data_022524D0 = 1;
-        if (sub_0208da00(&data_022503BC) < 0) {
+        bApConnect = 1;
+        if (SOC_Startup(&AtermSOConfig) < 0) {
             result = RESULT_WIRELESS;
         } else {
-            data_022524D4 = 1;
+            bSO_Startup = 1;
         }
     }
     return result;
 }
 
 /* 0x0222E47C DisconnectAP */
-void func_ov03_0222E47C(void)
+void DisconnectAP(void)
 {
     s32 stop;
     s32 waiting = 1;
     s32 event;
 
-    if (data_022524D0 != 0) {
-        if (func_ov03_0222EAA0() != 0) {
+    if (bApConnect != 0) {
+        if (atermset_APC_Disconnect() != 0) {
             stop = 0;
             do {
-                sub_02004b48(10);
-                event = func_ov03_0222E7A8();
+                OS_Sleep(10);
+                event = AtermApc_GetEvent();
                 while (event != 0) {
                     switch (event) {
                     case OV03_WCM_SEARCH_AROUND:
@@ -1313,21 +1375,21 @@ void func_ov03_0222E47C(void)
                         waiting = stop;
                         break;
                     }
-                    event = func_ov03_0222E7A8();
+                    event = AtermApc_GetEvent();
                 }
             } while (waiting != 0);
         }
-        data_022524D0 = 0;
+        bApConnect = 0;
     }
-    if (data_022524D4 != 0) {
-        data_022524D4 = 0;
-        sub_0208d9f4();
+    if (bSO_Startup != 0) {
+        bSO_Startup = 0;
+        SOC_Cleanup();
     }
 }
 
 /* 0x0222E2A8 CheckAccessPoint: looks for the access point that has opened its setup: one that had a key in the scan before and has none
    now, or else a new one named ******. 1 = found, its number in *index */
-s32 func_ov03_0222E2A8(const ScanList *now, const ScanList *before, s32 *index)
+s32 CheckAccessPoint(const ScanList *now, const ScanList *before, s32 *index)
 {
     u8 ssid[0x22];
     u8 name[0x22];
@@ -1348,7 +1410,7 @@ s32 func_ov03_0222E2A8(const ScanList *now, const ScanList *before, s32 *index)
     old = before->entries;
     for (i = 0; i < now->count; i++) {
         __clear(ssid, sizeof(ssid));
-        sub_0201a0e8(ssid, entry->ssid, 0x20);
+        memcpy(ssid, entry->ssid, 0x20);
         ssid[entry->ssidLength] = 0;
         /* the ROM reads the length only when the list is not empty (0222E2FE, 0222E300) */
         j = 0;
@@ -1363,7 +1425,7 @@ s32 func_ov03_0222E2A8(const ScanList *now, const ScanList *before, s32 *index)
                     break;
                 }
                 /* only 4 of the 6 bytes of the address */
-                if (sub_0201a1c0(ssid, old->ssid, sub_0201db5c(ssid)) == 0 && sub_0201a1c0(&entry->bssid, &old->bssid, 4) == 0 &&
+                if (memcmp(ssid, old->ssid, strlen(ssid)) == 0 && memcmp(&entry->bssid, &old->bssid, 4) == 0 &&
                     entry->privacy != old->privacy && entry->privacy == 0) {
                     found = 1;
                     break;
@@ -1385,19 +1447,19 @@ s32 func_ov03_0222E2A8(const ScanList *now, const ScanList *before, s32 *index)
         entry = now->entries;
         old = before->entries;
         for (j = 0; j < before->count; j++) {
-            sub_0201a0e8(name, old->ssid, 0x20);
+            memcpy(name, old->ssid, 0x20);
             name[old->ssidLength] = 0;
-            if (sub_0201a1c0(name, data_02250360, sub_0201db5c(data_02250360)) == 0 && old->privacy == 0) {
+            if (memcmp(name, gszStealth, strlen(gszStealth)) == 0 && old->privacy == 0) {
                 inOld = 1;
                 break;
             }
             old++;
         }
         for (i = 0; i < now->count; i++) {
-            sub_0201a0e8(name, entry->ssid, 0x20);
+            memcpy(name, entry->ssid, 0x20);
             name[entry->ssidLength] = 0;
-            if (sub_0201db5c(name) == sub_0201db5c(data_02250360) &&
-                sub_0201a1c0(name, data_02250360, sub_0201db5c(data_02250360)) == 0 && entry->privacy == 0) {
+            if (strlen(name) == strlen(gszStealth) &&
+                memcmp(name, gszStealth, strlen(gszStealth)) == 0 && entry->privacy == 0) {
                 inNow = 1;
                 break;
             }
@@ -1415,7 +1477,7 @@ s32 func_ov03_0222E2A8(const ScanList *now, const ScanList *before, s32 *index)
 }
 
 /* 0x0222DFBC ScanAP: scans until an access point opens its setup */
-s32 func_ov03_0222DFBC(void)
+s32 ScanAP(void)
 {
     s32 result = RESULT_NO_MEMORY;
     s32 round;
@@ -1434,36 +1496,36 @@ s32 func_ov03_0222DFBC(void)
     u8 text[0x20];
     Ov03Alarm alarm;
 
-    size = data_02252520 * sizeof(ScanEntry) + sizeof(ScanList);
-    list = func_ov03_0222B5A8(1, size);
+    size = gMaxApList * sizeof(ScanEntry) + sizeof(ScanList);
+    list = Calloc(1, size);
     if (list == NULL) {
         goto end;
     }
-    before = func_ov03_0222B5A8(1, size);
+    before = Calloc(1, size);
     if (before == NULL) {
         goto end;
     }
-    for (round = 0; round < 30 && data_022524C0 == 0; round++) {
-        if (func_ov03_0222B5D4() >= data_02250358) {
+    for (round = 0; round < 30 && bAtermApCanceled == 0; round++) {
+        if (atermset_GetTickCount() >= gAtermApTimeout) {
             break;
         }
-        if (func_ov03_0222EAE0(NULL, NULL, 0, SEARCH_OPTION) == 0) {
+        if (atermset_APC_SearchStart(NULL, NULL, 0, SEARCH_OPTION) == 0) {
             result = RESULT_WIRELESS;
             goto end;
         }
-        sub_020069ec(&alarm);
-        sub_02006834(&alarm, 0xffb10, func_ov03_0222E760, ALARM_SCAN);
+        OS_CreateAlarm(&alarm);
+        OS_SetAlarm(&alarm, 0xffb10, atermset_alarmCallback, ALARM_SCAN);
         waiting = 1;
         found = 0;
         while (waiting) {
-            sub_02004b48(10);
-            if (func_ov03_0222B5D4() >= data_02250358) {
+            OS_Sleep(10);
+            if (atermset_GetTickCount() >= gAtermApTimeout) {
                 break;
             }
-            if (data_022524C0 != 0) {
+            if (bAtermApCanceled != 0) {
                 break;
             }
-            while ((event = func_ov03_0222E7A8()) != 0) {
+            while ((event = AtermApc_GetEvent()) != 0) {
                 switch (event) {
                 case OV03_WCM_SEARCH_AROUND:
                 case OV03_WCM_SEARCHING:
@@ -1473,11 +1535,11 @@ s32 func_ov03_0222DFBC(void)
                     waiting = 0;
                     break;
                 case OV03_WCM_FOUND_AP:
-                    n = func_ov03_0222EBEC(data_0225250C, data_02252520);
+                    n = atermset_APC_GetAPList(ap_list, gMaxApList);
                     if (n > found) {
                         found = n;
-                        sub_0200679c(&alarm);
-                        sub_02006834(&alarm, 0xffb10, func_ov03_0222E760, ALARM_SCAN);
+                        OS_CancelAlarm(&alarm);
+                        OS_SetAlarm(&alarm, 0xffb10, atermset_alarmCallback, ALARM_SCAN);
                     }
                     break;
                 case OV03_WCM_SEARCH_ENDED:
@@ -1503,19 +1565,19 @@ s32 func_ov03_0222DFBC(void)
                 }
             }
         }
-        sub_0200679c(&alarm);
-        while (func_ov03_0222E7A8() != 0) {
+        OS_CancelAlarm(&alarm);
+        while (AtermApc_GetEvent() != 0) {
         }
-        if (data_022524C0 != 0) {
+        if (bAtermApCanceled != 0) {
             break;
         }
         count = 0;
-        if (found >= data_02252520) {
+        if (found >= gMaxApList) {
             result = RESULT_TOO_MANY_APS;
             goto end;
         }
-        for (i = 0, desc = data_0225250C; i < found; i++, desc++) {
-            sub_0201a0e8(list->entries[count].ssid, desc->ssid, 0x20);
+        for (i = 0, desc = ap_list; i < found; i++, desc++) {
+            memcpy(list->entries[count].ssid, desc->ssid, 0x20);
             list->entries[count].ssidLength = desc->ssidLength;
             list->entries[count].ssid[desc->ssidLength] = 0;
             list->entries[count].privacy = (desc->capaInfo & 0x10) ? 1 : 0;
@@ -1523,39 +1585,39 @@ s32 func_ov03_0222DFBC(void)
             count++;
         }
         list->count = found;
-        if (data_022524E8 != STATE_SCANNING && func_ov03_0222E2A8(list, before, &index) != 0) {
+        if (gAtermApState != STATE_SCANNING && CheckAccessPoint(list, before, &index) != 0) {
             entry = &list->entries[index];
-            data_022524C8 = index;
-            sub_0201db78(data_022525C4, entry->ssid);
-            __memcpy(&data_0225253C, &entry->bssid, sizeof(Mac));
-            func_ov03_0222B51C(text, (s8 *)data_0225253C.b);
+            gAPId = index;
+            strcpy(gAPSSID, entry->ssid);
+            __memcpy(&gAPMac, &entry->bssid, sizeof(Mac));
+            PutMac(text, (s8 *)gAPMac.b);
             break;
         }
-        sub_0201a0e8(before, list, size);
-        data_022524E8 = STATE_SCANNED;
-        func_ov03_0222B2BC();
+        memcpy(before, list, size);
+        gAtermApState = STATE_SCANNED;
+        SendNotify();
     }
-    if (round >= 30 || func_ov03_0222B5D4() > data_02250358) {
+    if (round >= 30 || atermset_GetTickCount() > gAtermApTimeout) {
         result = RESULT_SCAN_TIMEOUT;
-    } else if (data_022524C0 != 0) {
+    } else if (bAtermApCanceled != 0) {
         result = RESULT_CANCELLED;
     } else {
         result = RESULT_OK;
     }
 end:
     if (list != NULL) {
-        func_ov03_0222B594(list);
+        atermset_Free(list);
     }
     if (before != NULL) {
-        func_ov03_0222B594(before);
+        atermset_Free(before);
     }
     return result;
 }
 
 /* 0x0222DF9C SendFrameViaInterface */
-s32 func_ov03_0222DF9C(s32 sock, const Ov03SockAddr *to, const u8 *ownAddress, const void *data, s32 length)
+s32 SendFrameViaInterface(s32 sock, const Ov03SockAddr *to, const u8 *ownAddress, const void *data, s32 length)
 {
-    s32 result = sub_0208df10(sock, data, length, 0, to);
+    s32 result = SOC_SendTo(sock, data, length, 0, to);
 
     if (result >= 0) {
         return result;
@@ -1564,7 +1626,7 @@ s32 func_ov03_0222DF9C(s32 sock, const Ov03SockAddr *to, const u8 *ownAddress, c
 }
 
 /* 0x0222DF58 SendBroadcast */
-s32 func_ov03_0222DF58(s32 sock, const void *data, s32 length)
+s32 SendBroadcast(s32 sock, const void *data, s32 length)
 {
     Ov03SockAddr to;
     u8 ownAddress[4];
@@ -1573,14 +1635,14 @@ s32 func_ov03_0222DF58(s32 sock, const void *data, s32 length)
     to.family = 2;
     to.addr = -1;
     to.port = ATERM_PORT;
-    sub_0208d8b4(sub_0208d3b8(), ownAddress);
-    return func_ov03_0222DF9C(sock, &to, ownAddress, data, length);
+    SOC_U32to4U8(SOCL_GetHostID(), ownAddress);
+    return SendFrameViaInterface(sock, &to, ownAddress, data, length);
 }
 
 /* 0x0222DF4C SendFrame: answers with a broadcast */
-s32 func_ov03_0222DF4C(s32 sock, const Ov03SockAddr *from, const void *data, s32 length)
+s32 SendFrame(s32 sock, const Ov03SockAddr *from, const void *data, s32 length)
 {
-    return func_ov03_0222DF58(sock, data, length);
+    return SendBroadcast(sock, data, length);
 }
 
 /* A packet is a type, the length of its message, two unknown bytes, the message and the sum of all bytes before it. A message is a head of
@@ -1588,7 +1650,7 @@ s32 func_ov03_0222DF4C(s32 sock, const Ov03SockAddr *from, const void *data, s32
    at a multiple of 8. All numbers are big endian */
 
 /* 0x0222DEDC GetFrameData: the message of a packet, NULL = wrong sum */
-const u8 *func_ov03_0222DEDC(const u8 *packet, u32 *type, u32 *length)
+const u8 *GetFrameData(const u8 *packet, u32 *type, u32 *length)
 {
     u32 sum;
     const u8 *end;
@@ -1610,7 +1672,7 @@ const u8 *func_ov03_0222DEDC(const u8 *packet, u32 *type, u32 *length)
 }
 
 /* 0x0222DE88 GetElementData: the data of the next item, NULL = no more */
-const u8 *func_ov03_0222DE88(const u8 **cursor, const u8 *end, u32 *type, u32 *length)
+const u8 *GetElementData(const u8 **cursor, const u8 *end, u32 *type, u32 *length)
 {
     const u8 *cur;
 
@@ -1626,16 +1688,16 @@ const u8 *func_ov03_0222DE88(const u8 **cursor, const u8 *end, u32 *type, u32 *l
 }
 
 /* 0x0222DE50 GetFirstElement */
-const u8 *func_ov03_0222DE50(const u8 *message, u32 *type, u32 *length)
+const u8 *GetFirstElement(const u8 *message, u32 *type, u32 *length)
 {
     const u8 *cursor;
 
     cursor = message + 8;
-    return func_ov03_0222DE88(&cursor, cursor + SWAP16(*(u16 *)message), type, length);
+    return GetElementData(&cursor, cursor + SWAP16(*(u16 *)message), type, length);
 }
 
 /* 0x0222DD8C SetFrameData: makes a packet of a message, encrypted if there is a key; returns its size */
-s32 func_ov03_0222DD8C(u8 *out, s32 type, u8 *message, s32 length, const u8 *key)
+s32 SetFrameData(u8 *out, s32 type, u8 *message, s32 length, const u8 *key)
 {
     u8 *p = out;
     u32 sum = 0;
@@ -1651,10 +1713,10 @@ s32 func_ov03_0222DD8C(u8 *out, s32 type, u8 *message, s32 length, const u8 *key
     message[7] = 0;
     *(u16 *)message = SWAP16((u16)(length - 8));
     if (key != NULL) {
-        func_ov03_0222CF50(out + 6, message, length, key, 0x10);
+        keywrap_encrypt(out + 6, message, length, key, 0x10);
         length += 8;
     } else {
-        sub_0201a0e8(out + 6, message, length);
+        memcpy(out + 6, message, length);
     }
     out[0] = 0;
     out[1] = 0;
@@ -1675,7 +1737,7 @@ s32 func_ov03_0222DD8C(u8 *out, s32 type, u8 *message, s32 length, const u8 *key
 }
 
 /* 0x0222DD24 SetElementData: writes an item, returns where the next one goes */
-u8 *func_ov03_0222DD24(u8 *out, s32 type, const void *data, s32 length)
+u8 *SetElementData(u8 *out, s32 type, const void *data, s32 length)
 {
     s32 size;
 
@@ -1687,14 +1749,14 @@ u8 *func_ov03_0222DD24(u8 *out, s32 type, const void *data, s32 length)
     size = ((length + 11) & ~7) - 4;
     *(u16 *)(out + 2) = SWAP16((u16)length);
     out = out + 4;
-    sub_0201a154(out, 0, size);
-    sub_0201a0e8(out, data, length);
+    memset(out, 0, size);
+    memcpy(out, data, length);
     out = out + size;
     return out;
 }
 
 /* 0x0222DCF8 SetSingleElement: a message of one item; returns its size */
-s32 func_ov03_0222DCF8(u8 *out, s32 type, const void *data, s32 length)
+s32 SetSingleElement(u8 *out, s32 type, const void *data, s32 length)
 {
     u32 size;
 
@@ -1706,13 +1768,13 @@ s32 func_ov03_0222DCF8(u8 *out, s32 type, const void *data, s32 length)
     out[5] = 0;
     out[6] = 0;
     out[7] = 0;
-    size = func_ov03_0222DD24(out + 8, type, data, length) - out;
+    size = SetElementData(out + 8, type, data, length) - out;
     *(u16 *)out = size - 8;
     return size;
 }
 
 /* 0x0222DC18 IsSearchCommand: 1 = the packet is the access point's hello */
-s32 func_ov03_0222DC18(const u8 *packet, s32 *secure)
+s32 IsSearchCommand(const u8 *packet, s32 *secure)
 {
     u32 type;
     u32 length;
@@ -1725,7 +1787,7 @@ s32 func_ov03_0222DC18(const u8 *packet, s32 *secure)
     s32 version;
     const u8 *data;
 
-    cursor = func_ov03_0222DEDC(packet, &type, &length);
+    cursor = GetFrameData(packet, &type, &length);
     version = 0;
     mode = 0;
     count = 0;
@@ -1737,7 +1799,7 @@ s32 func_ov03_0222DC18(const u8 *packet, s32 *secure)
     }
     end = cursor + length;
     cursor = cursor + 8;
-    data = func_ov03_0222DE88(&cursor, end, &itemType, &itemLength);
+    data = GetElementData(&cursor, end, &itemType, &itemLength);
     while (data != NULL) {
         switch (itemType) {
         case ITEM_VERSION:
@@ -1750,7 +1812,7 @@ s32 func_ov03_0222DC18(const u8 *packet, s32 *secure)
             count = SWAP16(*(u16 *)data);
             break;
         }
-        data = func_ov03_0222DE88(&cursor, end, &itemType, &itemLength);
+        data = GetElementData(&cursor, end, &itemType, &itemLength);
     }
     if (version != 1 || mode != 1) {
         return 0;
@@ -1764,13 +1826,13 @@ s32 func_ov03_0222DC18(const u8 *packet, s32 *secure)
 }
 
 /* 0x0222DBB8 GetCommandElement: the message of a packet of this type, decrypted if there is a key; returns its length, 0 = another one */
-s32 func_ov03_0222DBB8(const u8 *packet, s32 type, u8 *out, const u8 *key)
+s32 GetCommandElement(const u8 *packet, s32 type, u8 *out, const u8 *key)
 {
     u32 packetType;
     u32 length;
     const u8 *message;
 
-    message = func_ov03_0222DEDC(packet, &packetType, &length);
+    message = GetFrameData(packet, &packetType, &length);
     if (message == NULL) {
         return 0;
     }
@@ -1778,37 +1840,37 @@ s32 func_ov03_0222DBB8(const u8 *packet, s32 type, u8 *out, const u8 *key)
         return 0;
     }
     if (key != NULL) {
-        func_ov03_0222CD5C((Block *)out, (Block *)message, length, key, 0x10);
+        keywrap_decrypt((Block *)out, (Block *)message, length, key, 0x10);
         length -= 8;
     } else {
-        sub_0201a0e8(out, message, length);
+        memcpy(out, message, length);
     }
     return length;
 }
 
 /* 0x0222DB14 SetSearchRes: our hello; returns the size of the packet */
-s32 func_ov03_0222DB14(u8 *out)
+s32 SetSearchRes(u8 *out)
 {
     u8 *end;
     u16 version = 0x100;
     u8 id[7] = { 6, 0, 1, 2, 3, 4, 5 };
 
-    end = func_ov03_0222DD24(data_0225034C, ITEM_VERSION, &version, 2);
-    end = func_ov03_0222DD24(end, ITEM_MODE, &version, 2);
-    if (data_02252500 != 0) {
-        end = func_ov03_0222DD24(end, ITEM_SECURE, &version, 2);
+    end = SetElementData(lpElementData, ITEM_VERSION, &version, 2);
+    end = SetElementData(end, ITEM_MODE, &version, 2);
+    if (bDualCfg != 0) {
+        end = SetElementData(end, ITEM_SECURE, &version, 2);
     }
-    end = func_ov03_0222DD24(end, ITEM_ID, id, 7);
-    if (data_02252500 != 0) {
-        end = func_ov03_0222DD24(end, ITEM_MAC, &data_02252534, 6);
+    end = SetElementData(end, ITEM_ID, id, 7);
+    if (bDualCfg != 0) {
+        end = SetElementData(end, ITEM_MAC, &btAdapterMAC, 6);
     }
-    return func_ov03_0222DD8C(out, 2, data_022529E4, end - data_0225034C + 8, NULL);
+    return SetFrameData(out, 2, ElementData, end - lpElementData + 8, NULL);
 }
 
 /* 0x0222DB04 GetAdapterMac */
-s32 func_ov03_0222DB04(Mac *mac)
+s32 GetAdapterMac(Mac *mac)
 {
-    sub_02006e00(mac->b);
+    OS_GetMacAddress(mac->b);
     return 1;
 }
 
@@ -1837,7 +1899,7 @@ static inline void CopyMac(Mac *dst, const Mac *src)
 }
 
 /* 0x0222D9E8 GetMacEncKey: makes the key of the first messages */
-s32 func_ov03_0222D9E8(FirstKey *key, const Ov03SockAddr *from)
+s32 GetMacEncKey(FirstKey *key, const Ov03SockAddr *from)
 {
     Mac ap;
     Mac own;
@@ -1845,26 +1907,26 @@ s32 func_ov03_0222D9E8(FirstKey *key, const Ov03SockAddr *from)
     u8 apText[0x20];
 
     CopyTag(&key->tag, "WARP");
-    CopyMac(&ap, &data_0225253C);
+    CopyMac(&ap, &gAPMac);
     ap.b[0] &= 0xfd;
-    func_ov03_0222DB04(&own);
-    CopyMac(&data_02252534, &own);
-    if (sub_0201a1c0(&ap, &own, 6) <= 0) {
+    GetAdapterMac(&own);
+    CopyMac(&btAdapterMAC, &own);
+    if (memcmp(&ap, &own, 6) <= 0) {
         CopyMac(&key->first, &own);
         CopyMac(&key->second, &ap);
     } else {
         CopyMac(&key->first, &ap);
         CopyMac(&key->second, &own);
     }
-    if (data_02250350 != 0) { /* for a print that is left out */
-        func_ov03_0222B51C(ownText, (s8 *)own.b);
-        func_ov03_0222B51C(apText, (s8 *)ap.b);
+    if (bDebug != 0) { /* for a print that is left out */
+        PutMac(ownText, (s8 *)own.b);
+        PutMac(apText, (s8 *)ap.b);
     }
     return 1;
 }
 
 /* 0x0222D81C GetWLanSetElement: takes the settings out of a message; 1 = there was a name */
-s32 func_ov03_0222D81C(const u8 *message)
+s32 GetWLanSetElement(const u8 *message)
 {
     const u8 *cursor;
     u32 type;
@@ -1879,48 +1941,48 @@ s32 func_ov03_0222D81C(const u8 *message)
     cursor = message + 8;
     found = 0;
     end = cursor + SWAP16(*(u16 *)message);
-    while ((data = func_ov03_0222DE88(&cursor, end, &type, &length)) != NULL) {
+    while ((data = GetElementData(&cursor, end, &type, &length)) != NULL) {
         switch (type) {
         case ITEM_SSID:
-            __clear(data_02252790.ssid, sizeof(data_02252790.ssid));
-            sub_0201a0e8(data_02252790.ssid, data, length);
+            __clear(AutoProfile.ssid, sizeof(AutoProfile.ssid));
+            memcpy(AutoProfile.ssid, data, length);
             found = 1;
             break;
         case ITEM_SECURITY:
-            data_02252790.security = SWAP16(*(u16 *)data);
+            AutoProfile.security = SWAP16(*(u16 *)data);
             break;
         case ITEM_KEY_TYPE:
             value = SWAP16(*(u16 *)data);
             for (i = 0; i < 4; i++) {
-                data_02252790.keys[i].type = value;
+                AutoProfile.keys[i].type = value;
             }
             break;
         case ITEM_KEY_LENGTH:
             value = SWAP16(*(u16 *)data);
             for (i = 0; i < 4; i++) {
-                data_02252790.keys[i].length = value;
+                AutoProfile.keys[i].length = value;
             }
             break;
         case ITEM_KEY_COUNT:
-            data_02252790.keyCount = SWAP16(*(u16 *)data);
+            AutoProfile.keyCount = SWAP16(*(u16 *)data);
             break;
         case ITEM_KEY0:
         case ITEM_KEY1:
         case ITEM_KEY2:
         case ITEM_KEY3:
-            sub_0201a154(data_02252790.keys[type - ITEM_KEY0].text, 0, sizeof(data_02252790.keys[0].text));
-            if (data_02252790.keys[0].type == 1) {
-                text = data_02252790.keys[type - ITEM_KEY0].text;
+            memset(AutoProfile.keys[type - ITEM_KEY0].text, 0, sizeof(AutoProfile.keys[0].text));
+            if (AutoProfile.keys[0].type == 1) {
+                text = AutoProfile.keys[type - ITEM_KEY0].text;
                 for (i = 0; i < (s32)length; i++) {
-                    text += func_ov03_0222B558(text, *data++);
+                    text += PutHex(text, *data++);
                 }
             } else {
-                sub_0201a0e8(data_02252790.keys[type - ITEM_KEY0].text, data, length);
+                memcpy(AutoProfile.keys[type - ITEM_KEY0].text, data, length);
             }
             break;
         case ITEM_PASSPHRASE:
-            __clear(data_02252790.passphrase, sizeof(data_02252790.passphrase));
-            sub_0201a0e8(data_02252790.passphrase, data, length);
+            __clear(AutoProfile.passphrase, sizeof(AutoProfile.passphrase));
+            memcpy(AutoProfile.passphrase, data, length);
             break;
         }
     }
@@ -1928,7 +1990,7 @@ s32 func_ov03_0222D81C(const u8 *message)
 }
 
 /* 0x0222D74C AsciiToHex: hex digits to bytes; 0 = another character */
-s32 func_ov03_0222D74C(u8 *out, const s8 *text, s32 length)
+s32 AsciiToHex(u8 *out, const s8 *text, s32 length)
 {
     s32 i;
     s32 value;
@@ -1962,55 +2024,55 @@ s32 func_ov03_0222D74C(u8 *out, const s8 *text, s32 length)
 }
 
 /* 0x0222D5B8 StoreNetParam: turns the settings into the result. A WEP key is 5, 13 or 16 characters or twice as many hex digits */
-s32 func_ov03_0222D5B8(void)
+s32 StoreNetParam(void)
 {
     u8 text[0x21];
     s32 result;
     s32 i;
 
     result = RESULT_OK;
-    sub_0201db78(data_022526A8.ssid, data_02252790.ssid);
-    switch (data_02252790.security) {
+    strcpy(gAtermApConfigParam.ssid, AutoProfile.ssid);
+    switch (AutoProfile.security) {
     case 0:
-        data_022526A8.security = 0;
+        gAtermApConfigParam.security = 0;
         break;
     case 1:
-        if (data_02252790.keyCount == 0) {
+        if (AutoProfile.keyCount == 0) {
             result = RESULT_BAD_KEY;
             break;
         }
-        data_022526A8.keyCount = data_02252790.keyCount;
+        gAtermApConfigParam.keyCount = AutoProfile.keyCount;
         for (i = 0; i < 4; i++) {
             u8 *key = text;
 
-            sub_0201a0e8(key, data_02252790.keys[i].text, 0x20);
+            memcpy(key, AutoProfile.keys[i].text, 0x20);
             key[0x20] = 0;
-            switch (sub_0201db5c(key)) {
+            switch (strlen(key)) {
             case 0:
                 break;
             case 5:
-                data_022526A8.security = 1;
-                __memcpy(data_022526A8.keys[i], key, 5);
+                gAtermApConfigParam.security = 1;
+                __memcpy(gAtermApConfigParam.keys[i], key, 5);
                 break;
             case 10:
-                data_022526A8.security = 1;
-                func_ov03_0222D74C(data_022526A8.keys[i], (s8 *)key, 10);
+                gAtermApConfigParam.security = 1;
+                AsciiToHex(gAtermApConfigParam.keys[i], (s8 *)key, 10);
                 break;
             case 13:
-                data_022526A8.security = 2;
-                __memcpy(data_022526A8.keys[i], key, 13);
+                gAtermApConfigParam.security = 2;
+                __memcpy(gAtermApConfigParam.keys[i], key, 13);
                 break;
             case 26:
-                data_022526A8.security = 2;
-                func_ov03_0222D74C(data_022526A8.keys[i], (s8 *)key, 26);
+                gAtermApConfigParam.security = 2;
+                AsciiToHex(gAtermApConfigParam.keys[i], (s8 *)key, 26);
                 break;
             case 16:
-                data_022526A8.security = 3;
-                __memcpy(data_022526A8.keys[i], key, 16);
+                gAtermApConfigParam.security = 3;
+                __memcpy(gAtermApConfigParam.keys[i], key, 16);
                 break;
             case 32:
-                data_022526A8.security = 3;
-                func_ov03_0222D74C(data_022526A8.keys[i], (s8 *)key, 32);
+                gAtermApConfigParam.security = 3;
+                AsciiToHex(gAtermApConfigParam.keys[i], (s8 *)key, 32);
                 break;
             default:
                 result = RESULT_BAD_KEY;
@@ -2019,12 +2081,12 @@ s32 func_ov03_0222D5B8(void)
         }
         break;
     case 2:
-        data_022526A8.security = 4;
-        __memcpy(data_022526A8.passphrase, data_02252790.passphrase, 0x40);
+        gAtermApConfigParam.security = 4;
+        __memcpy(gAtermApConfigParam.passphrase, AutoProfile.passphrase, 0x40);
         break;
     case 3:
-        data_022526A8.security = 5;
-        __memcpy(data_022526A8.passphrase, data_02252790.passphrase, 0x40);
+        gAtermApConfigParam.security = 5;
+        __memcpy(gAtermApConfigParam.passphrase, AutoProfile.passphrase, 0x40);
         break;
     default:
         result = RESULT_BAD_KEY;
@@ -2034,7 +2096,7 @@ s32 func_ov03_0222D5B8(void)
 }
 
 /* 0x0222D19C AutoConfigThreadEx: the setup, step by step */
-s32 func_ov03_0222D19C(void)
+s32 AutoConfigThreadEx(void)
 {
     s32 result;
     s32 retry;
@@ -2053,32 +2115,32 @@ s32 func_ov03_0222D19C(void)
     time = 0;
     retry = 0;
     done = 0;
-    data_022524CC = STEP_SCAN;
-    while (!done && !data_022524C0) {
-        sub_02004b48(500);
-        switch (data_022524CC) {
+    AutoPhase = STEP_SCAN;
+    while (!done && !bAtermApCanceled) {
+        OS_Sleep(500);
+        switch (AutoPhase) {
         case 0:
             break;
         case STEP_SCAN:
-            result = func_ov03_0222DFBC();
+            result = ScanAP();
             if (result != RESULT_OK) {
                 done = 1;
                 break;
             }
-            data_022524E8 = STATE_FOUND;
-            func_ov03_0222B2BC();
-            data_022524CC = STEP_CONNECT;
+            gAtermApState = STATE_FOUND;
+            SendNotify();
+            AutoPhase = STEP_CONNECT;
             break;
         case STEP_CONNECT:
-            result = func_ov03_0222E4E4();
+            result = atermset_ConnectAP();
             if (result != RESULT_OK) {
                 done = 1;
                 break;
             }
-            data_022524CC = STEP_OPEN_SOCKET;
+            AutoPhase = STEP_OPEN_SOCKET;
             break;
         case STEP_OPEN_SOCKET:
-            sock = sub_0208e110(2, 2, 0);
+            sock = SOC_Socket(2, 2, 0);
             if (sock < 0) {
                 result = RESULT_WIRELESS;
                 done = 1;
@@ -2089,144 +2151,144 @@ s32 func_ov03_0222D19C(void)
             addr.family = 2;
             addr.port = ATERM_PORT;
             addr.addr = 0;
-            result = sub_0208e0e4(sock, &addr);
+            result = SOC_Bind(sock, &addr);
             if (result < 0) {
                 result = RESULT_WIRELESS;
                 done = 1;
                 break;
             }
-            data_022524CC = STEP_WAIT_HELLO;
+            AutoPhase = STEP_WAIT_HELLO;
             break;
         case STEP_WAIT_HELLO:
-            if (func_ov03_0222B5D4() >= data_02250358) {
-                sub_0208def8(sock);
+            if (atermset_GetTickCount() >= gAtermApTimeout) {
+                SOC_Close(sock);
                 result = RESULT_SCAN_TIMEOUT;
                 done = 1;
                 break;
             }
             from.len = sizeof(from);
-            func_ov03_0222D9E8((FirstKey *)data_0225255C, &from);
-            if (sub_0208dfc0(sock, data_022531E4, PACKET_SIZE, 4, &from) > 0) {
-                if (func_ov03_0222DC18(data_022531E4, &data_02252500) != 0) {
-                    data_02250358 = func_ov03_0222B5D4() + 30000;
-                    data_022524CC = STEP_SEND_HELLO;
-                    data_022524E8 = STATE_HELLO;
-                    func_ov03_0222B2BC();
+            GetMacEncKey((FirstKey *)aMacEncKey, &from);
+            if (SOC_RecvFrom(sock, FrameData, PACKET_SIZE, 4, &from) > 0) {
+                if (IsSearchCommand(FrameData, &bDualCfg) != 0) {
+                    gAtermApTimeout = atermset_GetTickCount() + 30000;
+                    AutoPhase = STEP_SEND_HELLO;
+                    gAtermApState = STATE_HELLO;
+                    SendNotify();
                 }
             }
             break;
         case STEP_SEND_HELLO:
-            data_022524C4 = func_ov03_0222DB14(data_022531E4);
-            func_ov03_0222DF4C(sock, &from, data_022531E4, data_022524C4);
-            time = func_ov03_0222B5D4();
-            data_022524CC = STEP_WAIT_SESSION_KEY;
+            cbFrameData = SetSearchRes(FrameData);
+            SendFrame(sock, &from, FrameData, cbFrameData);
+            time = atermset_GetTickCount();
+            AutoPhase = STEP_WAIT_SESSION_KEY;
             break;
         case STEP_WAIT_SESSION_KEY:
-            if (func_ov03_0222B5D4() >= data_02250358) {
-                sub_0208def8(sock);
+            if (atermset_GetTickCount() >= gAtermApTimeout) {
+                SOC_Close(sock);
                 result = RESULT_HELLO_TIMEOUT;
                 done = 1;
                 break;
             }
-            if (sub_0208dfc0(sock, data_022531E4, PACKET_SIZE, 4, &from) > 0 &&
-                func_ov03_0222DBB8(data_022531E4, 3, data_022529E4, data_0225255C) != 0) {
-                data = func_ov03_0222DE50(data_022529E4, &type, &length);
+            if (SOC_RecvFrom(sock, FrameData, PACKET_SIZE, 4, &from) > 0 &&
+                GetCommandElement(FrameData, 3, ElementData, aMacEncKey) != 0) {
+                data = GetFirstElement(ElementData, &type, &length);
                 if (type == 0x101) {
-                    now = func_ov03_0222B5D4();
-                    *(Block *)data_02252584 = *(const Block *)data;
-                    func_ov03_0222B5F8(data_02252584 + 8, &now, sizeof(now));
+                    now = atermset_GetTickCount();
+                    *(Block *)aKeySource = *(const Block *)data;
+                    MD5Encode(aKeySource + 8, &now, sizeof(now));
                     retry = 0;
-                    data_022524CC = STEP_SEND_SETTINGS_REQUEST;
-                    data_022524E8 = STATE_KEY;
-                    data_02250358 = NO_DEADLINE;
-                    func_ov03_0222B2BC();
+                    AutoPhase = STEP_SEND_SETTINGS_REQUEST;
+                    gAtermApState = STATE_KEY;
+                    gAtermApTimeout = NO_DEADLINE;
+                    SendNotify();
                 }
-            } else if (func_ov03_0222B5D4() >= time + 1000) {
-                data_022524CC = STEP_SEND_HELLO;
+            } else if (atermset_GetTickCount() >= time + 1000) {
+                AutoPhase = STEP_SEND_HELLO;
             }
             break;
         case STEP_SEND_SETTINGS_REQUEST:
-            data_022524E4 = func_ov03_0222DCF8(data_022529E4, 0x102, data_02252584 + 8, 8);
-            data_022524C4 = func_ov03_0222DD8C(data_022531E4, 4, data_022529E4, data_022524E4, data_0225255C);
-            func_ov03_0222DF4C(sock, &from, data_022531E4, data_022524C4);
-            time = func_ov03_0222B5D4();
-            __clear(&data_02252790, sizeof(data_02252790));
-            data_022524CC = STEP_WAIT_SETTINGS;
+            cbElementData = SetSingleElement(ElementData, 0x102, aKeySource + 8, 8);
+            cbFrameData = SetFrameData(FrameData, 4, ElementData, cbElementData, aMacEncKey);
+            SendFrame(sock, &from, FrameData, cbFrameData);
+            time = atermset_GetTickCount();
+            __clear(&AutoProfile, sizeof(AutoProfile));
+            AutoPhase = STEP_WAIT_SETTINGS;
             break;
         case STEP_WAIT_SETTINGS:
-            if (sub_0208dfc0(sock, data_022531E4, PACKET_SIZE, 4, &from) > 0) {
-                data_022524E4 = func_ov03_0222DBB8(data_022531E4, 5, data_022529E4, data_02252584);
-                if (data_022524E4 != 0 && func_ov03_0222D81C(data_022529E4) != 0) {
-                    if ((s8)data_02252790.ssid[0] != 0) {
-                        data_022524B0 = 1;
+            if (SOC_RecvFrom(sock, FrameData, PACKET_SIZE, 4, &from) > 0) {
+                cbElementData = GetCommandElement(FrameData, 5, ElementData, aKeySource);
+                if (cbElementData != 0 && GetWLanSetElement(ElementData) != 0) {
+                    if ((s8)AutoProfile.ssid[0] != 0) {
+                        btAutoResult = 1;
                     } else {
-                        data_022524B0 = 0;
+                        btAutoResult = 0;
                     }
                     retry = 0;
-                    data_022524CC = STEP_SEND_END;
+                    AutoPhase = STEP_SEND_END;
                     break;
                 }
             }
-            if (func_ov03_0222B5D4() >= time + 1000) {
+            if (atermset_GetTickCount() >= time + 1000) {
                 if (++retry >= 10) {
-                    sub_0208def8(sock);
+                    SOC_Close(sock);
                     result = RESULT_WIRELESS;
                     done = 1;
                 } else {
-                    data_022524CC = STEP_SEND_SETTINGS_REQUEST;
+                    AutoPhase = STEP_SEND_SETTINGS_REQUEST;
                 }
             }
             break;
         case STEP_SEND_END:
-            data_022524E4 = func_ov03_0222DCF8(data_022529E4, 0x301, &data_022524B0, 1);
-            data_022524C4 = func_ov03_0222DD8C(data_022531E4, 6, data_022529E4, data_022524E4, data_02252584);
-            if (func_ov03_0222E884() != WCM_CONNECTED) {
-                time = func_ov03_0222B5D4() + 1000;
+            cbElementData = SetSingleElement(ElementData, 0x301, &btAutoResult, 1);
+            cbFrameData = SetFrameData(FrameData, 6, ElementData, cbElementData, aKeySource);
+            if (APC_GetState() != WCM_CONNECTED) {
+                time = atermset_GetTickCount() + 1000;
                 retry = 10;
-                data_022524CC = STEP_WAIT_END;
+                AutoPhase = STEP_WAIT_END;
                 break;
             }
-            func_ov03_0222DF4C(sock, &from, data_022531E4, data_022524C4);
-            time = func_ov03_0222B5D4();
-            data_022524CC = STEP_WAIT_END;
+            SendFrame(sock, &from, FrameData, cbFrameData);
+            time = atermset_GetTickCount();
+            AutoPhase = STEP_WAIT_END;
             break;
         case STEP_WAIT_END:
-            if (func_ov03_0222B5D4() < time + 1000) {
+            if (atermset_GetTickCount() < time + 1000) {
                 break;
             }
             if (++retry >= 10) {
                 done = 1;
-                result = func_ov03_0222D5B8();
+                result = StoreNetParam();
             } else {
-                data_022524CC = STEP_SEND_END;
+                AutoPhase = STEP_SEND_END;
             }
             break;
         }
     }
     if (sock != 0) {
-        sub_0208def8(sock);
+        SOC_Close(sock);
     }
-    if (data_022524C0) {
+    if (bAtermApCanceled) {
         result = RESULT_CANCELLED;
     }
     return result;
 }
 
 /* 0x0222D15C AutoConfigThread */
-void func_ov03_0222D15C(void *arg)
+void AutoConfigThread(void *arg)
 {
     s32 result;
 
-    result = func_ov03_0222D19C();
-    data_02252528 = result;
-    func_ov03_0222E47C();
+    result = AutoConfigThreadEx();
+    gAtermApResult = result;
+    DisconnectAP();
     if (result == RESULT_OK) {
-        data_022524E8 = STATE_DONE;
+        gAtermApState = STATE_DONE;
     } else {
-        data_022524E8 = STATE_FAILED;
+        gAtermApState = STATE_FAILED;
     }
-    data_02250358 = NO_DEADLINE;
-    func_ov03_0222B2BC();
+    gAtermApTimeout = NO_DEADLINE;
+    SendNotify();
 }
 
 /* AES key wrap, RFC 3394 */
@@ -2241,7 +2303,7 @@ void func_ov03_0222D15C(void *arg)
      (((x) & 0xff00000000000000ULL) >> 56))
 
 /* 0x0222CF50 keywrap_encrypt: 0 = wrong length */
-s32 func_ov03_0222CF50(u8 *out, const u8 *in, u32 length, const u8 *key, u32 keyLength)
+s32 keywrap_encrypt(u8 *out, const u8 *in, u32 length, const u8 *key, u32 keyLength)
 {
     unsigned long long t;
     u32 iv[2];
@@ -2263,16 +2325,16 @@ s32 func_ov03_0222CF50(u8 *out, const u8 *in, u32 length, const u8 *key, u32 key
     if (n < 2) {
         return 0;
     }
-    rounds = func_ov03_0222CA28(rk, key, keyLength << 3);
-    sub_0201a0e8(out + 8, in, length);
+    rounds = rijndaelKeySetupEnc(rk, key, keyLength << 3);
+    memcpy(out + 8, in, length);
     __memcpy(a, iv, 8);
     for (j = 0; j < 6; j++) {
         for (i = 1; i <= n; i++) {
             __memcpy(&r, out + i * sizeof(r), sizeof(r));
-            func_ov03_0222C444(rk, rounds, a, a);
+            rijndaelEncrypt(rk, rounds, a, a);
             count = (unsigned long long)n * j + i;
             t = SWAP64(count);
-            func_ov03_0222CD10(a, (u8 *)&t, a);
+            aeskw_xor64(a, (u8 *)&t, a);
             __memcpy(out + i * sizeof(r), &r, sizeof(r));
         }
     }
@@ -2281,7 +2343,7 @@ s32 func_ov03_0222CF50(u8 *out, const u8 *in, u32 length, const u8 *key, u32 key
 }
 
 /* 0x0222CD5C keywrap_decrypt: 0 = wrong length or wrong key */
-s32 func_ov03_0222CD5C(Block *out, Block *in, u32 length, const u8 *key, u32 keyLength)
+s32 keywrap_decrypt(Block *out, Block *in, u32 length, const u8 *key, u32 keyLength)
 {
     unsigned long long t;
     u32 iv[2];
@@ -2305,27 +2367,27 @@ s32 func_ov03_0222CD5C(Block *out, Block *in, u32 length, const u8 *key, u32 key
     if (n < 2) {
         return 0;
     }
-    rounds = func_ov03_0222C864(rk, key, keyLength << 3);
+    rounds = rijndaelKeySetupDec(rk, key, keyLength << 3);
     __memcpy(a, in, 8);
-    sub_0201a0e8(out, in + 1, length - 1);
+    memcpy(out, in + 1, length - 1);
     for (j = 5; j >= 0; j--) {
         for (i = n; i > 0; i--) {
             count = (unsigned long long)n * j + i;
             t = SWAP64(count);
-            func_ov03_0222CD10(a, (u8 *)&t, a);
+            aeskw_xor64(a, (u8 *)&t, a);
             r = out[i - 1];
-            func_ov03_0222C01C(rk, rounds, a, a);
+            rijndaelDecrypt(rk, rounds, a, a);
             out[i - 1] = r;
         }
     }
-    if (sub_0201a1c0(iv, a, 8) != 0) {
+    if (memcmp(iv, a, 8) != 0) {
         ok = 0;
     }
     return ok;
 }
 
 /* 0x0222CD10 aeskw_xor64 */
-void func_ov03_0222CD10(const u8 *a, const u8 *b, u8 *dst)
+void aeskw_xor64(const u8 *a, const u8 *b, u8 *dst)
 {
     dst[0] = a[0] ^ b[0];
     dst[1] = a[1] ^ b[1];
@@ -2338,17 +2400,17 @@ void func_ov03_0222CD10(const u8 *a, const u8 *b, u8 *dst)
 }
 
 /* Rijndael (AES), rijndael-alg-fst.c of the reference code */
-#define Te0 data_0224DB8C
-#define Te1 data_0224DF8C
-#define Te2 data_0224E38C
-#define Te3 data_0224E78C
-#define Te4 data_0224EB8C
-#define Td0 data_0224EF8C
-#define Td1 data_0224F38C
-#define Td2 data_0224CF8C
-#define Td3 data_0224D38C
-#define Td4 data_0224D78C
-#define rcon data_0224CF64
+#define Te0 atermset_Te0
+#define Te1 atermset_Te1
+#define Te2 atermset_Te2
+#define Te3 atermset_Te3
+#define Te4 atermset_Te4
+#define Td0 atermset_Td0
+#define Td1 atermset_Td1
+#define Td2 atermset_Td2
+#define Td3 atermset_Td3
+#define Td4 atermset_Td4
+#define rcon atermset_rcon
 
 #define GETU32(pt) (((u32)(pt)[0] << 24) ^ ((u32)(pt)[1] << 16) ^ ((u32)(pt)[2] << 8) ^ ((u32)(pt)[3]))
 #define PUTU32(ct, st)              \
@@ -2360,7 +2422,7 @@ void func_ov03_0222CD10(const u8 *a, const u8 *b, u8 *dst)
     }
 
 /* 0x0222CA28 rijndaelKeySetupEnc: returns the number of rounds */
-s32 func_ov03_0222CA28(u32 *rk, const u8 *key, s32 keyBits)
+s32 rijndaelKeySetupEnc(u32 *rk, const u8 *key, s32 keyBits)
 {
     s32 i = 0;
     u32 temp;
@@ -2434,7 +2496,7 @@ s32 func_ov03_0222CA28(u32 *rk, const u8 *key, s32 keyBits)
              (Td0[SBOX(x >> 24)] ^ Td1[SBOX((x >> 16) & 0xff)]));
 
 /* 0x0222C864 rijndaelKeySetupDec: returns the number of rounds */
-s32 func_ov03_0222C864(u32 *rk, const u8 *key, s32 keyBits)
+s32 rijndaelKeySetupDec(u32 *rk, const u8 *key, s32 keyBits)
 {
     s32 rounds;
     s32 i;
@@ -2445,7 +2507,7 @@ s32 func_ov03_0222C864(u32 *rk, const u8 *key, s32 keyBits)
     u32 *hi;
     s32 round;
 
-    rounds = func_ov03_0222CA28(rk, key, keyBits);
+    rounds = rijndaelKeySetupEnc(rk, key, keyBits);
     i = 0;
     j = rounds * 4;
     if (j > 0) {
@@ -2481,7 +2543,7 @@ s32 func_ov03_0222C864(u32 *rk, const u8 *key, s32 keyBits)
 }
 
 /* 0x0222C444 rijndaelEncrypt */
-void func_ov03_0222C444(const u32 *rk, s32 rounds, const u8 *pt, u8 *ct)
+void rijndaelEncrypt(const u32 *rk, s32 rounds, const u8 *pt, u8 *ct)
 {
     u32 s0, s1, s2, s3, t0, t1, t2, t3;
     s32 r;
@@ -2520,7 +2582,7 @@ void func_ov03_0222C444(const u32 *rk, s32 rounds, const u8 *pt, u8 *ct)
 }
 
 /* 0x0222C01C rijndaelDecrypt */
-void func_ov03_0222C01C(const u32 *rk, s32 rounds, const u8 *ct, u8 *pt)
+void rijndaelDecrypt(const u32 *rk, s32 rounds, const u8 *ct, u8 *pt)
 {
     u32 s0, s1, s2, s3, t0, t1, t2, t3;
     s32 r;
@@ -2560,8 +2622,8 @@ void func_ov03_0222C01C(const u32 *rk, s32 rounds, const u8 *ct, u8 *pt)
 
 /* MD5, md5c.c of RFC 1321 */
 
-/* 0x0222BFF0 MD5Init */
-void func_ov03_0222BFF0(Md5 *md5)
+/* 0x0222BFF0 MY_MD5Init */
+void MY_MD5Init(Md5 *md5)
 {
     md5->count[0] = md5->count[1] = 0;
     md5->state[0] = 0x67452301;
@@ -2570,8 +2632,8 @@ void func_ov03_0222BFF0(Md5 *md5)
     md5->state[3] = 0x10325476;
 }
 
-/* 0x0222BF70 MD5Update */
-void func_ov03_0222BF70(Md5 *md5, const u8 *input, u32 length)
+/* 0x0222BF70 MY_MD5Update */
+void MY_MD5Update(Md5 *md5, const u8 *input, u32 length)
 {
     u32 index;
     u32 partLength;
@@ -2585,36 +2647,36 @@ void func_ov03_0222BF70(Md5 *md5, const u8 *input, u32 length)
     md5->count[1] += length >> 29;
     partLength = 64 - index;
     if (length >= partLength) {
-        func_ov03_0222B63C(md5->buffer + index, input, partLength);
-        func_ov03_0222B6B8(md5->state, md5->buffer);
+        atermset_MD5_memcpy(md5->buffer + index, input, partLength);
+        atermset_MD5Transform(md5->state, md5->buffer);
         for (i = partLength; i + 63 < length; i += 64) {
-            func_ov03_0222B6B8(md5->state, input + i);
+            atermset_MD5Transform(md5->state, input + i);
         }
         index = 0;
     } else {
         i = 0;
     }
-    func_ov03_0222B63C(md5->buffer + index, input + i, length - i);
+    atermset_MD5_memcpy(md5->buffer + index, input + i, length - i);
 }
 
-/* 0x0222BF14 MD5Final */
-void func_ov03_0222BF14(u8 *digest, Md5 *md5)
+/* 0x0222BF14 MY_MD5Final */
+void MY_MD5Final(u8 *digest, Md5 *md5)
 {
     u8 bits[8];
     u32 index;
     u32 padLength;
 
-    func_ov03_0222B688(bits, md5->count, 8);
+    atermset_Encode(bits, md5->count, 8);
     index = (md5->count[0] >> 3) & 0x3f;
     if (index < 56) {
         padLength = 56 - index;
     } else {
         padLength = 120 - index;
     }
-    func_ov03_0222BF70(md5, data_0225037C, padLength);
-    func_ov03_0222BF70(md5, bits, 8);
-    func_ov03_0222B688(digest, md5->state, 16);
-    func_ov03_0222B624((s8 *)md5, 0, sizeof(*md5));
+    MY_MD5Update(md5, atermset_PADDING, padLength);
+    MY_MD5Update(md5, bits, 8);
+    atermset_Encode(digest, md5->state, 16);
+    atermset_MD5_memset((s8 *)md5, 0, sizeof(*md5));
 }
 
 #define S11 7
@@ -2666,11 +2728,11 @@ void func_ov03_0222BF14(u8 *digest, Md5 *md5)
     }
 
 /* 0x0222B6B8 MD5Transform */
-void func_ov03_0222B6B8(u32 *state, const u8 *block)
+void atermset_MD5Transform(u32 *state, const u8 *block)
 {
     u32 a = state[0], b = state[1], c = state[2], d = state[3], x[16];
 
-    func_ov03_0222B658(x, block, 64);
+    atermset_Decode(x, block, 64);
 
     /* Round 1 */
     FF(a, b, c, d, x[0], S11, 0xd76aa478);
@@ -2748,11 +2810,11 @@ void func_ov03_0222B6B8(u32 *state, const u8 *block)
     state[1] += b;
     state[2] += c;
     state[3] += d;
-    func_ov03_0222B624((s8 *)x, 0, sizeof(x));
+    atermset_MD5_memset((s8 *)x, 0, sizeof(x));
 }
 
 /* 0x0222B688 Encode */
-void func_ov03_0222B688(u8 *dst, const u32 *src, u32 length)
+void atermset_Encode(u8 *dst, const u32 *src, u32 length)
 {
     u32 i;
 
@@ -2766,7 +2828,7 @@ void func_ov03_0222B688(u8 *dst, const u32 *src, u32 length)
 }
 
 /* 0x0222B658 Decode */
-void func_ov03_0222B658(u32 *dst, const u8 *src, u32 length)
+void atermset_Decode(u32 *dst, const u8 *src, u32 length)
 {
     u32 i;
 
@@ -2776,7 +2838,7 @@ void func_ov03_0222B658(u32 *dst, const u8 *src, u32 length)
 }
 
 /* 0x0222B63C MD5_memcpy */
-void func_ov03_0222B63C(u8 *dst, const u8 *src, u32 length)
+void atermset_MD5_memcpy(u8 *dst, const u8 *src, u32 length)
 {
     u32 i;
 
@@ -2786,7 +2848,7 @@ void func_ov03_0222B63C(u8 *dst, const u8 *src, u32 length)
 }
 
 /* 0x0222B624 MD5_memset */
-void func_ov03_0222B624(s8 *dst, s32 value, u32 length)
+void atermset_MD5_memset(s8 *dst, s32 value, u32 length)
 {
     u32 i;
 
@@ -2796,41 +2858,41 @@ void func_ov03_0222B624(s8 *dst, s32 value, u32 length)
 }
 
 /* 0x0222B5F8 MD5Encode: the digest of a block */
-void func_ov03_0222B5F8(u8 *digest, const void *data, u32 length)
+void MD5Encode(u8 *digest, const void *data, u32 length)
 {
     Md5 md5;
 
-    func_ov03_0222BFF0(&md5);
-    func_ov03_0222BF70(&md5, data, length);
-    func_ov03_0222BF14(digest, &md5);
+    MY_MD5Init(&md5);
+    MY_MD5Update(&md5, data, length);
+    MY_MD5Final(digest, &md5);
 }
 
 /* 0x0222B5D4 GetTickCount: in milliseconds */
-u32 func_ov03_0222B5D4(void)
+u32 atermset_GetTickCount(void)
 {
-    return (sub_02006490() << 6) / 33514;
+    return (OS_GetTick() << 6) / 33514;
 }
 
 /* 0x0222B5A8 Calloc */
-void *func_ov03_0222B5A8(u32 count, u32 size)
+void *Calloc(u32 count, u32 size)
 {
     u32 total = count * size;
-    void *p = data_022524B4(total);
+    void *p = gAtermAlloc(total);
 
     if (p != NULL) {
-        sub_0201a154(p, 0, total);
+        memset(p, 0, total);
     }
     return p;
 }
 
 /* 0x0222B594 Free */
-void func_ov03_0222B594(void *p)
+void atermset_Free(void *p)
 {
-    data_022524BC(p);
+    gAtermFree(p);
 }
 
 /* 0x0222B558 PutHex: writes two hex digits, returns how many */
-s32 func_ov03_0222B558(u8 *dst, s8 value)
+s32 PutHex(u8 *dst, s8 value)
 {
     u8 byte;
     u8 *p;
@@ -2857,13 +2919,13 @@ s32 func_ov03_0222B558(u8 *dst, s8 value)
 }
 
 /* 0x0222B51C PutMac: writes a station address with colons, returns the length */
-s32 func_ov03_0222B51C(u8 *dst, const s8 *mac)
+s32 PutMac(u8 *dst, const s8 *mac)
 {
     u8 *p = dst;
     s32 i;
 
     for (i = 0; i < 6; i++) {
-        p += func_ov03_0222B558(p, *mac++);
+        p += PutHex(p, *mac++);
         if (i < 5) {
             *p++ = ':';
         }
@@ -2873,106 +2935,106 @@ s32 func_ov03_0222B51C(u8 *dst, const s8 *mac)
 }
 
 /* 0x0222B3E8 ATERMi_ApConfigStart */
-s32 func_ov03_0222B3E8(s32 priority, s32 apCount, void (*callback)(const Status *status), void *(*alloc)(u32 size), void (*free)(void *p),
+s32 ATERMi_ApConfigStart(s32 priority, s32 apCount, void (*callback)(const Status *status), void *(*alloc)(u32 size), void (*free)(void *p),
                        u32 stackSize)
 {
     s32 result;
 
-    if (data_022524E8 >= STATE_SCANNING && data_022524E8 <= STATE_KEY) {
+    if (gAtermApState >= STATE_SCANNING && gAtermApState <= STATE_KEY) {
         return RESULT_BUSY;
     }
-    data_0225035C = apCount;
-    data_022524E8 = STATE_FAILED;
-    data_0225252C = callback;
-    data_022524B4 = alloc;
-    data_022524BC = free;
-    data_02250354 = stackSize;
-    result = func_ov03_0222E698(apCount);
-    data_02252524 = 1;
+    gMaxBssIdList = apCount;
+    gAtermApState = STATE_FAILED;
+    gAtermNotify = callback;
+    gAtermAlloc = alloc;
+    gAtermFree = free;
+    gThreadStackSize = stackSize;
+    result = InitAtermApcNetwork(apCount);
+    bInitAtermApNetwork = 1;
     if (result < 0) {
-        data_02252528 = result;
+        gAtermApResult = result;
         return result;
     }
-    data_022524E0 = data_022524B4(data_02250354);
-    if (data_022524E0 == NULL) {
-        data_02252528 = RESULT_NO_MEMORY;
+    gThreadStack = gAtermAlloc(gThreadStackSize);
+    if (gThreadStack == NULL) {
+        gAtermApResult = RESULT_NO_MEMORY;
         return RESULT_NO_MEMORY;
     }
-    if (sub_02004a58() != 1) {
-        data_02252528 = RESULT_NO_THREADS;
+    if (OS_IsThreadAvailable() != 1) {
+        gAtermApResult = RESULT_NO_THREADS;
         return RESULT_NO_THREADS;
     }
-    sub_02005104(&data_022525E8, func_ov03_0222D15C, NULL, data_022524E0 + (data_02250354 & ~7), data_02250354, priority);
-    data_022524E8 = STATE_SCANNING;
-    data_02250358 = func_ov03_0222B5D4() + 60000;
-    data_022524C0 = 0;
-    __clear(&data_022526A8, sizeof(data_022526A8));
-    func_ov03_0222B2BC();
-    sub_02004db8(&data_022525E8);
-    data_02252514 = 1;
+    OS_CreateThread(&gAtermThread, AutoConfigThread, NULL, gThreadStack + (gThreadStackSize & ~7), gThreadStackSize, priority);
+    gAtermApState = STATE_SCANNING;
+    gAtermApTimeout = atermset_GetTickCount() + 60000;
+    bAtermApCanceled = 0;
+    __clear(&gAtermApConfigParam, sizeof(gAtermApConfigParam));
+    SendNotify();
+    OS_WakeupThreadDirect(&gAtermThread);
+    gAtermThreadId = 1;
     return RESULT_OK;
 }
 
 /* 0x0222B330 ATERMi_ApConfigEnd */
-s32 func_ov03_0222B330(void)
+s32 ATERMi_ApConfigEnd(void)
 {
-    if (data_02252514 != 0) {
-        s32 state = data_022524E8;
+    if (gAtermThreadId != 0) {
+        s32 state = gAtermApState;
 
-        data_022524C0 = 1;
-        while (data_022524E8 >= STATE_SCANNING && data_022524E8 <= STATE_KEY) {
-            sub_02004b48(100);
+        bAtermApCanceled = 1;
+        while (gAtermApState >= STATE_SCANNING && gAtermApState <= STATE_KEY) {
+            OS_Sleep(100);
         }
-        sub_02004b48(500);
-        if (sub_02004ec0(&data_022525E8) == 0) {
+        OS_Sleep(500);
+        if (OS_IsThreadTerminated(&gAtermThread) == 0) {
             do {
-                sub_02004db8(&data_022525E8);
-                sub_02004ed4(&data_022525E8);
-            } while (sub_02004ec0(&data_022525E8) == 0);
+                OS_WakeupThreadDirect(&gAtermThread);
+                OS_JoinThread(&gAtermThread);
+            } while (OS_IsThreadTerminated(&gAtermThread) == 0);
         }
-        if (data_022524E0 != NULL) {
-            data_022524BC(data_022524E0);
-            data_022524E0 = NULL;
+        if (gThreadStack != NULL) {
+            gAtermFree(gThreadStack);
+            gThreadStack = NULL;
         }
-        data_02252514 = 0;
-        if (state != data_022524E8) {
-            func_ov03_0222B2BC();
+        gAtermThreadId = 0;
+        if (state != gAtermApState) {
+            SendNotify();
         }
     }
-    if (data_02252524 > 0) {
-        s32 result = func_ov03_0222E638();
+    if (bInitAtermApNetwork > 0) {
+        s32 result = FreeAtermApcNetwork();
 
-        data_02252524 = 0;
+        bInitAtermApNetwork = 0;
         return result;
     }
     return RESULT_BUSY;
 }
 
 /* 0x0222B2F0 ATERMi_ApConfigGetState */
-s32 func_ov03_0222B2F0(Status *status)
+s32 ATERMi_ApConfigGetState(Status *status)
 {
-    status->state = data_022524E8;
-    if (data_02250358 == NO_DEADLINE) {
+    status->state = gAtermApState;
+    if (gAtermApTimeout == NO_DEADLINE) {
         status->timeout = -1;
     } else {
-        status->timeout = data_02250358 - func_ov03_0222B5D4();
+        status->timeout = gAtermApTimeout - atermset_GetTickCount();
     }
-    status->result = data_02252528;
+    status->result = gAtermApResult;
     return 1;
 }
 
 /* 0x0222B2D8 ATERMi_ApConfigGetResult */
-s32 func_ov03_0222B2D8(NetResult *result)
+s32 ATERMi_ApConfigGetResult(NetResult *result)
 {
-    sub_0201a0e8(result, &data_022526A8, sizeof(data_022526A8));
+    memcpy(result, &gAtermApConfigParam, sizeof(gAtermApConfigParam));
     return 1;
 }
 
 /* 0x0222B2BC SendNotify: tells the caller the state */
-void func_ov03_0222B2BC(void)
+void SendNotify(void)
 {
     Status status;
 
-    func_ov03_0222B2F0(&status);
-    data_0225252C(&status);
+    ATERMi_ApConfigGetState(&status);
+    gAtermNotify(&status);
 }

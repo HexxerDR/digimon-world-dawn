@@ -91,10 +91,10 @@ static void __dorounddecup(decimal *d, int digits) {
 
 static void __rounddec(decimal *d, int digits) {
     if (digits > 0 && digits < d->sig.length) {
-        int unkBool   = __must_round(d, digits);
+        int roundUp   = __must_round(d, digits); /* 1 = up, 0 = exactly half, -1 = down */
         d->sig.length = digits;
 
-        if (unkBool >= 0) {
+        if (roundUp >= 0) {
             __dorounddecup(d, digits);
         }
     }

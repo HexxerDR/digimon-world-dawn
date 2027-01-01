@@ -5,8 +5,8 @@
  * _u32_div_f for a divisor that is not 0. */
 #include "types.h"
 
-extern void sub_02028b9c(void);
-extern void sub_02028f54(void);
+extern void __ll_div_common(void);
+extern void _u32_div_not_0_f(void);
 
 asm void _ull_mod(void)
 {
@@ -19,9 +19,9 @@ asm void _ull_mod(void)
     bx lr
 chk:
     orrs r5, r1, r3
-    bne sub_02028b9c
+    bne __ll_div_common
     mov r1, r2
-    bl sub_02028f54
+    bl _u32_div_not_0_f
     cmp r4, #0
     movne r0, r1
     mov r1, #0

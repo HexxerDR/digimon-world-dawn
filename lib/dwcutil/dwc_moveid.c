@@ -1,9 +1,8 @@
-/* ov03_02248e9c: hands the Wi-Fi settings to another console: sends it the program by DS Download Play, connects to that program and
+/* dwc_moveid.c (ov03, 0x02248E9C): hands the Wi-Fi settings to another console: sends it the program by DS Download Play, connects to that program and
  * shares the settings with it (dwc_moveid.c of Nintendo's DWC utility). Our own C.
  * Definitions from the last address to the first: the compiler puts them out in reverse order. */
 #include "types.h"
-#include "shared/arm9_lib.h"
-#include "shared/arm9_lib_h.h"
+#include "shared/nitro_sdk.h"
 #include "ov03_util.h"
 #include "ov03_w5o16.h"
 
@@ -11,74 +10,75 @@
 #define STEPS 36
 #define FRAME_AREA 0x100
 
-Ov03MoveWork *data_02253B8C;
+/* 0x02253B8C */
+Ov03MoveWork *dwc_moveid_wk;
 
-u16 func_ov03_02248E9C(void);
-void func_ov03_02248EB4(void);
-void func_ov03_02248FA4(u16 code, u16 step, const void *data);
-void func_ov03_02249100(void);
-BOOL func_ov03_0224914C(Ov03StartParentCallback *cb);
-BOOL func_ov03_02249188(void);
-void func_ov03_022491C4(void);
-void func_ov03_022491DC(void);
-void func_ov03_022493C8(void);
-void func_ov03_022493FC(void);
-void func_ov03_022495E8(void);
-void func_ov03_0224960C(void);
-void func_ov03_02249BE0(void);
+u16 Parent_get_child_data_kind(void);
+void Parent_data_receive_progress(void);
+void Parent_StepDataShare(u16 code, u16 step, const void *data);
+void Parent_InitDataShare(void);
+BOOL JudgeConnectableChild(Ov03StartParentCallback *cb);
+BOOL _DWCi_MOVEnd(void);
+void _DWCi_MOV_EraseFlashData(void);
+void _DWCi_MOV_MovUserID(void);
+void _DWCi_MOV_ReadyMovUserID(void);
+void _DWCi_MOV_WaitandDownloadandBoot_Child(void);
+void _DWCi_MOVStartWaitChild(void);
+void _DWCi_MOVSearchChannel(void);
+void _DWCi_MOVPrepare(void);
 
 /* 0x02249D80 DWCi_MOVInit */
-void func_ov03_02249D80(Ov03MoveContext *context, const Ov03MoveGame *game)
+void DWCi_MOVInit(Ov03MoveContext *context, const Ov03MoveGame *game)
 {
-    data_02253B8C = &context->move;
-    func_ov03_02247A54(&context->mbp);
-    data_02253B8C->tgid = 0;
-    data_02253B8C->channel = 0;
-    data_02253B8C->state = OV03_FLOW_READY;
-    data_02253B8C->lastState = OV03_FLOW_READY;
-    data_02253B8C->timer = 0;
-    func_ov03_02249100();
-    data_02253B8C->registry.romFilePath = game->program;
-    data_02253B8C->registry.gameName = game->name;
-    data_02253B8C->registry.gameIntroduction = game->introduction;
-    data_02253B8C->registry.iconCharPath = game->iconChar;
-    data_02253B8C->registry.iconPalettePath = game->iconPalette;
-    data_02253B8C->registry.ggid = game->gameId;
-    data_02253B8C->language = game->maxPlayers;
-    data_02253B8C->registry.maxPlayers = 2;
-    sub_02006490(); /* the original reads the time before and after and does not use it */
-    sub_020a9810(data_02253B8C->pages);
-    sub_02006490();
-    data_02253B8C->settings = func_ov03_02244440();
+    dwc_moveid_wk = &context->move;
+    DWCi_MOV_MBP_MemInit(&context->mbp);
+    dwc_moveid_wk->tgid = 0;
+    dwc_moveid_wk->channel = 0;
+    dwc_moveid_wk->state = OV03_FLOW_READY;
+    dwc_moveid_wk->lastState = OV03_FLOW_READY;
+    dwc_moveid_wk->timer = 0;
+    Parent_InitDataShare();
+    dwc_moveid_wk->registry.romFilePath = game->program;
+    dwc_moveid_wk->registry.gameName = game->name;
+    dwc_moveid_wk->registry.gameIntroduction = game->introduction;
+    dwc_moveid_wk->registry.iconCharPath = game->iconChar;
+    dwc_moveid_wk->registry.iconPalettePath = game->iconPalette;
+    dwc_moveid_wk->registry.ggid = game->gameId;
+    dwc_moveid_wk->language = game->maxPlayers;
+    dwc_moveid_wk->registry.maxPlayers = 2;
+    OS_GetTick(); /* the original reads the time before and after and does not use it */
+    DWCi_BACKUPlRead(dwc_moveid_wk->pages);
+    OS_GetTick();
+    dwc_moveid_wk->settings = DWCi_SETTINGlGetMemMap();
 }
 
 /* 0x02249C68 DWCi_MOVFinalize */
-BOOL func_ov03_02249C68(void)
+BOOL DWCi_MOVFinalize(void)
 {
-    u8 state = data_02253B8C->state;
+    u8 state = dwc_moveid_wk->state;
 
     if (state == OV03_FLOW_READY || state == OV03_FLOW_ENDED_WIRELESS || state == OV03_FLOW_ENDED_PEER ||
         state == OV03_FLOW_ENDED_CANCEL || state == OV03_FLOW_ENDED_ERROR) {
-        data_02253B8C->state = OV03_FLOW_ENDED;
-        data_02253B8C->request = OV03_FLOW_REQUEST_NONE;
+        dwc_moveid_wk->state = OV03_FLOW_ENDED;
+        dwc_moveid_wk->request = OV03_FLOW_REQUEST_NONE;
         return 1;
     }
     if (state == OV03_FLOW_ENTRY || state == OV03_FLOW_CHILD_ENTERED || state == OV03_FLOW_SENDING ||
         state == OV03_FLOW_CHILD_LEFT) {
-        if (state == OV03_FLOW_ENTRY && data_02253B8C->entryFrames < 6) {
+        if (state == OV03_FLOW_ENTRY && dwc_moveid_wk->entryFrames < 6) {
             return 0;
         }
-        sub_020165b4();
-        data_02253B8C->state = OV03_FLOW_END_PARENT;
-        data_02253B8C->request = OV03_FLOW_REQUEST_END;
+        MB_EndToIdle();
+        dwc_moveid_wk->state = OV03_FLOW_END_PARENT;
+        dwc_moveid_wk->request = OV03_FLOW_REQUEST_END;
         return 1;
     }
     if (state == OV03_FLOW_CONNECT_PEER || state == OV03_FLOW_CONNECT_ASKED) {
-        data_02253B8C->state = OV03_FLOW_END_CONNECT;
+        dwc_moveid_wk->state = OV03_FLOW_END_CONNECT;
         return 1;
     }
     if (state == OV03_FLOW_DONE) {
-        data_02253B8C->state = OV03_FLOW_ENDED;
+        dwc_moveid_wk->state = OV03_FLOW_ENDED;
         return 1;
     }
     /* The ROM tests state 2 here although both ways return 0 (cmp #2; moveq r0, #0; movne r0, #0), and an
@@ -93,150 +93,150 @@ fail:
 }
 
 /* 0x02249BE0 _DWCi_MOVPrepare */
-void func_ov03_02249BE0(void)
+void _DWCi_MOVPrepare(void)
 {
-    func_ov03_0224847C(data_02253B8C->registry.ggid);
-    data_02253B8C->state = OV03_FLOW_READY;
-    data_02253B8C->tgid = sub_02010cec();
-    sub_020075bc(data_02253B8C->settings, data_02253B8C->firstData, sizeof(data_02253B8C->firstData));
-    data_02253B8C->answered = 0;
-    data_02253B8C->silence = 0;
-    data_02253B8C->tgid++;
+    DWCi_MOV_WH_SetGgid(dwc_moveid_wk->registry.ggid);
+    dwc_moveid_wk->state = OV03_FLOW_READY;
+    dwc_moveid_wk->tgid = WM_GetNextTgid();
+    MI_CpuCopy8(dwc_moveid_wk->settings, dwc_moveid_wk->firstData, sizeof(dwc_moveid_wk->firstData));
+    dwc_moveid_wk->answered = 0;
+    dwc_moveid_wk->silence = 0;
+    dwc_moveid_wk->tgid++;
 }
 
 /* 0x02249B80 DWCi_MOVStartAdmitChild */
-BOOL func_ov03_02249B80(void)
+BOOL DWCi_MOVStartAdmitChild(void)
 {
-    if (data_02253B8C->state == OV03_FLOW_READY || data_02253B8C->state == OV03_FLOW_ENDED_CANCEL ||
-        data_02253B8C->state == OV03_FLOW_ENDED_ERROR) {
-        func_ov03_02249BE0();
-        func_ov03_02247FD4();
-        data_02253B8C->state = OV03_FLOW_START_WIRELESS;
+    if (dwc_moveid_wk->state == OV03_FLOW_READY || dwc_moveid_wk->state == OV03_FLOW_ENDED_CANCEL ||
+        dwc_moveid_wk->state == OV03_FLOW_ENDED_ERROR) {
+        _DWCi_MOVPrepare();
+        DWCi_MOV_WH_Initialize();
+        dwc_moveid_wk->state = OV03_FLOW_START_WIRELESS;
         return 1;
     }
     return 0;
 }
 
 /* 0x02249B40 DWCi_MOVStartDownloadandBootChild */
-BOOL func_ov03_02249B40(void)
+BOOL DWCi_MOVStartDownloadandBootChild(void)
 {
-    if (data_02253B8C->state == OV03_FLOW_CHILD_ENTERED) {
-        data_02253B8C->state = OV03_FLOW_SENDING;
-        func_ov03_022474AC();
+    if (dwc_moveid_wk->state == OV03_FLOW_CHILD_ENTERED) {
+        dwc_moveid_wk->state = OV03_FLOW_SENDING;
+        DWCi_MOV_MBP_StartDownloadAll();
         return 1;
     }
     return 0;
 }
 
 /* 0x02249724 DWCi_MOVFramework (public code, no C of ours): one state for each frame */
-void func_ov03_02249724(void)
+void DWCi_MOVFramework(void)
 {
-    switch (data_02253B8C->state) {
+    switch (dwc_moveid_wk->state) {
     case OV03_FLOW_READY:
-        if (data_02253B8C->request == OV03_FLOW_REQUEST_RESTART) {
-            data_02253B8C->request = OV03_FLOW_REQUEST_NONE;
-            func_ov03_02249B80();
-        } else if (data_02253B8C->request == OV03_FLOW_REQUEST_END) {
-            data_02253B8C->request = OV03_FLOW_REQUEST_NONE;
-            data_02253B8C->state = OV03_FLOW_ENDED;
+        if (dwc_moveid_wk->request == OV03_FLOW_REQUEST_RESTART) {
+            dwc_moveid_wk->request = OV03_FLOW_REQUEST_NONE;
+            DWCi_MOVStartAdmitChild();
+        } else if (dwc_moveid_wk->request == OV03_FLOW_REQUEST_END) {
+            dwc_moveid_wk->request = OV03_FLOW_REQUEST_NONE;
+            dwc_moveid_wk->state = OV03_FLOW_ENDED;
         }
         break;
     case OV03_FLOW_START_WIRELESS:
-        func_ov03_0224960C();
+        _DWCi_MOVSearchChannel();
         break;
     case OV03_FLOW_INIT_PARENT:
-        func_ov03_022495E8();
-        data_02253B8C->state = OV03_FLOW_ENTRY;
+        _DWCi_MOVStartWaitChild();
+        dwc_moveid_wk->state = OV03_FLOW_ENTRY;
         break;
     case OV03_FLOW_ENTRY:
-        data_02253B8C->entryFrames++;
-        func_ov03_022493FC();
+        dwc_moveid_wk->entryFrames++;
+        _DWCi_MOV_WaitandDownloadandBoot_Child();
         break;
     case OV03_FLOW_CHILD_ENTERED:
     case OV03_FLOW_SENDING:
-        func_ov03_022493FC();
+        _DWCi_MOV_WaitandDownloadandBoot_Child();
         break;
     case OV03_FLOW_START_CONNECT:
-        func_ov03_022493C8();
+        _DWCi_MOV_ReadyMovUserID();
         break;
     case OV03_FLOW_CONNECT:
     case OV03_FLOW_CONNECT_PEER:
     case OV03_FLOW_CONNECT_ASKED:
-        func_ov03_022491DC();
+        _DWCi_MOV_MovUserID();
         break;
     case OV03_FLOW_PEER_DONE:
-        func_ov03_022491C4();
+        _DWCi_MOV_EraseFlashData();
         break;
     case OV03_FLOW_END_PARENT:
-        data_02253B8C->timer = 0;
-        data_02253B8C->state = OV03_FLOW_WAIT_END_PARENT;
+        dwc_moveid_wk->timer = 0;
+        dwc_moveid_wk->state = OV03_FLOW_WAIT_END_PARENT;
         break;
     case OV03_FLOW_WAIT_END_PARENT:
-        if (data_02253B8C->timer++ > TIMEOUT) {
-            func_ov03_02249188();
+        if (dwc_moveid_wk->timer++ > TIMEOUT) {
+            _DWCi_MOVEnd();
         }
         break;
     case OV03_FLOW_SENT:
-        sub_020165b4();
-        data_02253B8C->timer = 0;
-        data_02253B8C->state = OV03_FLOW_WAIT_END_PEER;
+        MB_EndToIdle();
+        dwc_moveid_wk->timer = 0;
+        dwc_moveid_wk->state = OV03_FLOW_WAIT_END_PEER;
         break;
     case OV03_FLOW_WAIT_END_WIRELESS:
-        if (data_02253B8C->timer++ > TIMEOUT && func_ov03_02248454() == OV03_WH_IDLE) {
-            func_ov03_02247AA0();
-            data_02253B8C->state = OV03_FLOW_ENDED_WIRELESS;
+        if (dwc_moveid_wk->timer++ > TIMEOUT && DWCi_MOV_WH_GetSystemState() == OV03_WH_IDLE) {
+            DWCi_MOV_WH_End();
+            dwc_moveid_wk->state = OV03_FLOW_ENDED_WIRELESS;
         }
         break;
     case OV03_FLOW_PEER_END:
-        func_ov03_02247AFC();
-        data_02253B8C->timer = 0;
-        data_02253B8C->state = OV03_FLOW_WAIT_END_PEER;
+        DWCi_MOV_WH_Finalize();
+        dwc_moveid_wk->timer = 0;
+        dwc_moveid_wk->state = OV03_FLOW_WAIT_END_PEER;
         break;
     case OV03_FLOW_WAIT_END_PEER:
-        if (data_02253B8C->timer++ > TIMEOUT && func_ov03_02248454() == OV03_WH_IDLE) {
-            func_ov03_02247AA0();
-            data_02253B8C->state = OV03_FLOW_ENDED_PEER;
+        if (dwc_moveid_wk->timer++ > TIMEOUT && DWCi_MOV_WH_GetSystemState() == OV03_WH_IDLE) {
+            DWCi_MOV_WH_End();
+            dwc_moveid_wk->state = OV03_FLOW_ENDED_PEER;
         }
         break;
     case OV03_FLOW_PEER_CANCEL:
-        func_ov03_02247AFC();
-        data_02253B8C->timer = 0;
-        data_02253B8C->state = OV03_FLOW_WAIT_END_CANCEL;
+        DWCi_MOV_WH_Finalize();
+        dwc_moveid_wk->timer = 0;
+        dwc_moveid_wk->state = OV03_FLOW_WAIT_END_CANCEL;
         break;
     case OV03_FLOW_WAIT_END_CANCEL:
-        if (data_02253B8C->timer++ > TIMEOUT && func_ov03_02248454() == OV03_WH_IDLE) {
-            func_ov03_02247AA0();
-            data_02253B8C->state = OV03_FLOW_ENDED_CANCEL;
+        if (dwc_moveid_wk->timer++ > TIMEOUT && DWCi_MOV_WH_GetSystemState() == OV03_WH_IDLE) {
+            DWCi_MOV_WH_End();
+            dwc_moveid_wk->state = OV03_FLOW_ENDED_CANCEL;
         }
         break;
     case OV03_FLOW_ERROR:
-        func_ov03_02247AFC();
-        data_02253B8C->timer = 0;
-        data_02253B8C->state = OV03_FLOW_WAIT_END_ERROR;
+        DWCi_MOV_WH_Finalize();
+        dwc_moveid_wk->timer = 0;
+        dwc_moveid_wk->state = OV03_FLOW_WAIT_END_ERROR;
         break;
     case OV03_FLOW_WAIT_END_ERROR:
-        if (data_02253B8C->timer++ > TIMEOUT) {
-            if (func_ov03_02248454() == OV03_WH_IDLE) {
-                func_ov03_02247AA0();
-                data_02253B8C->state = OV03_FLOW_ENDED_ERROR;
-            } else if (data_02253B8C->timer % TIMEOUT == 1 && data_02253B8C->timer > 55) {
-                func_ov03_02247AFC();
+        if (dwc_moveid_wk->timer++ > TIMEOUT) {
+            if (DWCi_MOV_WH_GetSystemState() == OV03_WH_IDLE) {
+                DWCi_MOV_WH_End();
+                dwc_moveid_wk->state = OV03_FLOW_ENDED_ERROR;
+            } else if (dwc_moveid_wk->timer % TIMEOUT == 1 && dwc_moveid_wk->timer > 55) {
+                DWCi_MOV_WH_Finalize();
             }
         }
         break;
     case OV03_FLOW_END_CONNECT:
-        func_ov03_02247AFC();
-        data_02253B8C->timer = 0;
-        data_02253B8C->state = OV03_FLOW_WAIT_END_CONNECT;
+        DWCi_MOV_WH_Finalize();
+        dwc_moveid_wk->timer = 0;
+        dwc_moveid_wk->state = OV03_FLOW_WAIT_END_CONNECT;
         break;
     case OV03_FLOW_WAIT_END_CONNECT:
-        if (data_02253B8C->timer++ > TIMEOUT && func_ov03_02248454() == OV03_WH_IDLE) {
-            func_ov03_02247AA0();
-            data_02253B8C->state = OV03_FLOW_ENDED;
+        if (dwc_moveid_wk->timer++ > TIMEOUT && DWCi_MOV_WH_GetSystemState() == OV03_WH_IDLE) {
+            DWCi_MOV_WH_End();
+            dwc_moveid_wk->state = OV03_FLOW_ENDED;
         }
         break;
     case OV03_FLOW_DISCONNECT:
-        func_ov03_02247AFC();
+        DWCi_MOV_WH_Finalize();
         break;
     case OV03_FLOW_ENDED:
         break;
@@ -244,99 +244,99 @@ void func_ov03_02249724(void)
 }
 
 /* 0x022496DC DWCi_MOVGetStatus */
-void func_ov03_022496DC(u8 *state, u8 *changed)
+void DWCi_MOVGetStatus(u8 *state, u8 *changed)
 {
-    *state = data_02253B8C->state;
-    if (data_02253B8C->state != data_02253B8C->lastState) {
+    *state = dwc_moveid_wk->state;
+    if (dwc_moveid_wk->state != dwc_moveid_wk->lastState) {
         *changed = 1;
     } else {
         *changed = 0;
     }
-    data_02253B8C->lastState = data_02253B8C->state;
+    dwc_moveid_wk->lastState = dwc_moveid_wk->state;
 }
 
 /* 0x022496CC DWCi_GetChildInfo */
-const Ov03MbUser *func_ov03_022496CC(void)
+const Ov03MbUser *DWCi_GetChildInfo(void)
 {
-    return sub_02014968(1);
+    return MB_CommGetChildUser(1);
 }
 
 /* 0x0224960C _DWCi_MOVSearchChannel */
-void func_ov03_0224960C(void)
+void _DWCi_MOVSearchChannel(void)
 {
-    switch (func_ov03_02248454()) {
+    switch (DWCi_MOV_WH_GetSystemState()) {
     case OV03_WH_IDLE:
-        func_ov03_0224837C();
+        DWCi_MOV_WH_StartMeasureChannel();
         break;
     case OV03_WH_MEASURECHANNEL:
-        data_02253B8C->channel = func_ov03_0224814C();
-        data_02253B8C->entryFrames = 0;
-        data_02253B8C->state = OV03_FLOW_INIT_PARENT;
+        dwc_moveid_wk->channel = DWCi_MOV_WH_GetMeasureChannel();
+        dwc_moveid_wk->entryFrames = 0;
+        dwc_moveid_wk->state = OV03_FLOW_INIT_PARENT;
         break;
     case OV03_WH_STOP:
-        data_02253B8C->entryFrames = 0;
-        data_02253B8C->state = OV03_FLOW_INIT_PARENT;
+        dwc_moveid_wk->entryFrames = 0;
+        dwc_moveid_wk->state = OV03_FLOW_INIT_PARENT;
         break;
     case OV03_WH_ERROR:
-        func_ov03_02247C4C();
+        DWCi_MOV_WH_Reset();
         break;
     case OV03_WH_BUSY:
         break;
     default:
-        sub_02006fdc();
+        OS_Terminate();
         break;
     }
 }
 
 /* 0x022495E8 _DWCi_MOVStartWaitChild */
-void func_ov03_022495E8(void)
+void _DWCi_MOVStartWaitChild(void)
 {
-    func_ov03_02247938(data_02253B8C->registry.ggid, data_02253B8C->tgid);
+    DWCi_MOV_MBP_Init(dwc_moveid_wk->registry.ggid, dwc_moveid_wk->tgid);
 }
 
 /* 0x022493FC _DWCi_MOV_WaitandDownloadandBoot_Child (public code, no C of ours) */
-void func_ov03_022493FC(void)
+void _DWCi_MOV_WaitandDownloadandBoot_Child(void)
 {
-    switch (func_ov03_02246FB4()) {
+    switch (DWCi_MOV_MBP_GetState()) {
     case OV03_MBP_IDLE:
-        func_ov03_022478E0(&data_02253B8C->registry, data_02253B8C->channel);
+        DWCi_MOV_MBP_Start(&dwc_moveid_wk->registry, dwc_moveid_wk->channel);
         break;
     case OV03_MBP_ENTRY:
-        if (func_ov03_02246F58(OV03_MBP_BMP_ENTRY)) {
-            data_02253B8C->state = OV03_FLOW_CHILD_ENTERED;
-        } else if (func_ov03_02246F58(OV03_MBP_BMP_DOWNLOAD) || func_ov03_02246F58(OV03_MBP_BMP_BOOTABLE)) {
-            data_02253B8C->state = OV03_FLOW_SENDING;
-        } else if (data_02253B8C->state == OV03_FLOW_CHILD_ENTERED && !func_ov03_02246F58(OV03_MBP_BMP_ENTRY)) {
-            data_02253B8C->state = OV03_FLOW_CHILD_LEFT;
+        if (DWCi_MOV_MBP_GetChildBmp(OV03_MBP_BMP_ENTRY)) {
+            dwc_moveid_wk->state = OV03_FLOW_CHILD_ENTERED;
+        } else if (DWCi_MOV_MBP_GetChildBmp(OV03_MBP_BMP_DOWNLOAD) || DWCi_MOV_MBP_GetChildBmp(OV03_MBP_BMP_BOOTABLE)) {
+            dwc_moveid_wk->state = OV03_FLOW_SENDING;
+        } else if (dwc_moveid_wk->state == OV03_FLOW_CHILD_ENTERED && !DWCi_MOV_MBP_GetChildBmp(OV03_MBP_BMP_ENTRY)) {
+            dwc_moveid_wk->state = OV03_FLOW_CHILD_LEFT;
         }
         break;
     case OV03_MBP_SENDING:
-        if (func_ov03_02247440()) {
-            func_ov03_02247338();
-        } else if ((data_02253B8C->state == OV03_FLOW_SENDING || data_02253B8C->state == OV03_FLOW_START_CONNECT) &&
-                   !func_ov03_02246F58(OV03_MBP_BMP_DOWNLOAD)) {
-            data_02253B8C->state = OV03_FLOW_SENT;
+        if (DWCi_MOV_MBP_IsBootableAll()) {
+            DWCi_MOV_MBP_StartRebootAll();
+        } else if ((dwc_moveid_wk->state == OV03_FLOW_SENDING || dwc_moveid_wk->state == OV03_FLOW_START_CONNECT) &&
+                   !DWCi_MOV_MBP_GetChildBmp(OV03_MBP_BMP_DOWNLOAD)) {
+            dwc_moveid_wk->state = OV03_FLOW_SENT;
         }
         break;
     case OV03_MBP_COMPLETE:
-        data_02253B8C->state = OV03_FLOW_START_CONNECT;
+        dwc_moveid_wk->state = OV03_FLOW_START_CONNECT;
         break;
     case OV03_MBP_ERROR:
-        func_ov03_0224731C();
-        data_02253B8C->state = OV03_FLOW_READY;
+        DWCi_MOV_MBP_Cancel();
+        dwc_moveid_wk->state = OV03_FLOW_READY;
         break;
     case OV03_MBP_STOP:
-        switch (func_ov03_02248454()) {
+        switch (DWCi_MOV_WH_GetSystemState()) {
         case OV03_WH_IDLE:
-            func_ov03_02247AA0();
+            DWCi_MOV_WH_End();
             break;
         case OV03_WH_STOP:
-            data_02253B8C->state = OV03_FLOW_FAILED;
+            dwc_moveid_wk->state = OV03_FLOW_FAILED;
             break;
         case OV03_WH_BUSY:
             break;
         default:
-            data_02253B8C->state = OV03_FLOW_FAILED;
+            dwc_moveid_wk->state = OV03_FLOW_FAILED;
             break;
         }
         break;
@@ -344,163 +344,163 @@ void func_ov03_022493FC(void)
 }
 
 /* 0x022493C8 _DWCi_MOV_ReadyMovUserID */
-void func_ov03_022493C8(void)
+void _DWCi_MOV_ReadyMovUserID(void)
 {
-    func_ov03_02249100();
-    func_ov03_02247D50(func_ov03_0224914C);
-    data_02253B8C->state = OV03_FLOW_CONNECT;
+    Parent_InitDataShare();
+    DWCi_MOV_WH_SetJudgeAcceptFunc(JudgeConnectableChild);
+    dwc_moveid_wk->state = OV03_FLOW_CONNECT;
 }
 
 /* 0x022491DC _DWCi_MOV_MovUserID (public code, no C of ours): goes on by the code that the other console sends */
-void func_ov03_022491DC(void)
+void _DWCi_MOV_MovUserID(void)
 {
-    switch (func_ov03_02248454()) {
+    switch (DWCi_MOV_WH_GetSystemState()) {
     case OV03_WH_IDLE:
-        func_ov03_02247D64(OV03_WH_DS_PARENT, data_02253B8C->tgid + 1, data_02253B8C->channel);
+        DWCi_MOV_WH_ParentConnect(OV03_WH_DS_PARENT, dwc_moveid_wk->tgid + 1, dwc_moveid_wk->channel);
         break;
     case OV03_WH_CONNECTED:
     case OV03_WH_DATASHARING:
     case OV03_WH_KEYSHARING:
-        func_ov03_02248FA4(0, data_02253B8C->step, (u8 *)data_02253B8C->settings + data_02253B8C->step % 16 * 0x40);
-        func_ov03_02248EB4();
-        if (data_02253B8C->state == OV03_FLOW_ERROR) {
+        Parent_StepDataShare(0, dwc_moveid_wk->step, (u8 *)dwc_moveid_wk->settings + dwc_moveid_wk->step % 16 * 0x40);
+        Parent_data_receive_progress();
+        if (dwc_moveid_wk->state == OV03_FLOW_ERROR) {
             break;
         }
-        if (data_02253B8C->silence > 480) {
-            data_02253B8C->state = OV03_FLOW_ERROR;
+        if (dwc_moveid_wk->silence > 480) {
+            dwc_moveid_wk->state = OV03_FLOW_ERROR;
             break;
         }
-        if (func_ov03_02248E9C() == 0x10 || func_ov03_02248E9C() == 0x20) {
-            func_ov03_02248E9C(); /* the original reads it once more and does not use it */
-            data_02253B8C->state = OV03_FLOW_CONNECT_ASKED;
-        } else if (func_ov03_02248E9C() == 0x40) {
-            data_02253B8C->state = OV03_FLOW_PEER_DONE;
-        } else if (func_ov03_02248E9C() == 0xff) {
-            data_02253B8C->state = OV03_FLOW_ERROR;
-        } else if (func_ov03_02248E9C() == 0x50) {
-            data_02253B8C->state = OV03_FLOW_PEER_END;
-        } else if (func_ov03_02248E9C() == 0x60) {
-            data_02253B8C->state = OV03_FLOW_PEER_CANCEL;
-        } else if (func_ov03_02248E9C() == 0x70) {
-            data_02253B8C->state = OV03_FLOW_ERROR;
-        } else if (func_ov03_02248E9C() == 0) {
-            data_02253B8C->state = OV03_FLOW_CONNECT;
-        } else if (func_ov03_02248E9C() == 0xbd) {
-            data_02253B8C->state = OV03_FLOW_CONNECT_PEER;
+        if (Parent_get_child_data_kind() == 0x10 || Parent_get_child_data_kind() == 0x20) {
+            Parent_get_child_data_kind(); /* the original reads it once more and does not use it */
+            dwc_moveid_wk->state = OV03_FLOW_CONNECT_ASKED;
+        } else if (Parent_get_child_data_kind() == 0x40) {
+            dwc_moveid_wk->state = OV03_FLOW_PEER_DONE;
+        } else if (Parent_get_child_data_kind() == 0xff) {
+            dwc_moveid_wk->state = OV03_FLOW_ERROR;
+        } else if (Parent_get_child_data_kind() == 0x50) {
+            dwc_moveid_wk->state = OV03_FLOW_PEER_END;
+        } else if (Parent_get_child_data_kind() == 0x60) {
+            dwc_moveid_wk->state = OV03_FLOW_PEER_CANCEL;
+        } else if (Parent_get_child_data_kind() == 0x70) {
+            dwc_moveid_wk->state = OV03_FLOW_ERROR;
+        } else if (Parent_get_child_data_kind() == 0) {
+            dwc_moveid_wk->state = OV03_FLOW_CONNECT;
+        } else if (Parent_get_child_data_kind() == 0xbd) {
+            dwc_moveid_wk->state = OV03_FLOW_CONNECT_PEER;
         } else {
-            data_02253B8C->state = OV03_FLOW_FAILED;
+            dwc_moveid_wk->state = OV03_FLOW_FAILED;
         }
         break;
     }
 }
 
 /* 0x022491C4 _DWCi_MOV_EraseFlashData */
-void func_ov03_022491C4(void)
+void _DWCi_MOV_EraseFlashData(void)
 {
-    data_02253B8C->state = OV03_FLOW_DONE;
+    dwc_moveid_wk->state = OV03_FLOW_DONE;
 }
 
 /* 0x02249188 _DWCi_MOVEnd */
-BOOL func_ov03_02249188(void)
+BOOL _DWCi_MOVEnd(void)
 {
-    if (func_ov03_02248454() == OV03_WH_IDLE) {
-        func_ov03_02247AA0();
-        data_02253B8C->state = OV03_FLOW_READY;
+    if (DWCi_MOV_WH_GetSystemState() == OV03_WH_IDLE) {
+        DWCi_MOV_WH_End();
+        dwc_moveid_wk->state = OV03_FLOW_READY;
         return 1;
     }
     return 0;
 }
 
 /* 0x0224914C JudgeConnectableChild: only the console that got the program */
-BOOL func_ov03_0224914C(Ov03StartParentCallback *cb)
+BOOL JudgeConnectableChild(Ov03StartParentCallback *cb)
 {
-    u16 playerNo = func_ov03_02246D98(cb->mac);
+    u16 playerNo = DWCi_MOV_MBP_GetPlayerNo(cb->mac);
 
     if (playerNo == 0) {
         return 0;
     }
-    data_02253B8C->children[playerNo - 1] = func_ov03_02246E58(playerNo);
+    dwc_moveid_wk->children[playerNo - 1] = DWCi_MOV_MBP_GetChildInfo(playerNo);
     return 1;
 }
 
 /* 0x02249100 Parent_InitDataShare */
-void func_ov03_02249100(void)
+void Parent_InitDataShare(void)
 {
-    sub_02007528(data_02253B8C->received.raw, 0, FRAME_AREA);
-    sub_02007528(&data_02253B8C->sendFrame, 0, FRAME_AREA);
-    data_02253B8C->sendFramep = &data_02253B8C->sendFrame;
+    MI_CpuFill8(dwc_moveid_wk->received.raw, 0, FRAME_AREA);
+    MI_CpuFill8(&dwc_moveid_wk->sendFrame, 0, FRAME_AREA);
+    dwc_moveid_wk->sendFramep = &dwc_moveid_wk->sendFrame;
 }
 
 /* 0x02248FA4 Parent_StepDataShare */
-void func_ov03_02248FA4(u16 code, u16 step, const void *data)
+void Parent_StepDataShare(u16 code, u16 step, const void *data)
 {
     u16 i;
 
-    if (data_02253B8C->answered == 1) {
-        data_02253B8C->sendFramep->code = code;
-        data_02253B8C->sendFramep->step = step;
-        sub_020075bc(data, data_02253B8C->sendFramep->data, sizeof(data_02253B8C->sendFramep->data));
+    if (dwc_moveid_wk->answered == 1) {
+        dwc_moveid_wk->sendFramep->code = code;
+        dwc_moveid_wk->sendFramep->step = step;
+        MI_CpuCopy8(data, dwc_moveid_wk->sendFramep->data, sizeof(dwc_moveid_wk->sendFramep->data));
     } else {
-        data_02253B8C->silence++;
-        data_02253B8C->sendFramep->code = 0xbc;
-        data_02253B8C->sendFramep->data[0] = data_02253B8C->language;
+        dwc_moveid_wk->silence++;
+        dwc_moveid_wk->sendFramep->code = 0xbc;
+        dwc_moveid_wk->sendFramep->data[0] = dwc_moveid_wk->language;
     }
-    if (func_ov03_02248454() != OV03_WH_DATASHARING) {
+    if (DWCi_MOV_WH_GetSystemState() != OV03_WH_DATASHARING) {
         return;
     }
-    if (!func_ov03_02247C74(&data_02253B8C->sendFrame)) {
-        data_02253B8C->silence += 4;
+    if (!DWCi_MOV_WH_StepDS(&dwc_moveid_wk->sendFrame)) {
+        dwc_moveid_wk->silence += 4;
         return;
     }
-    if (data_02253B8C->answered == 0) {
-        data_02253B8C->silence++;
+    if (dwc_moveid_wk->answered == 0) {
+        dwc_moveid_wk->silence++;
     } else {
-        data_02253B8C->silence = 0;
-        if (func_ov03_02248468() != 3) {
-            data_02253B8C->state = OV03_FLOW_ERROR;
+        dwc_moveid_wk->silence = 0;
+        if (DWCi_MOV_WH_GetBitmap() != 3) {
+            dwc_moveid_wk->state = OV03_FLOW_ERROR;
             return;
         }
     }
     for (i = 0; i < 2; i++) {
-        u16 *shared = func_ov03_02247D24(i);
+        u16 *shared = DWCi_MOV_WH_GetSharedDataAdr(i);
 
         if (shared != 0) {
-            sub_020075bc(shared, &data_02253B8C->received.frames[i], sizeof(Ov03MoveFrame));
-            data_02253B8C->hasFrame[i] = 1;
+            MI_CpuCopy8(shared, &dwc_moveid_wk->received.frames[i], sizeof(Ov03MoveFrame));
+            dwc_moveid_wk->hasFrame[i] = 1;
         } else {
-            data_02253B8C->hasFrame[i] = 0;
+            dwc_moveid_wk->hasFrame[i] = 0;
         }
     }
 }
 
 /* 0x02248EB4 Parent_data_receive_progress: only console 1 is looked at */
-void func_ov03_02248EB4(void)
+void Parent_data_receive_progress(void)
 {
     s32 i;
 
     for (i = 0; i < 16; i++) {
-        if (data_02253B8C->hasFrame[i] != 0) {
+        if (dwc_moveid_wk->hasFrame[i] != 0) {
             /* over the bytes: the ROM works out the start of the area first, then the frame in it (0x02248EEC) */
-            Ov03MoveFrame *frame = (Ov03MoveFrame *)&data_02253B8C->received.raw[i * sizeof(Ov03MoveFrame)];
+            Ov03MoveFrame *frame = (Ov03MoveFrame *)&dwc_moveid_wk->received.raw[i * sizeof(Ov03MoveFrame)];
 
             if (i == 1) {
-                if (data_02253B8C->answered == 1) {
+                if (dwc_moveid_wk->answered == 1) {
                     if (frame->code != 0x10) {
                         return;
                     }
-                    data_02253B8C->goOnCount++;
-                    if (!(data_02253B8C->goOnCount & 1)) {
-                        data_02253B8C->step++;
-                        if (data_02253B8C->step >= STEPS) {
-                            data_02253B8C->step = 0;
+                    dwc_moveid_wk->goOnCount++;
+                    if (!(dwc_moveid_wk->goOnCount & 1)) {
+                        dwc_moveid_wk->step++;
+                        if (dwc_moveid_wk->step >= STEPS) {
+                            dwc_moveid_wk->step = 0;
                         }
                     }
                 } else {
-                    data_02253B8C->childCode = 0xbc;
+                    dwc_moveid_wk->childCode = 0xbc;
                     if (frame->code == 0xbd) {
-                        data_02253B8C->answered = 1;
-                        data_02253B8C->step = 0;
-                        data_02253B8C->goOnCount = 0;
+                        dwc_moveid_wk->answered = 1;
+                        dwc_moveid_wk->step = 0;
+                        dwc_moveid_wk->goOnCount = 0;
                     }
                 }
             }
@@ -509,7 +509,7 @@ void func_ov03_02248EB4(void)
 }
 
 /* 0x02248E9C Parent_get_child_data_kind */
-u16 func_ov03_02248E9C(void)
+u16 Parent_get_child_data_kind(void)
 {
-    return data_02253B8C->received.frames[1].code;
+    return dwc_moveid_wk->received.frames[1].code;
 }

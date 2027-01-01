@@ -1,12 +1,10 @@
-/* ov03_02244130: the console's Wi-Fi settings as the Wi-Fi setup screen edits them (setting.c of Nintendo's DWC utility). Our own C,
+/* setting.c (ov03, 0x02244130): the console's Wi-Fi settings as the Wi-Fi setup screen edits them (setting.c of Nintendo's DWC utility). Our own C,
  * but for six functions:
  * Public code: pokebw2, lib/dwcutilui/src/setting.c for 0x02244450, 0x022449F8, 0x02244A1C, 0x02244A40, 0x02244A64 and 0x02244A80, with
  * our names.
  * Definitions from the last address to the first: the compiler puts them out in reverse order. */
 #include "types.h"
-#include "shared/arm9_lib.h"
-#include "shared/arm9_lib_b.h"
-#include "shared/arm9_lib_c.h"
+#include "shared/nitro_sdk.h"
 #include "ov03_util.h"
 #include "ov03_w5o15.h"
 
@@ -45,237 +43,239 @@ typedef struct {
 typedef struct {
     u8 ssid[0x20];
     s32 wepMode; /* 0x20 */
-    s32 unk24;
+    s32 wepKeyId;
     u8 wepKey[4][0x20]; /* 0x28 */
 } Ov03RakuResult; /* ATERMApConfigParam */
 
-const u8 data_02250104[4] = { 0, 0, 0, 0 }; /* no address: DHCP gives it */
+/* 0x02250104 */
+const u8 SETTING_NONE[4] = { 0, 0, 0, 0 }; /* no address: DHCP gives it */
 
-Ov03Settings *data_02253B50;
+/* 0x02253B50 */
+Ov03Settings *MemSet;
 
-s32 func_ov03_02244130(u32 digit);
-void func_ov03_022441DC(s32 index);
+s32 ascii2hex(u32 digit);
+void setting_write(s32 index);
 
 /* 0x02244CD0 DWCi_SETTIGNlInit */
-void func_ov03_02244CD0(void)
+void DWCi_SETTIGNlInit(void)
 {
-    data_02253B50 = func_ov03_0224BB48(sizeof(Ov03Settings), 32);
-    sub_02019420(data_02253B50->crcTable, 0xa001);
-    sub_020a9810(data_02253B50);
+    MemSet = DWCi_HEAPlAlloc(sizeof(Ov03Settings), 32);
+    MATHi_CRC16InitTableRev(MemSet->crcTable, 0xa001);
+    DWCi_BACKUPlRead(MemSet);
 }
 
 /* 0x02244CBC DWCi_SETTIGNlEnd */
-void func_ov03_02244CBC(void)
+void DWCi_SETTIGNlEnd(void)
 {
-    func_ov03_0224BAD4(&data_02253B50);
+    DWCi_HEAPlFree_(&MemSet);
 }
 
 /* 0x02244CA8 DWCi_SETTIGNlGet */
-Ov03SettingsEdit *func_ov03_02244CA8(void)
+Ov03SettingsEdit *DWCi_SETTIGNlGet(void)
 {
-    return (Ov03SettingsEdit *)&data_02253B50->edit;
+    return (Ov03SettingsEdit *)&MemSet->edit;
 }
 
 /* 0x02244C94 DWCi_SETTINGlSetIpAuto */
-void func_ov03_02244C94(BOOL autoAddress)
+void DWCi_SETTINGlSetIpAuto(BOOL autoAddress)
 {
-    data_02253B50->edit.autoAddress = autoAddress;
+    MemSet->edit.autoAddress = autoAddress;
 }
 
 /* 0x02244C80 DWCi_SETTINGlSetDnsAuto */
-void func_ov03_02244C80(BOOL autoDns)
+void DWCi_SETTINGlSetDnsAuto(BOOL autoDns)
 {
-    data_02253B50->edit.autoDns = autoDns;
+    MemSet->edit.autoDns = autoDns;
 }
 
 /* 0x02244C48 DWCi_SETTINGlSetSsid */
-void func_ov03_02244C48(const u8 *ssid)
+void DWCi_SETTINGlSetSsid(const u8 *ssid)
 {
-    sub_020075bc(ssid, data_02253B50->edit.connection.ssid, 0x20);
-    data_02253B50->edit.connection.setType = OV03_SETUP_BY_HAND;
+    MI_CpuCopy8(ssid, MemSet->edit.connection.ssid, 0x20);
+    MemSet->edit.connection.setType = OV03_SETUP_BY_HAND;
 }
 
 /* 0x02244A9C DWCi_SETTINGlSetWep: 10, 26 or 32 characters are hex digits, any other number is the key itself */
-void func_ov03_02244A9C(const u8 *key)
+void DWCi_SETTINGlSetWep(const u8 *key)
 {
     s32 i;
     s32 length;
     u8 *dest;
 
-    sub_02007528(data_02253B50->edit.connection.wepKey[0], 0, 0x10);
-    length = func_ov03_0224C8E8(key, 0x20);
+    MI_CpuFill8(MemSet->edit.connection.wepKey[0], 0, 0x10);
+    length = DWCi_STRlNLen(key, 0x20);
     switch (length) {
     case 0:
     case 10:
     case 26:
     case 32:
-        data_02253B50->edit.connection.wepNotation = 0;
-        dest = data_02253B50->edit.connection.wepKey[0];
+        MemSet->edit.connection.wepNotation = 0;
+        dest = MemSet->edit.connection.wepKey[0];
         for (i = 0; i < length; i += 2, dest++) {
-            *dest = (func_ov03_02244130(key[i]) << 4) + func_ov03_02244130(key[i + 1]);
+            *dest = (ascii2hex(key[i]) << 4) + ascii2hex(key[i + 1]);
         }
         break;
     default:
-        data_02253B50->edit.connection.wepNotation = 1;
-        sub_020075bc(key, data_02253B50->edit.connection.wepKey[0], 0x10);
+        MemSet->edit.connection.wepNotation = 1;
+        MI_CpuCopy8(key, MemSet->edit.connection.wepKey[0], 0x10);
         break;
     }
     switch (length) {
     case 0:
-        data_02253B50->edit.connection.wepMode = OV03_WEP_NONE;
+        MemSet->edit.connection.wepMode = OV03_WEP_NONE;
         break;
     case 5:
     case 10:
-        data_02253B50->edit.connection.wepMode = OV03_WEP_40;
+        MemSet->edit.connection.wepMode = OV03_WEP_40;
         break;
     case 13:
     case 26:
-        data_02253B50->edit.connection.wepMode = OV03_WEP_104;
+        MemSet->edit.connection.wepMode = OV03_WEP_104;
         break;
     default:
-        data_02253B50->edit.connection.wepMode = OV03_WEP_128;
+        MemSet->edit.connection.wepMode = OV03_WEP_128;
         break;
     }
 }
 
 /* 0x02244A80 DWCi_SETTINGlSetIp (public code, as the next four) */
-void func_ov03_02244A80(const u8 *digits)
+void DWCi_SETTINGlSetIp(const u8 *digits)
 {
-    func_ov03_0224414C(digits, data_02253B50->edit.connection.ip);
+    DWCi_SETTINGlConvAddress(digits, MemSet->edit.connection.ip);
 }
 
 /* 0x02244A64 DWCi_SETTINGlSetNetMask */
-void func_ov03_02244A64(const u8 *digits)
+void DWCi_SETTINGlSetNetMask(const u8 *digits)
 {
-    func_ov03_0224414C(digits, data_02253B50->edit.netmask);
+    DWCi_SETTINGlConvAddress(digits, MemSet->edit.netmask);
 }
 
 /* 0x02244A40 DWCi_SETTINGlSetGateway */
-void func_ov03_02244A40(const u8 *digits)
+void DWCi_SETTINGlSetGateway(const u8 *digits)
 {
-    func_ov03_0224414C(digits, data_02253B50->edit.connection.gateway);
+    DWCi_SETTINGlConvAddress(digits, MemSet->edit.connection.gateway);
 }
 
 /* 0x02244A1C DWCi_SETTINGlSetDnsP */
-void func_ov03_02244A1C(const u8 *digits)
+void DWCi_SETTINGlSetDnsP(const u8 *digits)
 {
-    func_ov03_0224414C(digits, data_02253B50->edit.connection.dns[0]);
+    DWCi_SETTINGlConvAddress(digits, MemSet->edit.connection.dns[0]);
 }
 
 /* 0x022449F8 DWCi_SETTINGlSetDnsS */
-void func_ov03_022449F8(const u8 *digits)
+void DWCi_SETTINGlSetDnsS(const u8 *digits)
 {
-    func_ov03_0224414C(digits, data_02253B50->edit.connection.dns[1]);
+    DWCi_SETTINGlConvAddress(digits, MemSet->edit.connection.dns[1]);
 }
 
 /* 0x022449D4 DWCi_SETTINGlGetSsid */
-void func_ov03_022449D4(u8 *ssid)
+void DWCi_SETTINGlGetSsid(u8 *ssid)
 {
-    sub_020075bc(data_02253B50->edit.connection.ssid, ssid, 0x20);
+    MI_CpuCopy8(MemSet->edit.connection.ssid, ssid, 0x20);
 }
 
 /* 0x02244990 DWCi_SETTINGlGetIp */
-void func_ov03_02244990(u8 *digits)
+void DWCi_SETTINGlGetIp(u8 *digits)
 {
-    const u8 *address = data_02253B50->edit.connection.ip;
+    const u8 *address = MemSet->edit.connection.ip;
 
-    sub_02004934(digits, "%3d%3d%3d%3d", address[0], address[1], address[2], address[3]);
+    OS_SPrintf(digits, "%3d%3d%3d%3d", address[0], address[1], address[2], address[3]);
 }
 
 /* 0x0224494C DWCi_SETTINGlGetNetMask */
-void func_ov03_0224494C(u8 *digits)
+void DWCi_SETTINGlGetNetMask(u8 *digits)
 {
-    const u8 *address = data_02253B50->edit.netmask;
+    const u8 *address = MemSet->edit.netmask;
 
-    sub_02004934(digits, "%3d%3d%3d%3d", address[0], address[1], address[2], address[3]);
+    OS_SPrintf(digits, "%3d%3d%3d%3d", address[0], address[1], address[2], address[3]);
 }
 
 /* 0x02244900 DWCi_SETTINGlGetGateway */
-void func_ov03_02244900(u8 *digits)
+void DWCi_SETTINGlGetGateway(u8 *digits)
 {
-    const u8 *address = data_02253B50->edit.connection.gateway;
+    const u8 *address = MemSet->edit.connection.gateway;
 
-    sub_02004934(digits, "%3d%3d%3d%3d", address[0], address[1], address[2], address[3]);
+    OS_SPrintf(digits, "%3d%3d%3d%3d", address[0], address[1], address[2], address[3]);
 }
 
 /* 0x022448B4 DWCi_SETTINGlGetDnsP */
-void func_ov03_022448B4(u8 *digits)
+void DWCi_SETTINGlGetDnsP(u8 *digits)
 {
-    const u8 *address = data_02253B50->edit.connection.dns[0];
+    const u8 *address = MemSet->edit.connection.dns[0];
 
-    sub_02004934(digits, "%3d%3d%3d%3d", address[0], address[1], address[2], address[3]);
+    OS_SPrintf(digits, "%3d%3d%3d%3d", address[0], address[1], address[2], address[3]);
 }
 
 /* 0x02244868 DWCi_SETTINGlGetDnsS */
-void func_ov03_02244868(u8 *digits)
+void DWCi_SETTINGlGetDnsS(u8 *digits)
 {
-    const u8 *address = data_02253B50->edit.connection.dns[1];
+    const u8 *address = MemSet->edit.connection.dns[1];
 
-    sub_02004934(digits, "%3d%3d%3d%3d", address[0], address[1], address[2], address[3]);
+    OS_SPrintf(digits, "%3d%3d%3d%3d", address[0], address[1], address[2], address[3]);
 }
 
 /* 0x02244850 DWCi_SETTINGlGetSetType */
-u8 func_ov03_02244850(s32 index)
+u8 DWCi_SETTINGlGetSetType(s32 index)
 {
-    return data_02253B50->pages[index].connection.setType;
+    return MemSet->pages[index].connection.setType;
 }
 
 /* 0x02244768 DWCi_SETTINGlSetSetting */
-void func_ov03_02244768(s32 index)
+void DWCi_SETTINGlSetSetting(s32 index)
 {
-    Ov03Settings *settings = data_02253B50;
+    Ov03Settings *settings = MemSet;
     Ov03Page *page = &settings->pages[index];
 
     settings->edit.connection = page->connection;
     settings->edit.index = index;
-    if (sub_0201a1c0(page->connection.ip, data_02250104, 4) != 0) {
-        data_02253B50->edit.autoAddress = FALSE;
+    if (memcmp(page->connection.ip, SETTING_NONE, 4) != 0) {
+        MemSet->edit.autoAddress = FALSE;
     } else {
-        data_02253B50->edit.autoAddress = TRUE;
+        MemSet->edit.autoAddress = TRUE;
     }
-    if (sub_0201a1c0(page->connection.dns[0], data_02250104, 4) != 0 ||
-        sub_0201a1c0(page->connection.dns[1], data_02250104, 4) != 0) {
-        data_02253B50->edit.autoDns = FALSE;
+    if (memcmp(page->connection.dns[0], SETTING_NONE, 4) != 0 ||
+        memcmp(page->connection.dns[1], SETTING_NONE, 4) != 0) {
+        MemSet->edit.autoDns = FALSE;
     } else {
-        data_02253B50->edit.autoDns = TRUE;
+        MemSet->edit.autoDns = TRUE;
     }
-    sub_020a9658(page->connection.netmask, data_02253B50->edit.netmask);
+    DWCi_BACKUPlConvMaskAddr(page->connection.netmask, MemSet->edit.netmask);
 }
 
 /* 0x02244680 DWCi_SETTINGlSet */
-void func_ov03_02244680(void)
+void DWCi_SETTINGlSet(void)
 {
-    Ov03Edit *edit =&data_02253B50->edit;
-    Ov03Page *page = &data_02253B50->pages[edit->index];
+    Ov03Edit *edit =&MemSet->edit;
+    Ov03Page *page = &MemSet->pages[edit->index];
 
     page->connection = edit->connection;
     if (edit->autoAddress) {
-        sub_02007528(page->connection.ip, 0, 4);
-        sub_02007528(page->connection.gateway, 0, 4);
+        MI_CpuFill8(page->connection.ip, 0, 4);
+        MI_CpuFill8(page->connection.gateway, 0, 4);
         page->connection.netmask = 0;
     } else {
-        sub_020075bc(edit->connection.ip, page->connection.ip, 4);
-        sub_020075bc(edit->connection.gateway, page->connection.gateway, 4);
-        page->connection.netmask = sub_020a9688(edit->netmask);
+        MI_CpuCopy8(edit->connection.ip, page->connection.ip, 4);
+        MI_CpuCopy8(edit->connection.gateway, page->connection.gateway, 4);
+        page->connection.netmask = DWCi_BACKUPlConvMaskCidr(edit->netmask);
     }
     if (edit->autoDns) {
-        sub_02007528(page->connection.dns, 0, 8);
+        MI_CpuFill8(page->connection.dns, 0, 8);
     } else {
-        sub_020075bc(edit->connection.dns, page->connection.dns, 8);
+        MI_CpuCopy8(edit->connection.dns, page->connection.dns, 8);
     }
-    func_ov03_022441DC(edit->index);
+    setting_write(edit->index);
 }
 
 /* 0x02244568 DWCi_SETTINGlSetRaku */
-void func_ov03_02244568(const void *result)
+void DWCi_SETTINGlSetRaku(const void *result)
 {
     const Ov03RakuResult *config = result;
-    Ov03Edit *edit =&data_02253B50->edit;
+    Ov03Edit *edit =&MemSet->edit;
     s32 length;
     s32 i;
 
-    sub_02007528(edit, 0, 0xef);
-    sub_020075bc(config->ssid, edit->connection.ssid, 0x20);
+    MI_CpuFill8(edit, 0, 0xef);
+    MI_CpuCopy8(config->ssid, edit->connection.ssid, 0x20);
     switch (config->wepMode) {
     case 1:
         edit->connection.wepMode = OV03_WEP_40;
@@ -296,138 +296,138 @@ void func_ov03_02244568(const void *result)
     }
     edit->connection.wepNotation = 0;
     for (i = 0; i < 4; i++) {
-        sub_020075bc(config->wepKey[i], edit->connection.wepKey[i], length);
+        MI_CpuCopy8(config->wepKey[i], edit->connection.wepKey[i], length);
     }
     edit->connection.setType = OV03_SETUP_RAKU;
-    sub_02007528(edit->netmask, 0, 4);
+    MI_CpuFill8(edit->netmask, 0, 4);
     edit->autoAddress = TRUE;
     edit->autoDns = TRUE;
-    func_ov03_02244680();
+    DWCi_SETTINGlSet();
 }
 
 /* 0x02244450 DWCi_SETTINGlSetAoss (public code) */
-void func_ov03_02244450(const void *keys)
+void DWCi_SETTINGlSetAoss(const void *keys)
 {
     const Ov03AossResult *result = keys;
-    Ov03Edit *edit =&data_02253B50->edit;
+    Ov03Edit *edit =&MemSet->edit;
 
-    sub_02007528(edit, 0, 0xef);
-    sub_020075bc(result->wep40Key[0], edit->connection.wep2[0], 5);
-    sub_020075bc(result->wep40Key[1], edit->connection.wep2[1], 5);
-    sub_020075bc(result->wep40Key[2], edit->connection.wep2[2], 5);
-    sub_020075bc(result->wep40Key[3], edit->connection.wep2[3], 5);
-    sub_020075bc(result->wep40Ssid, edit->connection.aossSsid, 0x20);
-    sub_020075bc(result->wep104Key[0], edit->connection.wepKey[0], 13);
-    sub_020075bc(result->wep104Key[1], edit->connection.wepKey[1], 13);
-    sub_020075bc(result->wep104Key[2], edit->connection.wepKey[2], 13);
-    sub_020075bc(result->wep104Key[3], edit->connection.wepKey[3], 13);
-    sub_020075bc(result->wep104Ssid, edit->connection.ssid, 0x20);
+    MI_CpuFill8(edit, 0, 0xef);
+    MI_CpuCopy8(result->wep40Key[0], edit->connection.wep2[0], 5);
+    MI_CpuCopy8(result->wep40Key[1], edit->connection.wep2[1], 5);
+    MI_CpuCopy8(result->wep40Key[2], edit->connection.wep2[2], 5);
+    MI_CpuCopy8(result->wep40Key[3], edit->connection.wep2[3], 5);
+    MI_CpuCopy8(result->wep40Ssid, edit->connection.aossSsid, 0x20);
+    MI_CpuCopy8(result->wep104Key[0], edit->connection.wepKey[0], 13);
+    MI_CpuCopy8(result->wep104Key[1], edit->connection.wepKey[1], 13);
+    MI_CpuCopy8(result->wep104Key[2], edit->connection.wepKey[2], 13);
+    MI_CpuCopy8(result->wep104Key[3], edit->connection.wepKey[3], 13);
+    MI_CpuCopy8(result->wep104Ssid, edit->connection.ssid, 0x20);
     edit->connection.wepMode = OV03_WEP_104;
     edit->connection.wepNotation = 0;
     edit->connection.setType = OV03_SETUP_AOSS;
-    sub_02007528(edit->netmask, 0, 4);
+    MI_CpuFill8(edit->netmask, 0, 4);
     edit->autoAddress = TRUE;
     edit->autoDns = TRUE;
-    func_ov03_02244680();
+    DWCi_SETTINGlSet();
 }
 
 /* 0x02244440 DWCi_SETTINGlGetMemMap */
-Ov03Settings *func_ov03_02244440(void)
+Ov03Settings *DWCi_SETTINGlGetMemMap(void)
 {
-    return data_02253B50;
+    return MemSet;
 }
 
 /* 0x022443FC DWCi_SETTINGlErasePage */
-void func_ov03_022443FC(s32 index)
+void DWCi_SETTINGlErasePage(s32 index)
 {
-    Ov03Page *page = &data_02253B50->pages[index];
+    Ov03Page *page = &MemSet->pages[index];
 
-    sub_02007528(page, 0, 0xef);
+    MI_CpuFill8(page, 0, 0xef);
     page->connection.setType = OV03_SETUP_NONE;
-    func_ov03_022441DC(index);
+    setting_write(index);
 }
 
 /* 0x0224434C DWCi_SETTINGlEraseAll: with a new Wi-Fi ID */
-void func_ov03_0224434C(void)
+void DWCi_SETTINGlEraseAll(void)
 {
     Ov03WiFiInfo info;
     const u8 *packed;
     s32 i;
 
-    sub_02007444(0, data_02253B50->pages, sizeof(data_02253B50->pages));
+    MIi_CpuClear16(0, MemSet->pages, sizeof(MemSet->pages));
     for (i = 0; i < CONNECTIONS; i++) {
-        data_02253B50->pages[i].connection.setType = OV03_SETUP_NONE;
+        MemSet->pages[i].connection.setType = OV03_SETUP_NONE;
     }
-    sub_020aa24c(&info);
-    packed = sub_020a8dd8(&info);
+    DWCi_AUTH_GetNewWiFiInfo(&info);
+    packed = DWCi_BACKUPlConvWifiInfo(&info);
     for (i = 0; i < 2; i++) {
-        sub_020075bc(packed, data_02253B50->pages[i].wifi, 14);
+        MI_CpuCopy8(packed, MemSet->pages[i].wifi, 14);
     }
     for (i = 0; i < PAGES; i++) {
-        func_ov03_022441DC(i);
+        setting_write(i);
     }
 }
 
 /* 0x022441DC write: saves a page, and the first two pages, which hold the connections in use, if that changes */
-void func_ov03_022441DC(s32 index)
+void setting_write(s32 index)
 {
-    u8 setType = data_02253B50->pages[index].connection.setType;
+    u8 setType = MemSet->pages[index].connection.setType;
     u32 bit = 1 << index;
     BOOL used = FALSE;
     BOOL write[PAGES];
     void *work;
     s32 i;
 
-    sub_02007528(write, 0, sizeof(write));
+    MI_CpuFill8(write, 0, sizeof(write));
     write[index] = TRUE;
     if (index <= 2) {
-        if (data_02253B50->pages[0].connection.state & bit) {
+        if (MemSet->pages[0].connection.state & bit) {
             used = TRUE;
         }
         if (setType == OV03_SETUP_NONE && used) {
-            data_02253B50->pages[0].connection.state &= ~bit;
-            data_02253B50->pages[1].connection.state &= ~bit;
+            MemSet->pages[0].connection.state &= ~bit;
+            MemSet->pages[1].connection.state &= ~bit;
             write[1] = TRUE;
             write[0] = TRUE;
         } else if (setType != OV03_SETUP_NONE && !used) {
-            data_02253B50->pages[0].connection.state |= bit;
-            data_02253B50->pages[1].connection.state |= bit;
+            MemSet->pages[0].connection.state |= bit;
+            MemSet->pages[1].connection.state |= bit;
             write[1] = TRUE;
             write[0] = TRUE;
         }
     }
     for (i = 0; i < PAGES; i++) {
         if (write[i]) {
-            data_02253B50->pages[i].crc = sub_020192e8(data_02253B50->crcTable, &data_02253B50->pages[i], 0xfe);
+            MemSet->pages[i].crc = MATH_CalcCRC16(MemSet->crcTable, &MemSet->pages[i], 0xfe);
         }
     }
-    work = func_ov03_0224BB48(0x100, 32);
-    sub_020a9784(data_02253B50, write, work);
-    func_ov03_0224BAD4(&work);
+    work = DWCi_HEAPlAlloc(0x100, 32);
+    DWCi_BACKUPlWritePage(MemSet, write, work);
+    DWCi_HEAPlFree_(&work);
 }
 
 /* 0x0224414C DWCi_SETTINGlConvAddress */
-void func_ov03_0224414C(const u8 *digits, u8 *address)
+void DWCi_SETTINGlConvAddress(const u8 *digits, u8 *address)
 {
     u8 number[4];
     s32 i;
     s32 j;
 
-    sub_02007528(number, 0, sizeof(number));
+    MI_CpuFill8(number, 0, sizeof(number));
     for (i = 0; i < 4; i++) {
-        sub_020075bc(digits + i * 3, number, 3);
+        MI_CpuCopy8(digits + i * 3, number, 3);
         for (j = 0; j < 3; j++) {
             if (number[j] != '\0') {
                 break;
             }
             number[j] = ' ';
         }
-        address[i] = sub_0201fb80(number);
+        address[i] = atol(number);
     }
 }
 
 /* 0x02244130 ascii2hex */
-s32 func_ov03_02244130(u32 digit)
+s32 ascii2hex(u32 digit)
 {
     if (digit <= '9') {
         return digit - '0';

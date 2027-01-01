@@ -1,11 +1,9 @@
-/* ov03_0222a40c: access points for the AOSS client (aosslink.c of Nintendo's DWC utility): scan, connection with a WEP key and
+/* aosslink.c (ov03, 0x0222A40C): access points for the AOSS client (aosslink.c of Nintendo's DWC utility): scan, connection with a WEP key and
  * disconnection over apc.c; a message queue turns the events of the wireless connection manager into waits.
  * Our own C. File border, names in the comments and struct fields from pokebw2, lib/dwcutil/src/aosslink.c (a newer version).
  * THUMB code. Definitions from the last address to the first: the compiler puts them out in reverse order. */
 #include "types.h"
-#include "shared/arm9_lib.h"
-#include "shared/arm9_lib_c.h"
-#include "shared/arm9_lib_h.h"
+#include "shared/nitro_sdk.h"
 #include "ov03_util.h"
 
 /* the messages of the alarms, next to the events of apc.c */
@@ -23,7 +21,7 @@ typedef struct {
     u8 mode; /* 1, 2, 3 = 40, 104, 128 bits */
     u8 index;
     u8 keys[4][20];
-    u8 unk52[0x60 - 0x52];
+    u8 pad52[0x60 - 0x52];
 } WepDesc;
 
 typedef struct {
@@ -32,23 +30,28 @@ typedef struct {
 } RateEntry;
 
 /* In the order of the public version, which gives the ROM's layout (the compiler sorts by size and mixes equal sizes) */
-WepDesc data_0225232C; /* sWep */
+/* 0x0225232C */
+WepDesc wep_buf; /* sWep */
 /* The alignment is in the public version too; the ROM shows it: 0x14 bytes of filler in front, the start is a multiple of 32 */
-Ov03BssDesc data_022523A0 __attribute__((aligned(32))); /* sBss */
-Ov03MessageQueue data_0225230C; /* sAossApQueue */
-s32 data_022522FC[4]; /* sAossApMessages */
-void (*data_022522F8)(void *p); /* gAossApFree */
-void *(*data_022522EC)(u32 size); /* gAossApAlloc */
-void (*data_022522F0)(s32 mode); /* gAossApOnModeChange: told when the mode changes, never set */
-void *data_022522F4; /* gAossApBlock: the work of apc.c */
+Ov03BssDesc connect_bssdesc __attribute__((aligned(32))); /* sBss */
+/* 0x0225230C */
+Ov03MessageQueue aoss_mq; /* sAossApQueue */
+/* 0x022522FC */
+s32 aoss_msgArray[4]; /* sAossApMessages */
+void (*AOSSi_Free)(void *p); /* gAossApFree */
+void *(*aosslink_AOSSi_Alloc)(u32 size); /* gAossApAlloc */
+void (*aoss_callback)(s32 mode); /* gAossApOnModeChange: told when the mode changes, never set */
+/* 0x022522F4 */
+void *aoss_workbuffer; /* gAossApBlock: the work of apc.c */
 
-RateEntry data_0225031C[12] = {
+/* 0x0225031C */
+RateEntry rateset_table[12] = {
     { 0x0001, 2 },  { 0x0002, 4 },  { 0x0004, 11 }, { 0x0008, 12 }, { 0x0010, 18 }, { 0x0020, 22 },
     { 0x0040, 24 }, { 0x0080, 36 }, { 0x0100, 48 }, { 0x0200, 72 }, { 0x0400, 96 }, { 0x0800, 108 }
 };
 
 /* 0x0222A9F8 Set_WLLA_BSS_INFO: returns the capability */
-s32 func_ov03_0222A9F8(const Ov03BssDesc *bss, Ov03AossAp *ap)
+s32 Set_WLLA_BSS_INFO(const Ov03BssDesc *bss, Ov03AossAp *ap)
 {
     s32 i;
     s32 count;
@@ -56,11 +59,11 @@ s32 func_ov03_0222A9F8(const Ov03BssDesc *bss, Ov03AossAp *ap)
     RateEntry *entry;
 
     ap->ssidLength = bss->ssidLength;
-    sub_0200745c(bss->ssid, ap->ssid, 0x20);
+    MIi_CpuCopy16(bss->ssid, ap->ssid, 0x20);
     ap->channel = bss->channel;
-    sub_0200745c(bss->bssid, ap->bssid, 6);
+    MIi_CpuCopy16(bss->bssid, ap->bssid, 6);
     count = 0;
-    for (i = 0, entry = data_0225031C; i < 12; i++) {
+    for (i = 0, entry = rateset_table; i < 12; i++) {
         if (bss->rateSetSupport & entry->mask) {
             ap->rates[count] = entry->rate;
             if (bss->rateSetBasic & entry->mask) {
@@ -86,63 +89,63 @@ s32 func_ov03_0222A9F8(const Ov03BssDesc *bss, Ov03AossAp *ap)
 }
 
 /* 0x0222A9C4 Get_WLLA_SSID_PARAM: puts the network's name in the description */
-void func_ov03_0222A9C4(const Ov03AossTarget *target, Ov03BssDesc *bss)
+void Get_WLLA_SSID_PARAM(const Ov03AossTarget *target, Ov03BssDesc *bss)
 {
     /* volatile as in our matched C (src/ov03): the ROM stores the 0 on the stack and reads it back. The public version has the SDK's
        inline MI_CpuClear16 here, which passes the 0 directly */
     volatile u16 zero;
 
     zero = 0;
-    sub_02007444(zero, bss->ssid, 0x20);
+    MIi_CpuClear16(zero, bss->ssid, 0x20);
     bss->ssidLength = target->ssidLength;
-    sub_020075bc(target->ssid, bss->ssid, bss->ssidLength);
+    MI_CpuCopy8(target->ssid, bss->ssid, bss->ssidLength);
 }
 
 /* 0x0222A9B4 Set_WLLA_LINK_STAT */
-s32 func_ov03_0222A9B4(Ov03AossLink *link, const Ov03BssDesc *bss, s32 connected)
+s32 Set_WLLA_LINK_STAT(Ov03AossLink *link, const Ov03BssDesc *bss, s32 connected)
 {
     link->connected = connected;
-    return func_ov03_0222A9F8(bss, &link->ap);
+    return Set_WLLA_BSS_INFO(bss, &link->ap);
 }
 
 /* 0x0222A9A0 aoss_apc_callback */
-void func_ov03_0222A9A0(s32 event, s32 param)
+void aoss_apc_callback(s32 event, s32 param)
 {
-    sub_0200594c(&data_0225230C, event, 0);
+    OS_SendMessage(&aoss_mq, event, 0);
 }
 
 /* 0x0222A98C alarmCallback */
-void func_ov03_0222A98C(s32 message)
+void aosslink_alarmCallback(s32 message)
 {
-    sub_0200594c(&data_0225230C, message, 0);
+    OS_SendMessage(&aoss_mq, message, 0);
 }
 
 /* 0x0222A89C AOSSi_InitLocal: 0 = ready, -1 = failed */
-s32 func_ov03_0222A89C(void *(*alloc)(u32 size), void (*free)(void *p))
+s32 AOSSi_InitLocal(void *(*alloc)(u32 size), void (*free)(void *p))
 {
     BOOL ok = TRUE;
     s32 irq;
     void *work;
     s32 message;
 
-    sub_020059f4(&data_0225230C, data_022522FC, 4);
+    OS_InitMessageQueue(&aoss_mq, aoss_msgArray, 4);
     if (alloc == NULL || free == NULL) {
         return -1;
     }
-    irq = sub_02006b84();
-    data_022522EC = alloc;
-    data_022522F8 = free;
-    sub_02006b98(irq);
-    work = data_022522EC(WORK_SIZE);
-    data_022522F4 = work;
+    irq = OS_DisableInterrupts();
+    aosslink_AOSSi_Alloc = alloc;
+    AOSSi_Free = free;
+    OS_RestoreInterrupts(irq);
+    work = aosslink_AOSSi_Alloc(WORK_SIZE);
+    aoss_workbuffer = work;
     if (work == NULL) {
         return -1;
     }
-    if (!func_ov03_0222AA98(func_ov03_0222A9A0, work, WORK_SIZE)) {
+    if (!APC_Init(aoss_apc_callback, work, WORK_SIZE)) {
         ok = FALSE;
     }
     while (ok) {
-        sub_020058a0(&data_0225230C, &message, 1);
+        OS_ReceiveMessage(&aoss_mq, &message, 1);
         switch (message) {
         case OV03_WCM_SEARCH_AROUND:
         case OV03_WCM_FOUND_AP:
@@ -167,31 +170,31 @@ s32 func_ov03_0222A89C(void *(*alloc)(u32 size), void (*free)(void *p))
             break;
         }
     }
-    data_022522F8(data_022522F4);
+    AOSSi_Free(aoss_workbuffer);
     return -1;
 }
 
 /* 0x0222A7E0 AOSSi_EndLocal: 0 = done, -1 = failed */
-s32 func_ov03_0222A7E0(void)
+s32 AOSSi_EndLocal(void)
 {
     BOOL running = TRUE;
     s32 result = -1;
     s32 message;
     s32 irq;
 
-    if (data_022522F8 == NULL) {
+    if (AOSSi_Free == NULL) {
         return result;
     }
-    if (func_ov03_0222AC40() == 0) {
+    if (APC_End() == 0) {
         return -1;
     }
     do {
-        sub_020058a0(&data_0225230C, &message, 1);
+        OS_ReceiveMessage(&aoss_mq, &message, 1);
         switch (message) {
         case OV03_WCM_CLEANED_UP:
             running = FALSE;
             result = 0;
-            data_022522F8(data_022522F4);
+            AOSSi_Free(aoss_workbuffer);
             break;
         case OV03_WCM_SEARCH_AROUND:
         case OV03_WCM_FOUND_AP:
@@ -219,23 +222,23 @@ s32 func_ov03_0222A7E0(void)
             break;
         }
     } while (running);
-    irq = sub_02006b84();
-    data_022522EC = NULL;
-    data_022522F8 = NULL;
-    sub_02006b98(irq);
+    irq = OS_DisableInterrupts();
+    aosslink_AOSSi_Alloc = NULL;
+    AOSSi_Free = NULL;
+    OS_RestoreInterrupts(irq);
     return result;
 }
 
 /* 0x0222A7A4 AOSSi_Disconnect: 0 = done, -1 = failed */
-s32 func_ov03_0222A7A4(void)
+s32 AOSSi_Disconnect(void)
 {
     BOOL running = TRUE;
     s32 result = -1;
     s32 message;
 
-    if (func_ov03_0222ACA8() != 0) {
+    if (APC_Disconnect() != 0) {
         do {
-            sub_020058a0(&data_0225230C, &message, 1);
+            OS_ReceiveMessage(&aoss_mq, &message, 1);
             if (message == OV03_WCM_DISCONNECTED) {
                 running = FALSE;
                 result = 0;
@@ -248,7 +251,7 @@ s32 func_ov03_0222A7A4(void)
 }
 
 /* 0x0222A614 AOSSi_WLANGetBSSList: lists the access points in memory of its own; 0 = done, -1 = failed */
-s32 func_ov03_0222A614(Ov03AossApList **out)
+s32 AOSSi_WLANGetBSSList(Ov03AossApList **out)
 {
     s32 result;
     BOOL running;
@@ -267,26 +270,26 @@ s32 func_ov03_0222A614(Ov03AossApList **out)
     running = TRUE;
     count = 0;
     rounds = 0;
-    if (data_022522EC == NULL || data_022522F8 == NULL) {
+    if (aosslink_AOSSi_Alloc == NULL || AOSSi_Free == NULL) {
         return -1;
     }
-    bss = data_022522EC(SCAN_BUFFER_SIZE);
+    bss = aosslink_AOSSi_Alloc(SCAN_BUFFER_SIZE);
     if (bss == NULL) {
         return -1;
     }
     buffer = bss;
-    if (func_ov03_0222AD2C(NULL, NULL, 0, SEARCH_OPTION) != 0) {
-        sub_020069ec(&alarm);
-        sub_02006834(&alarm, ALARM_TICKS, func_ov03_0222A98C, ALARM_SCAN);
+    if (APC_SearchStart(NULL, NULL, 0, SEARCH_OPTION) != 0) {
+        OS_CreateAlarm(&alarm);
+        OS_SetAlarm(&alarm, ALARM_TICKS, aosslink_alarmCallback, ALARM_SCAN);
         do {
-            sub_020058a0(&data_0225230C, &message, 1);
+            OS_ReceiveMessage(&aoss_mq, &message, 1);
             switch (message) {
             case ALARM_SCAN:
                 if (!ending) {
                     if (rounds != 0) {
-                        count = func_ov03_0222AE40((u8 *)bss, SCAN_MAX);
+                        count = APC_GetAPList((u8 *)bss, SCAN_MAX);
                     }
-                    if (func_ov03_0222ACE8() == 0) {
+                    if (APC_SearchEnd() == 0) {
                         goto cleanup;
                     }
                     ending = TRUE;
@@ -297,8 +300,8 @@ s32 func_ov03_0222A614(Ov03AossApList **out)
                     if (rounds < 8) {
                         rounds++;
                     } else {
-                        count = func_ov03_0222AE40((u8 *)bss, SCAN_MAX);
-                        if (func_ov03_0222ACE8() == 0) {
+                        count = APC_GetAPList((u8 *)bss, SCAN_MAX);
+                        if (APC_SearchEnd() == 0) {
                             goto cleanup;
                         }
                         ending = TRUE;
@@ -332,12 +335,12 @@ s32 func_ov03_0222A614(Ov03AossApList **out)
             }
         } while (running);
         if (count != 0) {
-            list = data_022522EC(sizeof(Ov03AossApList) + sizeof(Ov03AossAp) * (count - 1));
+            list = aosslink_AOSSi_Alloc(sizeof(Ov03AossApList) + sizeof(Ov03AossAp) * (count - 1));
             if (list == NULL) {
                 goto cleanup;
             }
         } else {
-            list = data_022522EC(sizeof(Ov03AossApList));
+            list = aosslink_AOSSi_Alloc(sizeof(Ov03AossApList));
             if (list == NULL) {
                 goto cleanup;
             }
@@ -345,20 +348,20 @@ s32 func_ov03_0222A614(Ov03AossApList **out)
         *out = list;
         list->count = count;
         for (i = 0; i < count; i++) {
-            func_ov03_0222A9F8(bss, &list->aps[i]);
+            Set_WLLA_BSS_INFO(bss, &list->aps[i]);
             bss++;
         }
     cleanup:
-        sub_0200679c(&alarm);
-        while (sub_020058a0(&data_0225230C, &message, 0) == 1) {
+        OS_CancelAlarm(&alarm);
+        while (OS_ReceiveMessage(&aoss_mq, &message, 0) == 1) {
         }
     }
-    data_022522F8(buffer);
+    AOSSi_Free(buffer);
     return result;
 }
 
 /* 0x0222A430 AOSSi_WLANConnect: 0 = connected, -1 = failed */
-s32 func_ov03_0222A430(const Ov03AossTarget *target, Ov03AossLink *link)
+s32 AOSSi_WLANConnect(const Ov03AossTarget *target, Ov03AossLink *link)
 {
     BOOL running = TRUE;
     s32 result;
@@ -374,26 +377,26 @@ s32 func_ov03_0222A430(const Ov03AossTarget *target, Ov03AossLink *link)
     } else if (target->authAlgo == 1) {
         option = 0xc0000;
     }
-    sub_02007528(&data_0225232C, 0, sizeof(data_0225232C));
+    MI_CpuFill8(&wep_buf, 0, sizeof(wep_buf));
     if (target->keyLength == 5) {
-        data_0225232C.mode = 1;
+        wep_buf.mode = 1;
     } else if (target->keyLength == 13) {
-        data_0225232C.mode = 2;
+        wep_buf.mode = 2;
     } else if (target->keyLength == 16) {
-        data_0225232C.mode = 3;
+        wep_buf.mode = 3;
     } else {
         return -1;
     }
-    data_0225232C.index = 0;
-    sub_020075bc(target->key, data_0225232C.keys[0], target->keyLength);
-    sub_02084f54();
-    if (func_ov03_0222AD2C(NULL, target->ssid, target->ssidLength, SEARCH_OPTION) != 0) {
+    wep_buf.index = 0;
+    MI_CpuCopy8(target->key, wep_buf.keys[0], target->keyLength);
+    WCM_ClearApList();
+    if (APC_SearchStart(NULL, target->ssid, target->ssidLength, SEARCH_OPTION) != 0) {
         tries = 0;
-        sub_020069ec(&alarm);
-        sub_02006834(&alarm, ALARM_TICKS, func_ov03_0222A98C, ALARM_CONNECT);
+        OS_CreateAlarm(&alarm);
+        OS_SetAlarm(&alarm, ALARM_TICKS, aosslink_alarmCallback, ALARM_CONNECT);
         option |= 0x30000;
         do {
-            sub_020058a0(&data_0225230C, &message, 1);
+            OS_ReceiveMessage(&aoss_mq, &message, 1);
             switch (message) {
             case ALARM_CONNECT:
                 if (!connecting) {
@@ -402,12 +405,12 @@ s32 func_ov03_0222A430(const Ov03AossTarget *target, Ov03AossLink *link)
                 break;
             case OV03_WCM_FOUND_AP:
                 if (!connecting) {
-                    sub_0200679c(&alarm);
-                    if (func_ov03_0222AE40((u8 *)&data_022523A0, 1) != 1) {
+                    OS_CancelAlarm(&alarm);
+                    if (APC_GetAPList((u8 *)&connect_bssdesc, 1) != 1) {
                         running = FALSE;
                     } else {
-                        func_ov03_0222A9C4(target, &data_022523A0);
-                        if (func_ov03_0222AB90(&data_022523A0, &data_0225232C, option) == 0) {
+                        Get_WLLA_SSID_PARAM(target, &connect_bssdesc);
+                        if (APC_Connect(&connect_bssdesc, &wep_buf, option) == 0) {
                             running = FALSE;
                         } else {
                             connecting = TRUE;
@@ -416,8 +419,8 @@ s32 func_ov03_0222A430(const Ov03AossTarget *target, Ov03AossLink *link)
                 }
                 break;
             case OV03_WCM_SEARCH_ENDED:
-                func_ov03_0222A9C4(target, &data_022523A0);
-                if (func_ov03_0222AB90(&data_022523A0, &data_0225232C, option) == 0) {
+                Get_WLLA_SSID_PARAM(target, &connect_bssdesc);
+                if (APC_Connect(&connect_bssdesc, &wep_buf, option) == 0) {
                     running = FALSE;
                 }
                 break;
@@ -427,7 +430,7 @@ s32 func_ov03_0222A430(const Ov03AossTarget *target, Ov03AossLink *link)
                 break;
             case OV03_WCM_CONNECT_FAILED:
                 if (++tries < 3) {
-                    if (func_ov03_0222AB90(&data_022523A0, &data_0225232C, option) == 0) {
+                    if (APC_Connect(&connect_bssdesc, &wep_buf, option) == 0) {
                         running = FALSE;
                     }
                 } else {
@@ -443,24 +446,24 @@ s32 func_ov03_0222A430(const Ov03AossTarget *target, Ov03AossLink *link)
                 break;
             }
         } while (running);
-        sub_0200679c(&alarm);
-        while (sub_020058a0(&data_0225230C, &message, 0) == 1) {
+        OS_CancelAlarm(&alarm);
+        while (OS_ReceiveMessage(&aoss_mq, &message, 0) == 1) {
         }
     }
-    func_ov03_0222A9B4(link, &data_022523A0, result == 0);
+    Set_WLLA_LINK_STAT(link, &connect_bssdesc, result == 0);
     return result;
 }
 
 /* 0x0222A428 AOSSi_Sleep */
-void func_ov03_0222A428(u32 milliseconds)
+void AOSSi_Sleep(u32 milliseconds)
 {
-    sub_02004b48(milliseconds);
+    OS_Sleep(milliseconds);
 }
 
 /* 0x0222A40C AOSSi_Status */
-s32 func_ov03_0222A40C(s32 mode)
+s32 AOSSi_Status(s32 mode)
 {
-    void (*onModeChange)(s32 mode) = data_022522F0;
+    void (*onModeChange)(s32 mode) = aoss_callback;
 
     if (onModeChange != NULL) {
         onModeChange(mode);

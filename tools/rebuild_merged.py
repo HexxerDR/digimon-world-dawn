@@ -72,7 +72,7 @@ def load_manifest():
         key = e["bin"] if e["bin"] in ("arm9", "itcm", "dtcm") else f"ov{int(e['bin'][2:]):03d}"
         # "align" (mg1): the original linker started each data section on this boundary (its lcf had ALIGNALL(4), which
         # rebuild.py removes); prepare() checks the resulting addresses and padding against the ROM
-        MERGED[f"src/merged/{name}.c"] = dict(file=e["file"], src=src, obj=obj, bin=e["bin"], key=key, ranges=rng, name=name,
+        MERGED[f"src/merged/{name}.c"] = dict(file=e["file"], id=e["id"], src=src, obj=obj, bin=e["bin"], key=key, ranges=rng, name=name,
                                               align=e.get("align", 1),
                                               partials={int(a, 16) for a in e.get("partials", [])},
                                               # words dsd takes for a pointer although they are plain values
@@ -333,7 +333,8 @@ def prepare(u, listed, cut, rng, mods, resolver):
     U.unit, U.listed, U.cut, U.fate, U.notes, U.lib, U.split = u, listed, cut, None, [], False, False
     U.key, U.start, U.end, _ = rng
     U.errors, U.raw, U.obs, U.map = [], [], defaultdict(list), {}
-    o = U.obj = Obj(m["obj"])
+    from ournames import old_names
+    o = U.obj = old_names(Obj(m["obj"]), m["id"])   # real names back to address names (naming phase)
     U.cutobj = Obj(cut)
     U.ranges = m["ranges"]
     U.place = []                                    # (section, address) in object order

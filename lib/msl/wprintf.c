@@ -2,7 +2,7 @@
  * Public code: fossil-fighters, libs/msl/src/wprintf.c. Changes:
  *  - __wpformatter 020211F4: no "case L'p'" in the switch, as in __pformatter of printf.c: the jump table behind 02021328 runs
  *    from 'd' to 'u' and 'x' is tested after it (parse_format turns a 'p' into an 'x');
- *  - wmemchr (arm9_0201fc08) is declared, no header has it;
+ *  - wmemchr (wmem.c) is declared, no header has it;
  *  - iswdigit and iswupper read the wide table 020EECF4 (literal of parse_format at 020201AC): changed copy of wctype.h. */
 #include <ansi_fp.h>
 #include <ctype.h>

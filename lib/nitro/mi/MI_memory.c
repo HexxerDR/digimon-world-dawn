@@ -1,5 +1,5 @@
 /* MI_memory of the NitroSDK: memory fill and copy. The SDK's own assembly.
- * Public code: pret/pokediamond, arm9/lib/NitroSDK/src/MI_memory.c. Unchanged. */
+ * Public code: pret/pokediamond, arm9/lib/NitroSDK/src/MI_memory.c. Unchanged but for the names of the labels (n31). */
 #include "MI_memory.h"
 #include "code32.h"
 
@@ -7,11 +7,11 @@ asm void MIi_CpuClear16(register u16 data, register void *destp, register u32 si
 {
     mov r3, #0
 
-_020CE1CC:
+nextHalfword:
     cmp r3, r2
     strlth r0, [r1, r3]
     addlt r3, r3, #2
-    blt _020CE1CC
+    blt nextHalfword
 
     bx lr
 }
@@ -20,12 +20,12 @@ asm void MIi_CpuCopy16(register const void *srcp, register void *destp, register
 {
     mov r12, #0
 
-_020CE1CC:
+nextHalfword:
     cmp r12, r2
     ldrlth r3, [r0, r12]
     strlth r3, [r1, r12]
     addlt r12, r12, #2
-    blt _020CE1CC
+    blt nextHalfword
 
     bx lr
 }
@@ -34,10 +34,10 @@ asm void MIi_CpuClear32(register u32 data, register void *destp, register u32 si
 {
     add r12, r1, r2
 
-_020CE200:
+clearNextWord:
     cmp r1, r12
     stmltia r1!, {r0}
-    blt _020CE200
+    blt clearNextWord
     bx lr
 }
 
@@ -45,11 +45,11 @@ asm void MIi_CpuCopy32(register const void *srcp, register void *destp, register
 {
     add r12, r1, r2
 
-_020CE214:
+copyNextWord:
     cmp r1, r12
     ldmltia r0!, {r2}
     stmltia r1!, {r2}
-    blt _020CE214
+    blt copyNextWord
     bx lr
 }
 
@@ -57,11 +57,11 @@ asm void MIi_CpuSend32(register const void *srcp, volatile void *destp, u32 size
 {
     add r12, r0, r2
 
-_020CE22C:
+sendNextWord:
     cmp r0, r12
     ldmltia r0!, {r2}
     strlt r2, [r1]
-    blt _020CE22C
+    blt sendNextWord
 
     bx lr
 }
@@ -82,14 +82,14 @@ asm void MIi_CpuClearFast(register u32 data, register void *destp, register u32 
     mov r7, r2
     mov r8, r2
 
-_020CE26C:
+clear32Bytes:
     cmp r1, r12
     stmltia r1!, {r0, r2-r8}
-    blt _020CE26C
-_020CE278:
+    blt clear32Bytes
+clearRest:
     cmp r1, r9
     stmltia r1!, {r0}
-    blt _020CE278
+    blt clearRest
 
     ldmfd sp!, {r4-r9}
     bx lr
@@ -103,16 +103,16 @@ asm void MIi_CpuCopyFast(register const void *srcp, register void *destp, regist
     mov r12, r2, lsr #5
     add r12, r1, r12, lsl #5
 
-_020CE29C:
+copy32Bytes:
     cmp r1, r12
     ldmltia r0!, {r2-r9}
     stmltia r1!, {r2-r9}
-    blt _020CE29C
-_020CE2AC:
+    blt copy32Bytes
+copyRest:
     cmp r1, r10
     ldmltia r0!, {r2}
     stmltia r1!, {r2}
-    blt _020CE2AC
+    blt copyRest
 
     ldmfd sp!, {r4-r10}
     bx lr
@@ -178,7 +178,7 @@ asm void MI_CpuFill8(register void *dstp, register u8 data, register u32 size)
     bxeq lr
 
     tst r0, #1
-    beq _020CE378
+    beq fillFromEven
     ldrh r12, [r0, #-1]
     and r12, r12, #0x00ff
     orr r3, r12, r1, lsl #8
@@ -187,33 +187,33 @@ asm void MI_CpuFill8(register void *dstp, register u8 data, register u32 size)
     subs r2, r2, #1
     bxeq lr
 
-_020CE378:
+fillFromEven:
     cmp r2, #2
-    bcc _020CE3C0
+    bcc fillLastByte
     orr r1, r1, r1, lsl #8
     tst r0, #2
-    beq _020CE398
+    beq fillWords
     strh r1, [r0], #2
     subs r2, r2, #2
     bxeq lr
 
-_020CE398:
+fillWords:
     orr r1, r1, r1, lsl #16
     bics r3, r2, #3
-    beq _020CE3B8
+    beq fillLastHalfword
     sub r2, r2, r3
     add r12, r3, r0
 
-_020CE3AC:
+fillNextWord:
     str r1, [r0], #4
     cmp r0, r12
-    bcc _020CE3AC
+    bcc fillNextWord
 
-_020CE3B8:
+fillLastHalfword:
     tst r2, #2
     strneh r1, [r0], #2
 
-_020CE3C0:
+fillLastByte:
     tst r2, #1
     bxeq lr
     ldrh r3, [r0]
@@ -230,7 +230,7 @@ asm void MI_CpuCopy8(register const void *srcp, register void *dstp, register u3
     bxeq lr
 
     tst r1, #1
-    beq _020CE420
+    beq copyToEven
     ldrh r12, [r1, #-1]
     and r12, r12, #0x00ff
     tst r0, #1
@@ -244,26 +244,26 @@ asm void MI_CpuCopy8(register const void *srcp, register void *dstp, register u3
     subs r2, r2, #1
     bxeq lr
 
-_020CE420:
+copyToEven:
     eor r12, r1, r0
     tst r12, #1
-    beq _020CE474
+    beq copyFromEven
 
     bic r0, r0, #1
     ldrh r12, [r0], #2
     mov r3, r12, lsr #8
     subs r2, r2, #2
-    bcc _020CE458
+    bcc copyFromOddLastByte
 
-_020CE440:
+copyFromOddNext:
     ldrh r12, [r0], #2
     orr r12, r3, r12, lsl #8
     strh r12, [r1], #2
     mov r3, r12, lsr #16
     subs r2, r2, #2
-    bcs _020CE440
+    bcs copyFromOddNext
 
-_020CE458:
+copyFromOddLastByte:
     tst r2, #1
     bxeq lr
     ldrh r12, [r1]
@@ -272,50 +272,50 @@ _020CE458:
     strh r12, [r1]
     bx lr
 
-_020CE474:
+copyFromEven:
     tst r12, #2
-    beq _020CE4A0
+    beq copyToWordStart
 
     bics r3, r2, #1
-    beq _020CE4EC
+    beq copyLastByte
     sub r2, r2, r3
     add r12, r3, r1
 
-_020CE48C:
+copyByHalfwords:
     ldrh r3, [r0], #2
     strh r3, [r1], #2
     cmp r1, r12
-    bcc _020CE48C
-    b _020CE4EC
+    bcc copyByHalfwords
+    b copyLastByte
 
-_020CE4A0:
+copyToWordStart:
     cmp r2, #2
-    bcc _020CE4EC
+    bcc copyLastByte
     tst r1, #2
-    beq _020CE4C0
+    beq copyWords
     ldrh r3, [r0], #2
     strh r3, [r1], #2
     subs r2, r2, #2
     bxeq lr
 
-_020CE4C0:
+copyWords:
     bics r3, r2, #3
-    beq _020CE4E0
+    beq copyLastHalfword
     sub r2, r2, r3
     add r12, r3, r1
 
-_020CE4D0:
+copyByWords:
     ldr r3, [r0], #4
     str r3, [r1], #4
     cmp r1, r12
-    bcc _020CE4D0
+    bcc copyByWords
 
-_020CE4E0:
+copyLastHalfword:
     tst r2, #2
     ldrneh r3, [r0], #2
     strneh r3, [r1], #2
 
-_020CE4EC:
+copyLastByte:
     tst r2, #1
     bxeq lr
     ldrh r2, [r1]

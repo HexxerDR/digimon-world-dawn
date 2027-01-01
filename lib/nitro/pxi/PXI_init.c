@@ -1,8 +1,9 @@
 /* PXI_init: starts the PXI.
  * Our own C. */
-void func_arm9_02008F78(void);
+void PXI_InitFifo(void);
 
-void func_arm9_02008D00(void)
+/* 0x02008D00 */
+void PXI_Init(void)
 {
-    func_arm9_02008F78();
+    PXI_InitFifo();
 }

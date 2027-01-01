@@ -1,41 +1,52 @@
+/* The main heap (game_heap.c): taking a block and freeing it. */
 #ifndef SHARED_HEAP_H
 #define SHARED_HEAP_H
-/* Freeing a block of the main heap.
-   Why an inline function and not a line of code: wherever its caller has already tested the pointer, the ROM tests the same
-   register a second time (02039E70, 0204F384, 0207D67C, 02081E68 ...). That is the test inside an inline function. The same
-   body stands in overlays 0, 1 and 7, so it came from a header. */
 #include "types.h"
-#include "shared/arm9_lib.h"
-#include "shared/arm9_game.h"
-#include "shared/globals.h"
+#include "shared/engine.h"
+#include "shared/nitro_system.h"
 
-/* Its partner (lw): a block of the main heap, counted by 020807B4; while 0202A5F4 is on, 0218EA10 keeps the most
-   bytes ever in use. An inline function because the ROM repeats these steps instruction for instruction in about 40 functions
-   of arm9 (0202D068, 0203922C twice, 0203BFC4, 0203C984, 02051330 twice, 0205B53C, 0207D5A4, 020D9B48 ...) and in 0203922C
-   the heap's address comes before the address of a store that stands in front of the call, as arguments of an inline call do.
-   align: 4, 0x10, -8 and -16 in the ROM. */
+/* ---- variables ---- */
+
+extern s32 gHeap;       /* handle of the heap */
+extern u32 gHeapPeak;   /* the most bytes that were ever in use while a map was loaded */
+
+/* ---- functions, by the file that defines them ---- */
+
+/* engine/game_heap.c */
+void Heap_Init(void); /* makes the heaps */
+void Heap_CountAlloc(void);
+void Heap_CountFree(void);
+s32 Heap_GetBlockCount(void);
+s32 Heap_GetUsedSize(void);
+
+/* ---- inline functions ---- */
+
+/* They are inline functions because the ROM repeats their steps, instruction for instruction, at every place that uses them. */
+
+/* A block of the main heap. align: 4, 0x10, or -8 and -16 for a block at the end of the heap */
 static inline void *HeapAlloc(u32 size, s32 align)
 {
-    void *block = sub_020c6d68(g_0218EA0C, size, align);
+    void *block = NNS_FndAllocFromExpHeapEx(gHeap, size, align);
     if (block != 0) {
-        sub_020807b4();
+        Heap_CountAlloc();
     }
-    if (sub_0202a5f4() != 0) {
-        u32 used = sub_020807f4();
-        if (used <= g_0218EA10) {
-            used = g_0218EA10;
+    if (Overlay_IsMapLoaded() != 0) {
+        u32 used = Heap_GetUsedSize();
+        if (used <= gHeapPeak) {
+            used = gHeapPeak;
         }
-        g_0218EA10 = used;
+        gHeapPeak = used;
     }
     return block;
 }
 
+/* block: 0 is allowed */
 static inline void HeapFree(void *block)
 {
     if (block != 0) {
-        sub_020807cc();
+        Heap_CountFree();
     }
-    sub_020c6d28(g_0218EA0C, block);
+    NNS_FndFreeToExpHeap(gHeap, block);
 }
 
 #endif

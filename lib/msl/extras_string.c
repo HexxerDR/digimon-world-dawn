@@ -3,7 +3,7 @@
  * C library. Changes:
  * - stricmp reads the characters as unsigned (ldrb at 02026B10 and 02026B28), as in pokeheartgold, msl_string_extras.c.
  * - strcasecmp (02026B70), a call of stricmp with the same two arguments, is added: the public file has the same function as
- *   strcmpi, but GameSpy's code calls this one strcasecmp (arm9_020ad87c, 020AFE80).
+ *   strcmpi, but GameSpy's code calls this one strcasecmp (sb_serverlist.c, 020AFE80).
  * - declaration of __msl_strnicmp for strnicmp, which the ROM does not have. */
 #include <ctype.h>
 #include <string.h>

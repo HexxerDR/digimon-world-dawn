@@ -2,7 +2,7 @@
  * Public code: fossil-fighters, libs/msl/src/printf.c. Changes:
  *  - __pformatter 0201BAD0: no "case 'p'" in the switch. The jump table behind 0201BBF8 runs from 'd' to 'u' and 'x' is tested
  *    after it (parse_format turns a 'p' into an 'x', so a 'p' never comes here);
- *  - __FileWrite 0201C2F4 calls __fwrite (02019BCC, arm9_02019bcc);
+ *  - __FileWrite 0201C2F4 calls __fwrite (02019BCC, direct_io.c);
  *  - snprintf 0201C4E4 added, written like the sprintf next to it (own C; the pokeheartgold project has the same). */
 #include <ansi_fp.h>
 #include <ctype.h>

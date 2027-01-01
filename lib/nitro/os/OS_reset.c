@@ -68,7 +68,7 @@ void OS_ResetSystem(u32 parameter) {
     OSi_DoResetSystem();
 }
 
-#if 0 /* ITCM part of the public file (01FF81B4-01FF84E3): belongs to the files itcm_01ff81b4, itcm_01ff8280 and
+#if 0 /* ITCM part of the public file (01FF81B4-01FF84E3): belongs to the files OS_reset_itcm.c, itcm_01ff8280 and
           itcm_01ff8294 of the ROM map, not to this arm9 file */
 #pragma section ITCM begin
 static void OSi_DoResetSystem(void)
@@ -90,11 +90,11 @@ asm void OSi_DoBoot(void)
     mov r0, #0x0
     str r0, [r1]
     ldr r1, =REG_SUBPINTF_ADDR
-_01FF81D4:
+waitForArm7:
     ldrh r0, [r1]
     and r0, r0, #0xf
     cmp r0, #0x1
-    bne _01FF81D4
+    bne waitForArm7
     mov r0, #0x100
     strh r0, [r1]
     mov r0, #0x0
@@ -113,11 +113,11 @@ _01FF81D4:
     mov r2, #0x64
     bl OSi_CpuClear32
     ldr r1, =REG_SUBPINTF_ADDR
-_01FF822C:
+waitForArm7Answer:
     ldrh r0, [r1]
     and r0, r0, #0xf
     cmp r0, #0x1
-    beq _01FF822C
+    beq waitForArm7Answer
     mov r0, #0x0
     strh r0, [r1]
     ldr r3, =HW_ROM_HEADER_BUF
@@ -132,10 +132,10 @@ _01FF822C:
 static asm void OSi_CpuClear32(register u32 data, register void *destp, register u32 size)
 {
     add ip, r1, r2
-_01FF8284:
+clearLoop:
     cmp r1, ip
     stmltia r1!, {r0}
-    blt _01FF8284
+    blt clearLoop
     bx lr
 }
 

@@ -1,9 +1,8 @@
-/* ov03_0224bc00: the keys and the touch screen for the Wi-Fi setup screen (input.c of Nintendo's DWC utility). Our own C.
+/* input.c (ov03, 0x0224BC00): the keys and the touch screen for the Wi-Fi setup screen (input.c of Nintendo's DWC utility). Our own C.
  * Definitions from the last address to the first: the compiler puts them out in reverse order. */
 #include "types.h"
 #include "nitro_hwreg.h"
-#include "shared/arm9_lib.h"
-#include "shared/arm9_lib_f.h"
+#include "shared/nitro_sdk.h"
 #include "ov03_util.h"
 #include "ov03_w5o16.h"
 
@@ -47,16 +46,20 @@ typedef struct {
     u8 release : 1;
 } Ov03Input;
 
-u16 sub_0200cb30(void); /* TP_GetLatestIndexInAuto */
-void sub_0200cb40(void); /* TP_RequestAutoSamplingStopAsync */
-void sub_0200cbe4(u16 vcount, u16 frequency, Ov03TouchSample *samples, u16 count); /* TP_RequestAutoSamplingStartAsync */
-u32 sub_0200c764(s32 commands); /* TP_CheckError */
-void sub_0200c778(s32 commands); /* TP_WaitBusy */
+u16 TP_GetLatestIndexInAuto(void); /* TP_GetLatestIndexInAuto */
+void TP_RequestAutoSamplingStopAsync(void); /* TP_RequestAutoSamplingStopAsync */
+void TP_RequestAutoSamplingStartAsync(u16 vcount, u16 frequency, Ov03TouchSample *samples, u16 count); /* TP_RequestAutoSamplingStartAsync */
+u32 TP_CheckError(s32 commands); /* TP_CheckError */
+void TP_WaitBusy(s32 commands); /* TP_WaitBusy */
 
-u8 data_02253BAC; /* the console is closed, the screens are off */
-u8 data_02253BB0; /* frames of the current touch, for the repeat */
-Ov03Input *data_02253BB4;
-u8 data_02253BB8[KEYS]; /* frames of each key, for the repeat */
+/* 0x02253BAC */
+u8 input_fold; /* the console is closed, the screens are off */
+/* 0x02253BB0 */
+u8 input_touchCount; /* frames of the current touch, for the repeat */
+/* 0x02253BB4 */
+Ov03Input *MemInput;
+/* 0x02253BB8 */
+u8 input_count[KEYS]; /* frames of each key, for the repeat */
 
 /* nitro/pad of the SDK */
 static inline u16 PAD_Read(void)
@@ -69,133 +72,133 @@ static inline BOOL PAD_DetectFold(void)
     return (*(volatile u16 *)0x027FFFA8 & PAD_DETECT_FOLD_MASK) >> PAD_DETECT_FOLD_SHIFT;
 }
 
-void func_ov03_0224BF3C(void);
-void func_ov03_0224C0E4(void);
+void readTouch(void);
+void readKey(void);
 
 /* 0x0224C238 DWCi_IPTlInit */
-void func_ov03_0224C238(void)
+void DWCi_IPTlInit(void)
 {
     Ov03TouchCalibration calibration;
 
-    data_02253BB4 = func_ov03_0224BB24(sizeof(Ov03Input), 4);
-    if (!sub_0200cf38(&calibration)) {
-        sub_02006fdc();
+    MemInput = DWCi_HEAPlAllocEx(sizeof(Ov03Input), 4);
+    if (!TP_GetUserInfo(&calibration)) {
+        OS_Terminate();
     }
-    sub_0200cdf0(&calibration);
-    sub_0200cbe4(0, 4, data_02253BB4->samples, SAMPLES);
-    sub_0200c778(TP_AUTO_ON);
-    if (sub_0200c764(TP_AUTO_ON)) {
-        sub_02006fdc();
+    TP_SetCalibrateParam(&calibration);
+    TP_RequestAutoSamplingStartAsync(0, 4, MemInput->samples, SAMPLES);
+    TP_WaitBusy(TP_AUTO_ON);
+    if (TP_CheckError(TP_AUTO_ON)) {
+        OS_Terminate();
     }
-    func_ov03_0224C1EC();
+    DWCi_IPTlRead();
 }
 
 /* 0x0224C204 DWCi_IPTlEnd */
-void func_ov03_0224C204(void)
+void DWCi_IPTlEnd(void)
 {
     do {
-        sub_0200cb40();
-        sub_0200c778(TP_AUTO_OFF);
-    } while (sub_0200c764(TP_AUTO_OFF));
-    func_ov03_0224BAD4(&data_02253BB4);
+        TP_RequestAutoSamplingStopAsync();
+        TP_WaitBusy(TP_AUTO_OFF);
+    } while (TP_CheckError(TP_AUTO_OFF));
+    DWCi_HEAPlFree_(&MemInput);
 }
 
 /* 0x0224C1EC DWCi_IPTlRead */
-void func_ov03_0224C1EC(void)
+void DWCi_IPTlRead(void)
 {
-    func_ov03_0224C0E4();
-    func_ov03_0224BF3C();
+    readKey();
+    readTouch();
 }
 
 /* 0x0224C0E4 readKey */
-void func_ov03_0224C0E4(void)
+void readKey(void)
 {
     u16 *held;
     s32 i;
     u16 pad;
 
-    held = &data_02253BB4->held;
+    held = &MemInput->held;
     pad = PAD_Read();
-    data_02253BB4->pressed = (*held ^ pad) & pad;
-    data_02253BB4->released = (pad ^ *held) & *held;
-    data_02253BB4->held = pad;
-    data_02253BB4->repeated = data_02253BB4->pressed;
+    MemInput->pressed = (*held ^ pad) & pad;
+    MemInput->released = (pad ^ *held) & *held;
+    MemInput->held = pad;
+    MemInput->repeated = MemInput->pressed;
     for (i = 0; i < KEYS; i++) {
         u16 bit = 1 << i;
 
         if (!(pad & bit)) {
-            data_02253BB8[i] = 0;
+            input_count[i] = 0;
         } else {
-            data_02253BB8[i]++;
-            if (data_02253BB8[i] == REPEAT_START) {
-                data_02253BB4->repeated |= bit;
-            } else if (data_02253BB8[i] == REPEAT_NEXT) {
-                data_02253BB4->repeated |= bit;
-                data_02253BB8[i] = REPEAT_START;
+            input_count[i]++;
+            if (input_count[i] == REPEAT_START) {
+                MemInput->repeated |= bit;
+            } else if (input_count[i] == REPEAT_NEXT) {
+                MemInput->repeated |= bit;
+                input_count[i] = REPEAT_START;
             }
         }
     }
 }
 
 /* 0x0224BF3C readTouch: the latest valid sample of the last four */
-void func_ov03_0224BF3C(void)
+void readTouch(void)
 {
     s32 i;
-    BOOL wasTouching = data_02253BB4->touching ? TRUE : FALSE;
+    BOOL wasTouching = MemInput->touching ? TRUE : FALSE;
     u8 touching = FALSE;
-    s32 index = sub_0200cb30();
+    s32 index = TP_GetLatestIndexInAuto();
     Ov03TouchSample point;
 
-    data_02253BB4->prevPoint = data_02253BB4->point;
-    for (i = 0; i < 4; i++, index = sub_02000d40(index + SAMPLES - 1, SAMPLES)) {
-        Ov03TouchSample *sample = &data_02253BB4->samples[index];
+    MemInput->prevPoint = MemInput->point;
+    for (i = 0; i < 4; i++, index = FX_ModS32(index + SAMPLES - 1, SAMPLES)) {
+        Ov03TouchSample *sample = &MemInput->samples[index];
 
         if (sample->touch == 1 && sample->validity == 0) {
             touching = TRUE;
-            sub_0200c790(&point, sample);
-            func_ov03_0224B704(point.x, point.y, &data_02253BB4->point);
+            TP_GetCalibratedPoint(&point, sample);
+            DWCi_InputCoord(point.x, point.y, &MemInput->point);
             break;
         }
     }
-    data_02253BB4->trigger = touching & (touching ^ wasTouching);
-    data_02253BB4->release = (touching ^ wasTouching) & wasTouching;
-    data_02253BB4->touching = touching;
-    data_02253BB4->repeat = data_02253BB4->trigger;
+    MemInput->trigger = touching & (touching ^ wasTouching);
+    MemInput->release = (touching ^ wasTouching) & wasTouching;
+    MemInput->touching = touching;
+    MemInput->repeat = MemInput->trigger;
     if (!touching) {
-        data_02253BB0 = 0;
+        input_touchCount = 0;
         return;
     }
-    data_02253BB0++;
-    if (data_02253BB0 == REPEAT_START) {
-        data_02253BB4->repeat = TRUE;
-    } else if (data_02253BB0 == REPEAT_NEXT) {
-        data_02253BB4->repeat = TRUE;
-        data_02253BB0 = REPEAT_START;
+    input_touchCount++;
+    if (input_touchCount == REPEAT_START) {
+        MemInput->repeat = TRUE;
+    } else if (input_touchCount == REPEAT_NEXT) {
+        MemInput->repeat = TRUE;
+        input_touchCount = REPEAT_START;
     }
 }
 
 /* 0x0224BF18 DWCi_IPTlCheckTrigger */
-BOOL func_ov03_0224BF18(u16 keys)
+BOOL DWCi_IPTlCheckTrigger(u16 keys)
 {
-    return keys == (data_02253BB4->pressed & keys);
+    return keys == (MemInput->pressed & keys);
 }
 
 /* 0x0224BEF4 DWCi_IPTlCheckRepeat */
-BOOL func_ov03_0224BEF4(u16 keys)
+BOOL DWCi_IPTlCheckRepeat(u16 keys)
 {
-    return keys == (data_02253BB4->repeated & keys);
+    return keys == (MemInput->repeated & keys);
 }
 
 /* 0x0224BED0 DWCi_IPTlCheckRelease */
-BOOL func_ov03_0224BED0(u16 keys)
+BOOL DWCi_IPTlCheckRelease(u16 keys)
 {
-    return keys == (data_02253BB4->released & keys);
+    return keys == (MemInput->released & keys);
 }
 
 /* 0x0224BE64 DWCi_TPlCheck */
-BOOL func_ov03_0224BE64(const Ov03Rect *rect)
+BOOL DWCi_TPlCheck(const Ov03Rect *rect)
 {
-    Ov03Input *input = data_02253BB4;
+    Ov03Input *input = MemInput;
 
     if (!input->touching) {
         return FALSE;
@@ -216,9 +219,9 @@ BOOL func_ov03_0224BE64(const Ov03Rect *rect)
 }
 
 /* 0x0224BDF8 DWCi_TPlCheckTrigger */
-BOOL func_ov03_0224BDF8(const Ov03Rect *rect)
+BOOL DWCi_TPlCheckTrigger(const Ov03Rect *rect)
 {
-    Ov03Input *input = data_02253BB4;
+    Ov03Input *input = MemInput;
 
     if (!input->trigger) {
         return FALSE;
@@ -239,9 +242,9 @@ BOOL func_ov03_0224BDF8(const Ov03Rect *rect)
 }
 
 /* 0x0224BD8C DWCi_TPlCheckRepeat */
-BOOL func_ov03_0224BD8C(const Ov03Rect *rect)
+BOOL DWCi_TPlCheckRepeat(const Ov03Rect *rect)
 {
-    Ov03Input *input = data_02253BB4;
+    Ov03Input *input = MemInput;
 
     if (!input->repeat) {
         return FALSE;
@@ -262,9 +265,9 @@ BOOL func_ov03_0224BD8C(const Ov03Rect *rect)
 }
 
 /* 0x0224BD20 DWCi_TPlCheckRelease */
-BOOL func_ov03_0224BD20(const Ov03Rect *rect)
+BOOL DWCi_TPlCheckRelease(const Ov03Rect *rect)
 {
-    Ov03Input *input = data_02253BB4;
+    Ov03Input *input = MemInput;
 
     if (!input->release) {
         return FALSE;
@@ -285,7 +288,7 @@ BOOL func_ov03_0224BD20(const Ov03Rect *rect)
 }
 
 /* 0x0224BCD8 DWCi_TPlCheckATrigger */
-BOOL func_ov03_0224BCD8(const Ov03TextBox *box)
+BOOL DWCi_TPlCheckATrigger(const Ov03TextBox *box)
 {
     Ov03Rect rect;
 
@@ -293,13 +296,13 @@ BOOL func_ov03_0224BCD8(const Ov03TextBox *box)
     rect.top = box->y;
     rect.right = box->x + box->width;
     rect.bottom = box->y + box->height;
-    return func_ov03_0224BDF8(&rect);
+    return DWCi_TPlCheckTrigger(&rect);
 }
 
 /* 0x0224BC90 DWCi_TPlGet */
-BOOL func_ov03_0224BC90(Ov03Point *point)
+BOOL DWCi_TPlGet(Ov03Point *point)
 {
-    Ov03Input *input = data_02253BB4;
+    Ov03Input *input = MemInput;
 
     if (!input->touching) {
         *point = input->prevPoint;
@@ -310,18 +313,18 @@ BOOL func_ov03_0224BC90(Ov03Point *point)
 }
 
 /* 0x0224BC00 DWCi_IPTlCheckFold */
-void func_ov03_0224BC00(void)
+void DWCi_IPTlCheckFold(void)
 {
-    if (data_02253BAC) {
+    if (input_fold) {
         if (!PAD_DetectFold()) {
-            if (sub_0200d5a4(TRUE)) {
-                data_02253BAC = FALSE;
+            if (PM_SetLCDPower(TRUE)) {
+                input_fold = FALSE;
             }
         }
     } else {
         if (PAD_DetectFold()) {
-            if (sub_0200d5a4(FALSE)) {
-                data_02253BAC = TRUE;
+            if (PM_SetLCDPower(FALSE)) {
+                input_fold = TRUE;
             }
         }
     }

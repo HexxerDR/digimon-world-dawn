@@ -1,4 +1,4 @@
-/* ov03_0224b710: the visible planes and the windows of a screen, for the Wi-Fi setup screen (graphics.c of Nintendo's DWC utility).
+/* graphics.c: the visible planes and the windows of a screen, for the Wi-Fi setup screen (graphics.c of Nintendo's DWC utility).
  * screen: 0 = main, 1 = sub. Our own C, except 0224B710 and 0224B87C: public code (pokebw2, lib/dwcutilui), no C of ours.
  * Definitions from the last address to the first: the compiler puts them out in reverse order. */
 #include "types.h"
@@ -60,7 +60,7 @@ WINDOW_POSITION(G2S_SetWnd0Position, reg_G2S_DB_WIN0H, reg_G2S_DB_WIN0V)
 WINDOW_POSITION(G2S_SetWnd1Position, reg_G2S_DB_WIN1H, reg_G2S_DB_WIN1V)
 
 /* 0x0224BA38 DWCi_GXlVisible: shows the planes too */
-void func_ov03_0224BA38(s32 screen, s32 planes)
+void DWCi_GXlVisible(s32 screen, s32 planes)
 {
     if (screen == 1) {
         GXS_SetVisiblePlane(planes | GXS_GetVisiblePlane());
@@ -70,7 +70,7 @@ void func_ov03_0224BA38(s32 screen, s32 planes)
 }
 
 /* 0x0224B9DC DWCi_GXlInvisible: hides the planes */
-void func_ov03_0224B9DC(s32 screen, s32 planes)
+void DWCi_GXlInvisible(s32 screen, s32 planes)
 {
     if (screen == 1) {
         GXS_SetVisiblePlane(GXS_GetVisiblePlane() & ~planes);
@@ -80,7 +80,7 @@ void func_ov03_0224B9DC(s32 screen, s32 planes)
 }
 
 /* 0x0224B87C DWCi_GXlSetWndPosition (public code) */
-void func_ov03_0224B87C(s32 screen, s32 window, const Ov03Rect *rect)
+void DWCi_GXlSetWndPosition(s32 screen, s32 window, const Ov03Rect *rect)
 {
     if (screen == 1) {
         if (window == 0) {
@@ -98,7 +98,7 @@ void func_ov03_0224B87C(s32 screen, s32 window, const Ov03Rect *rect)
 }
 
 /* 0x0224B710 DWCi_GXlSetWndPlane (public code): the planes in window 0, window 1, the window of the sprites, or outside of all */
-void func_ov03_0224B710(s32 screen, s32 window, s32 planes, s32 effect)
+void DWCi_GXlSetWndPlane(s32 screen, s32 window, s32 planes, s32 effect)
 {
     switch (window) {
     case 0:

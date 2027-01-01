@@ -2,7 +2,7 @@
 
 usage: python tools/edit_build.py FOLDER [--name NAME] [--break]
   FOLDER   holds only the edited copies, at the same place as in this repository:
-           src/script/arm9_0203e12c.c   takes the place of that file
+           src/script/script_commands.c takes the place of that file
            events/maps/map_000.txt      takes the place of extract/events/maps/map_000.txt
            dat/sk/16                    takes the place of the game's file /dat/sk/16 (extract/usa/files); only files the game has
   --break  negative test: one reference is bound to a wrong name; the check must fail
@@ -178,11 +178,11 @@ def main():
     if "ALL MODULES IDENTICAL TO THE ROM" not in link(d / "unedited"):
         sys.exit("FAILED: the unedited link differs from the ROM")
     print("  unedited, linked by name: ALL MODULES IDENTICAL TO THE ROM")
-    more = ["--wrong", "sub_0203e12c=func_arm9_0203E238"] if "--break" in ARGV else []
+    more = ["--wrong", "func_arm9_0203E12C=func_arm9_0203E238"] if "--break" in ARGV else []
     link(d / "link", "--objs", str(d / "new"), *more)
     if "--break" in ARGV:                               # the check trusts the names of the link: compare them with the right table
         T = json.loads((CONFIG / "link_names.json").read_text())["names"]
-        want = T["sub_0203e12c"][0]
+        want = T.get("func_arm9_0203E12C", ["func_arm9_0203E12C"])[0]      # Script_Init
         hit = [y.name for y in Obj(d / "link/arm9__arm9_02000c34.o").syms if y.name in (want, "func_arm9_0203E238")]
         print(f"  NEGATIVE TEST: bound to {hit}, the table says {want}")
     if not check(d / "unedited", d / "link", edited) or not names_kept(d / "unedited", d / "link", edited):

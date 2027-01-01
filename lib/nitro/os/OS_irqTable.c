@@ -1,6 +1,6 @@
 /* NitroSDK OS IRQ callbacks, 02003834-02003954.
  * Public code: pokediamond, arm9/lib/NitroSDK/src/OS_irqTable.c.
- * Change: the DTCM part of the same file, OS_IRQTable, stands in dtcm/dtcm_027e0000.c. */
+ * Change: the DTCM part of the same file, OS_IRQTable, stands in lib/nitro/os/OS_irqTable_dtcm.c. */
 #include "sections.h"
 #include "OS_irqTable.h"
 #include "code32.h"

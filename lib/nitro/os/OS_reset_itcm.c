@@ -1,9 +1,9 @@
 /* OS_reset of the NitroSDK: software reset, the ITCM part, 01FF81B4-01FF84E4 (it runs while the main memory is loaded again).
- * Public code: pret/pokediamond, arm9/lib/NitroSDK/src/OS_reset.c. The arm9 part of the same file stands in arm9_02006c28.c.
+ * Public code: pret/pokediamond, arm9/lib/NitroSDK/src/OS_reset.c. The arm9 part of the same file stands in OS_reset.c.
  * ASSEMBLY BY ORIGIN (asm functions in the SDK itself): OSi_DoBoot (01FF81B4: loads all registers and jumps to the entry
  * point of the reloaded program) and OSi_CpuClear32 (01FF8280: a leaf with flags and the scratch register ip only).
  * Changed: the arm9 part and its variables are left out here (#if 0); OSi_IsResetOccurred (02130C20) is only declared;
- * OSi_DoResetSystem is not static, because the arm9 part calls it from its own file.
+ * OSi_DoResetSystem is not static, because the arm9 part calls it from its own file; the labels have names (n31).
  * Needs -lang c99. */
 #include "OS_reset.h"
 
@@ -21,7 +21,7 @@
 #include "PXI_fifo.h"
 #include "code32.h"
 
-/* CHANGED: defined in the arm9 part (arm9_02006c28.c) */
+/* CHANGED: defined in the arm9 part (OS_reset.c) */
 extern vu16 OSi_IsResetOccurred;
 
 /* CHANGED: was static; called by OS_ResetSystem in the arm9 part, which is a file of its own in the ROM map. */
@@ -30,7 +30,7 @@ static void OSi_CpuClear32(register u32 data, register void *destp, register u32
 static void OSi_ReloadRomData(void);
 static void OSi_ReadCardRom32(u32 src, void *dst, s32 len);
 
-#if 0 /* arm9 part of the public file (02006C28-02006D84): arm9_02006c28.c */
+#if 0 /* arm9 part of the public file (02006C28-02006D84): OS_reset.c */
 static u16 OSi_IsInitReset = 0;
 vu16 OSi_IsResetOccurred = 0;
 
@@ -100,11 +100,11 @@ asm void OSi_DoBoot(void)
     mov r0, #0x0
     str r0, [r1]
     ldr r1, =REG_SUBPINTF_ADDR
-_01FF81D4:
+waitForArm7:
     ldrh r0, [r1]
     and r0, r0, #0xf
     cmp r0, #0x1
-    bne _01FF81D4
+    bne waitForArm7
     mov r0, #0x100
     strh r0, [r1]
     mov r0, #0x0
@@ -123,11 +123,11 @@ _01FF81D4:
     mov r2, #0x64
     bl OSi_CpuClear32
     ldr r1, =REG_SUBPINTF_ADDR
-_01FF822C:
+waitForArm7Answer:
     ldrh r0, [r1]
     and r0, r0, #0xf
     cmp r0, #0x1
-    beq _01FF822C
+    beq waitForArm7Answer
     mov r0, #0x0
     strh r0, [r1]
     ldr r3, =HW_ROM_HEADER_BUF
@@ -142,10 +142,10 @@ _01FF822C:
 static asm void OSi_CpuClear32(register u32 data, register void *destp, register u32 size)
 {
     add ip, r1, r2
-_01FF8284:
+clearLoop:
     cmp r1, ip
     stmltia r1!, {r0}
-    blt _01FF8284
+    blt clearLoop
     bx lr
 }
 

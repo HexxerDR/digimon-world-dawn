@@ -3,7 +3,7 @@
  * Changes: 0x020BEE44 gt2CloseAllConnectionsHard has no calling_closeall guard (the ROM only calls TableMapSafe, 0x1C
  * bytes, and gt2CloseSocket calls it); gt2CloseAllConnections and its map function are not in the ROM (#if 0).
  * gt2SetConnectionData (0x020BEDB4): line 412, no function name and "gt2Main.c" in the assert, as in the ROM (020BEDC8 to 020BEDD4).
- * Name of 0x020BEE10 gt2GetLocalPort: GUESS (gt2GetRemotePort compiles to the same code).
+ * Name of 0x020BEE10 gt2GetLocalPort: gt2GetRemotePort compiles to the same code, but both callers give the socket.
  * gt2GetConnectionData (0x020BED80) belongs to this file (its assert names "gt2Main.c"): line 419 (ROM 020BED9C).
  * This copy replaces arm9_020bedf0.c, whose range started at 0x020BEDB4. */
 /*

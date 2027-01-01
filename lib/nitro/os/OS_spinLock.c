@@ -1,5 +1,5 @@
 /* NitroSDK OS spin locks, 02003C3C-02004024.
- * Public code: pokediamond, arm9/lib/NitroSDK/src/OS_spinLock.c, unchanged. */
+ * Public code: pokediamond, arm9/lib/NitroSDK/src/OS_spinLock.c, unchanged but for the name of one label (n31). */
 #include "OS_spinLock.h"
 
 #include "OS_system.h"
@@ -182,7 +182,7 @@ asm s32 OS_GetLockID(void)
     clz r2, r1
     cmp r2, #0x20
     movne r0, #0x40
-    bne _020CA0D4
+    bne freeIdFound
     add r3, r3, #0x4
     ldr r1, [r3, #0x0]
     clz r2, r1
@@ -190,7 +190,7 @@ asm s32 OS_GetLockID(void)
     ldr r0, =0xFFFFFFFD
     bxeq lr
     mov r0, #0x60
-_020CA0D4:
+freeIdFound:
     add r0, r0, r2
     mov r1, #0x80000000
     mov r1, r1, lsr r2

@@ -1,4 +1,4 @@
-/* ov03_02234070: message files of the Wi-Fi setup screen (message.c of Nintendo's DWC utility): up to 8 open at a time.
+/* message.c (ov03, 0x02234070): message files of the Wi-Fi setup screen (message.c of Nintendo's DWC utility): up to 8 open at a time.
  * Our own C. Definitions from the last address to the first: the compiler puts them out in reverse order. */
 #include "types.h"
 #include "ov03_util.h"
@@ -8,7 +8,7 @@ typedef struct {
     u32 size;
     u16 count;
     u16 entrySize;
-    u32 unk0c;
+    u32 unusedC; /* nobody reads it */
     u32 offsets[1];
 } Ov03MsgInfo;
 
@@ -22,29 +22,30 @@ typedef struct {
     Ov03Stack *freeMsgs; /* 0x60 */
 } Ov03MsgWork;
 
-Ov03MsgWork *data_02253A70;
+/* 0x02253A70 */
+Ov03MsgWork *MemMsg;
 
 /* 0x02234170 DWCi_MSGlInit */
-void func_ov03_02234170(void)
+void DWCi_MSGlInit(void)
 {
-    data_02253A70 = func_ov03_0224BB48(sizeof(Ov03MsgWork), 4);
-    data_02253A70->freeMsgs = func_ov03_0224AB98(8, data_02253A70->msgs, sizeof(Ov03Msg));
+    MemMsg = DWCi_HEAPlAlloc(sizeof(Ov03MsgWork), 4);
+    MemMsg->freeMsgs = DWCi_QUElFormEx(8, MemMsg->msgs, sizeof(Ov03Msg));
 }
 
 /* 0x0223415C DWCi_MSGlEnd */
-void func_ov03_0223415C(void)
+void DWCi_MSGlEnd(void)
 {
-    func_ov03_0224BAD4(&data_02253A70);
+    DWCi_HEAPlFree_(&MemMsg);
 }
 
 /* 0x022340F8 DWCi_MSGlRead */
-Ov03Msg *func_ov03_022340F8(const char *path)
+Ov03Msg *DWCi_MSGlRead(const char *path)
 {
     u32 size;
     Ov03MsgInfo *info;
-    Ov03Msg *msg = func_ov03_0224AABC(data_02253A70->freeMsgs);
+    Ov03Msg *msg = DWCi_QUElPopBack(MemMsg->freeMsgs);
 
-    msg->file = func_ov03_02249F1C(path, &size, 4);
+    msg->file = DWCi_ARClReadEx(path, &size, 4);
     info = &((Ov03MsgFile *)msg->file)->info;
     msg->offsets = info->offsets;
     msg->text = (u8 *)info + info->size + 8;
@@ -52,20 +53,20 @@ Ov03Msg *func_ov03_022340F8(const char *path)
 }
 
 /* 0x022340CC DWCi_MSGlRelease */
-void func_ov03_022340CC(Ov03Msg *msg)
+void DWCi_MSGlRelease(Ov03Msg *msg)
 {
-    func_ov03_02249EE0(msg->file);
-    func_ov03_0224AB14(data_02253A70->freeMsgs, msg);
+    DWCi_ARClRelease(msg->file);
+    DWCi_QUElPushBack(MemMsg->freeMsgs, msg);
 }
 
 /* 0x022340AC DWCi_MSGlGet */
-u16 *func_ov03_022340AC(Ov03Msg *msg, s32 index)
+u16 *DWCi_MSGlGet(Ov03Msg *msg, s32 index)
 {
     return (u16 *)(msg->text + msg->offsets[index & 0xffff]);
 }
 
 /* 0x02234070 DWCi_MSGlGetEx */
-u16 *func_ov03_02234070(Ov03Msg *msg, s32 index, s32 slot, s32 value)
+u16 *DWCi_MSGlGetEx(Ov03Msg *msg, s32 index, s32 slot, s32 value)
 {
     u16 *str = (u16 *)(msg->text + msg->offsets[index & 0xffff]);
 

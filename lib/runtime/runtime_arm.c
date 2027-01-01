@@ -67,7 +67,7 @@ void __dsub_start(void);    // 02027614, _dsub
 void __fadd_start(void);    // 020279C4, _fadd
 void __fsub_start(void);    // 020288AC, _fsub
 void __ll_sdiv_start(void); // 02028B38, _ll_sdiv, behind the sign of the result
-void __ull_mod_start(void); // 02028CEC, _ull_mod (next file, arm9_02028ce4)
+void __ull_mod_start(void); // 02028CEC, _ull_mod (next file, ll_div.c)
 
 // Some entry points are only reached by falling through from the function before.
 #pragma force_active on
@@ -2561,7 +2561,7 @@ asm void _ll_udiv(void) {
     b __ull_mod_start
 }
 
-// _ull_mod, the last routine of the public file, is the file arm9_02028ce4 of the ROM map.
+// _ull_mod, the last routine of the public file, is the file ll_div.c of the ROM map.
 
 #pragma thumb reset
 #pragma force_active reset

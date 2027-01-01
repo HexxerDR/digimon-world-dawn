@@ -1,6 +1,6 @@
 /* The character tables behind <wctype.h> (wctype.c of CodeWarrior's C library), data only: for each wide character below 128 its
  * small letter (020EEBF4), its classes (020EECF4) and its capital letter (020EEDF4).
- * Our own C, written like arm9_data_020ee9bc.c (ctype.c). No public C has these tables; the pokediamond and pokeheartgold
+ * Our own C, written like ctype.c (ctype.c). No public C has these tables; the pokediamond and pokeheartgold
  * projects have them as assembly with these names (MSL_Common_wctype.s). With -ipa file the compiler puts the second of three
  * such tables in front of the first, here as in ctype.c. */
 #include <wctype.h>

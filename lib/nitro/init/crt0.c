@@ -1,6 +1,7 @@
 /* arm9 0x02000800-0x02000B8C, 8 functions: crt0.c of the NitroSDK (start-up), from pret/pokediamond,
  * arm9/lib/NitroSDK/src/crt0.c. Compiler 1.2/sp2, flags of that project.
- * Change against the public file: SDK_VERSION_ID 3.2.30002, there 3.2.30001 (ROM word 02000B80).
+ * Change against the public file: SDK_VERSION_ID 3.2.30002, there 3.2.30001 (ROM word 02000B80);
+ * the labels of the assembly have names, there addresses (n31).
  * Assembly by origin, asm functions in the public source as well:
  *   _start, init_cp15             mode switches (msr), stack pointers, coprocessor 15: no C form
  *   INITi_CpuClear32, MIi_UncompressBackward, do_autoload
@@ -45,10 +46,10 @@ asm void _start(void)
     str r12, [r12, #0x208]
 
     //adjust VCOUNT
-_02000808:
+waitForLineZero:
     ldrh r0, [r12, #6]
     cmp r0, #0
-    bne _02000808
+    bne waitForLineZero
 
     //init cp15
     bl init_cp15
@@ -109,20 +110,20 @@ _02000808:
     ldr r2, [r0, #16]
     mov r3, r1
     mov r0, #0
-_020008B4:
+clearStaticBss:
     cmp r1, r2
     strcc r0, [r1], #4
-    bcc _020008B4
+    bcc clearStaticBss
 
     //flush static bss region
     bic r1, r3, #HW_CACHE_LINE_SIZE - 1
-_020008C4:
+flushStaticBss:
     mcr p15, 0, r0, c7, c10, 4 //Drain Write Buffer
     mcr p15, 0, r1, c7, c5, 1 //Invalidate Instruction Cache Line VA
     mcr p15, 0, r1, c7, c14, 1 //Clean and Invalidate Data Cache Line VA
     add r1, r1, #HW_CACHE_LINE_SIZE
     cmp r1, r2
-    blt _020008C4
+    blt flushStaticBss
 
     //print buffer
     ldr r1, =HW_COMPONENT_PARAM
@@ -151,10 +152,10 @@ _020008C4:
 static asm void INITi_CpuClear32(register u32 data, register void *destp, register u32 size)
 {
     add r12, r1, r2
-_02000940:
+clearLoop:
     cmp r1, r12
     stmltia r1!, {r0}
-    blt _02000940
+    blt clearLoop
     bx lr
 }
 
@@ -173,7 +174,7 @@ void   *const _start_ModuleParams[] = {
 asm void MIi_UncompressBackward(register void *bottom)
 {
     cmp r0, #0
-    beq _020009F8
+    beq uncompressReturn
     stmfd sp!, {r4-r7}
     ldmdb r0, {r1-r2}
     add r2, r0, r2
@@ -181,49 +182,49 @@ asm void MIi_UncompressBackward(register void *bottom)
     bic r1, r1, #0xff000000
     sub r1, r0, r1
     mov r4, r2
-_02000974:
+nextFlagByte:
     cmp r3, r1
-    ble _020009D4
+    ble uncompressDone
     ldrb r5, [r3, #-1]!
     mov r6, #8
-_02000984:
+nextFlagBit:
     subs r6, r6, #1
-    blt _02000974
+    blt nextFlagByte
     tst r5, #0x80
-    bne _020009A0
+    bne copyFromBefore
 
     ldrb r0, [r3, #-1]!
     strb r0, [r2, #-1]!
-    b _020009C8
-_020009A0:
+    b flagBitDone
+copyFromBefore:
     ldrb r12, [r3, #-1]!
     ldrb r7, [r3, #-1]!
     orr r7, r7, r12, lsl #8
     bic r7, r7, #0xf000
     add r7, r7, #0x0002
     add r12, r12, #0x0020
-_020009B8:
+copyFromBeforeLoop:
     ldrb r0, [r2, r7]
     strb r0, [r2, #-1]!
     subs r12, r12, #0x0010
-    bge _020009B8
-_020009C8:
+    bge copyFromBeforeLoop
+flagBitDone:
     cmp r3, r1
     mov r5, r5, lsl #1
-    bgt _02000984
-_020009D4:
+    bgt nextFlagBit
+uncompressDone:
     mov r0, #0
     bic r3, r1, #HW_CACHE_LINE_SIZE - 1
-_020009DC:
+flushUncompressed:
     mcr p15, 0, r0, c7, c10, 4 //Drain Write Buffer
     mcr p15, 0, r3, c7, c5, 1 //Invalidate Instruction Cache Line VA
     mcr p15, 0, r3, c7, c14, 1 //Clean and Invalidate Data Cache Line VA
     add r3, r3, #HW_CACHE_LINE_SIZE
     cmp r3, r4
-    blt _020009DC
+    blt flushUncompressed
 
     ldmfd sp!, {r4-r7}
-_020009F8:
+uncompressReturn:
     bx lr
 }
 
@@ -234,41 +235,41 @@ static asm void do_autoload(void)
     ldr r2, [r0, #4]
     ldr r3, [r0, #8]
 
-_02000A0C:
+nextAutoloadBlock:
     cmp r1, r2
-    beq _02000A6C
+    beq autoloadDone
 
     ldr r5, [r1], #4
     ldr r7, [r1], #4
     add r6, r5, r7
     mov r4, r5
-_02000A24:
+copyAutoloadBlock:
     cmp r4, r6
     ldrmi r7, [r3], #4
     strmi r7, [r4], #4
-    bmi _02000A24
+    bmi copyAutoloadBlock
 
     //fill bss with 0
     ldr r7, [r1], #4
     add r6, r4, r7
     mov r7, #0
-_02000A40:
+clearAutoloadBss:
     cmp r4, r6
     strcc r7, [r4], #4
-    bcc _02000A40
+    bcc clearAutoloadBss
 
     bic r4, r5, #HW_CACHE_LINE_SIZE - 1
-_02000A50:
+flushAutoloadBlock:
     mcr p15, 0, r7, c7, c10, 4 //Drain Write Buffer
     mcr p15, 0, r4, c7, c5, 1 //Invalidate Instruction Cache Line VA
     mcr p15, 0, r4, c7, c14, 1 //Clean and Invalidate Data Cache Line VA
     add r4, r4, #HW_CACHE_LINE_SIZE
     cmp r4, r6
-    blt _02000A50
+    blt flushAutoloadBlock
 
-    b _02000A0C
+    b nextAutoloadBlock
 
-_02000A6C:
+autoloadDone:
     b _start_AutoloadDoneCallback
 }
 

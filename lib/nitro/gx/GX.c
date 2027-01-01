@@ -130,6 +130,6 @@ void GXx_SetMasterBrightness_(vu16 *dst, s32 brightness){
 }
 
 /* Change: empty function at 0x02000DF0 (own C, src/arm9/func_02000DF0.c); not in the public file. */
-void func_arm9_02000DF0(void)
+void FX_Init(void)
 {
 }

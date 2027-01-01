@@ -1,4 +1,4 @@
-"""filler objects for shifted test links (from work_sh1/lk.py)"""
+"""filler objects for shifted test links"""
 import struct
 
 SN = {".text": (1, 6), ".rodata": (1, 2), ".data": (1, 3), ".bss": (8, 3)}

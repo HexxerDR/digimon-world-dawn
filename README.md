@@ -17,7 +17,7 @@ Digimon World - Dawn (USA).nds   SHA-1 0912f0661e98fc4ea18710050c8fbc398271ab1a
 | Functions decompiled | 8,070 of 8,070 |
 | Source files | 524, close to how the original was probably split |
 | Shiftable | Yes, code and data can grow or move |
-| Real names for functions and variables | In progress |
+| Names for functions and variables | All of the game's own code, chosen by us from what the code does. Some are still guesses |
 
 ![Progress board: every block is green, 8,070 of 8,070 functions match](docs/images/objdiff_board.png)
 
@@ -29,8 +29,9 @@ Each branch holds one milestone, complete and on its own.
 
 | Branch | What it is | Good for |
 |---|---|---|
-| **`main`** | The furthest milestone, now: merged source files that are shiftable | Romhacks, reading the code |
-| [`merged`](../../tree/merged) | The same 524 source files, before they became shiftable | The plain matching build |
+| **`main`** | The furthest milestone, now: merged source files that are shiftable, with names and readable code | Romhacks, reading the code |
+| [`shiftable`](../../tree/shiftable) | The same files, shiftable, before they got names | Comparing |
+| [`merged`](../../tree/merged) | The same 524 source files, before they became shiftable and without names | The plain matching build |
 | [`decompiled`](../../tree/decompiled) | One file per function. Only 5,939 functions are built from source there, the rest comes from your ROM | Looking up single functions |
 
 ## Building
@@ -102,7 +103,7 @@ A ROM in which everything was moved on purpose ran in an emulator next to the or
 
 ### Planned tools
 
-After the naming, the plan is one program for changing the game without programming: you give it your own ROM, make changes, and it builds a new one. Ideas are editors for Digimon and evolutions, starter packs, maps, story, graphics, music and text, plus quality of life switches, a randomizer, and later perhaps a PC version. **None of this exists yet.** If you want to build one of these yourself, go ahead.
+The plan is one program for changing the game without programming: you give it your own ROM, make changes, and it builds a new one. Ideas are editors for Digimon and evolutions, starter packs, maps, story, graphics, music and text, plus quality of life switches, a randomizer, and later perhaps a PC version. **None of this exists yet.** If you want to build one of these yourself, go ahead.
 
 ## Documentation
 
@@ -117,13 +118,13 @@ After the naming, the plan is one program for changing the game without programm
 |---|---|
 | `src` | The game's own code, by topic: battle, menu, farm, script… |
 | `lib` | Libraries: Nintendo SDK, Wi-Fi, online, sound, C runtime. Their headers are in `lib/include` |
-| `include` | The game's headers |
+| `include` | The game's headers, in `include/shared` one per topic: `battle.h`, `farm.h`, `save.h`… |
 | `config` | Addresses, names, and the compiler and flags of every file |
 | `tools` | Scripts that build and check the ROM |
 | `docs` | Documentation and licence texts |
 | `orig`, `extract`, `build` | Your ROM, what is made from it, and the result. Never uploaded |
 
-Most functions and variables still have names made from their address, such as `func_arm9_020326C0`. The file names in `src` and the topics are our own guesses.
+The names are not the original ones. Almost nothing of them is left in the ROM, so we chose names for functions, variables and files by reading the code. Where we are not sure, a comment says "guess". Most functions have their address in the comment in front of them, so you can find them in a debugger. Possible mistakes of the original game are kept as they are, because the source has to give the same bytes.
 
 ## Licence
 

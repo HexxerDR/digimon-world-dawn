@@ -1,6 +1,6 @@
 /* Reading formatted text: sscanf, vsscanf (scanf.c of CodeWarrior's C library, compiled with -ipa file).
  * Public code: fossil-fighters, libs/msl/src/scanf.c, unchanged (its note: parse_format and __sformatter after the Twilight
- * Princess decomp's MSL_C). The character tables it reads are in arm9_data_020ee9bc (ctype.c). */
+ * Princess decomp's MSL_C). The character tables it reads are in ctype.c (ctype.c). */
 
 #include <stdarg.h>
 #include <stdio.h>

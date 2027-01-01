@@ -1,62 +1,63 @@
-/* ov03_02234608: Rakuraku setup for the Wi-Fi setup screen (rakuraku.c of Nintendo's DWC utility): asks an ATERM access point for its
+/* rakuraku.c (ov03, 0x02234608): Rakuraku setup for the Wi-Fi setup screen (rakuraku.c of Nintendo's DWC utility): asks an ATERM access point for its
  * keys. Our own C, but for one function:
  * Public code: pokebw2, lib/dwcutilui/src/rakuraku.c for 0x02234624, with our names.
  * Definitions from the last address to the first: the compiler puts them out in reverse order. */
 #include "types.h"
-#include "shared/arm9_lib.h"
+#include "shared/nitro_sdk.h"
 #include "ov03_util.h"
 
 /* names from dwcutil/atermset.h of pokebw2 */
 typedef struct {
     s32 state;
-    s32 unk04;
-    s32 unk08;
+    s32 timeout;
+    s32 result;
 } Ov03AtermState;
 
 typedef struct {
-    u8 unk00[0x20];
+    u8 ssid[0x20];
     s32 authMode; /* 0x20 */
     s32 wepKeyId; /* 0x24 */
-    u8 unk28[0xec - 0x28];
+    u8 keys[0xec - 0x28];
 } Ov03AtermResult;
 
 /* the ATERM library */
-s32 func_ov03_0222B2D8(Ov03AtermResult *result); /* ATERMi_ApConfigGetResult */
-s32 func_ov03_0222B330(void); /* ATERMi_ApConfigEnd */
-s32 func_ov03_0222B3E8(s32 a0, s32 a1, void (*callback)(const Ov03AtermState *state), void *(*alloc)(u32 size), void (*free)(void *p),
+s32 ATERMi_ApConfigGetResult(Ov03AtermResult *result); /* ATERMi_ApConfigGetResult */
+s32 ATERMi_ApConfigEnd(void); /* ATERMi_ApConfigEnd */
+s32 ATERMi_ApConfigStart(s32 a0, s32 a1, void (*callback)(const Ov03AtermState *state), void *(*alloc)(u32 size), void (*free)(void *p),
                        s32 a5); /* ATERMi_ApConfigStart */
 
-Ov03AtermState *data_02253A78;
+/* 0x02253A78 */
+Ov03AtermState *State;
 
-void func_ov03_02234608(void *p);
-void *func_ov03_02234614(u32 size);
-void func_ov03_02234624(const Ov03AtermState *state);
+void memFree(void *p);
+void *memAlloc(u32 size);
+void cbConfig(const Ov03AtermState *state);
 
 /* 0x02234750 DWCi_RAKUlInit */
-void func_ov03_02234750(void)
+void DWCi_RAKUlInit(void)
 {
-    data_02253A78 = func_ov03_0224BB24(sizeof(Ov03AtermState), -4);
-    if (func_ov03_0222B3E8(15, 0x40, func_ov03_02234624, func_ov03_02234614, func_ov03_02234608, 0x800) != TRUE) {
-        sub_02006fdc();
+    State = DWCi_HEAPlAllocEx(sizeof(Ov03AtermState), -4);
+    if (ATERMi_ApConfigStart(15, 0x40, cbConfig, memAlloc, memFree, 0x800) != TRUE) {
+        OS_Terminate();
     }
-    sub_02004b48(10);
+    OS_Sleep(10);
 }
 
 /* 0x02234724 DWCi_RAKUlEnd */
-void func_ov03_02234724(void)
+void DWCi_RAKUlEnd(void)
 {
-    if (func_ov03_0222B330() != TRUE) {
-        sub_02006fdc();
+    if (ATERMi_ApConfigEnd() != TRUE) {
+        OS_Terminate();
     }
-    func_ov03_0224BAD4(&data_02253A78);
+    DWCi_HEAPlFree_(&State);
 }
 
 /* 0x02234668 DWCi_RAKUlGetState: 0 = busy, 3 = done with a key this console can use */
-s32 func_ov03_02234668(void)
+s32 DWCi_RAKUlGetState(void)
 {
     Ov03AtermResult result;
 
-    switch (data_02253A78->state) {
+    switch (State->state) {
     case 0:
     case 1:
     case 3:
@@ -67,8 +68,8 @@ s32 func_ov03_02234668(void)
     case 4:
         return 2;
     case 6:
-        if (func_ov03_0222B2D8(&result) != TRUE) {
-            sub_02006fdc();
+        if (ATERMi_ApConfigGetResult(&result) != TRUE) {
+            OS_Terminate();
         }
         if (result.authMode >= 0 && result.authMode <= 3 && result.wepKeyId == 1) {
             return 3;
@@ -80,30 +81,30 @@ s32 func_ov03_02234668(void)
 }
 
 /* 0x0223463C DWCi_RAKUlSetResult */
-void func_ov03_0223463C(void)
+void DWCi_RAKUlSetResult(void)
 {
     Ov03AtermResult result;
 
-    if (func_ov03_0222B2D8(&result) != TRUE) {
-        sub_02006fdc();
+    if (ATERMi_ApConfigGetResult(&result) != TRUE) {
+        OS_Terminate();
     }
-    func_ov03_02244568(&result);
+    DWCi_SETTINGlSetRaku(&result);
 }
 
 /* 0x02234624 cbConfig (public code) */
-void func_ov03_02234624(const Ov03AtermState *state)
+void cbConfig(const Ov03AtermState *state)
 {
-    *data_02253A78 = *state;
+    *State = *state;
 }
 
 /* 0x02234614 memAlloc */
-void *func_ov03_02234614(u32 size)
+void *memAlloc(u32 size)
 {
-    return func_ov03_0224BB48(size, 32);
+    return DWCi_HEAPlAlloc(size, 32);
 }
 
 /* 0x02234608 memFree */
-void func_ov03_02234608(void *p)
+void memFree(void *p)
 {
-    func_ov03_0224BA8C(p);
+    DWCi_HEAPlFree2(p);
 }

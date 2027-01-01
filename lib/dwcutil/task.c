@@ -1,7 +1,8 @@
-/* ov03_0224cbe4: the tasks of the Wi-Fi setup screen (task.c of Nintendo's DWC utility): two lists, sorted by priority. List 0 runs in
+/* task.c (ov03, 0x0224CBE4): the tasks of the Wi-Fi setup screen (task.c of Nintendo's DWC utility): two lists, sorted by priority. List 0 runs in
  * the main loop, list 1 in the VBlank interrupt. Our own C.
  * Definitions from the last address to the first: the compiler puts them out in reverse order. */
 #include "types.h"
+#include "shared/nitro_sdk.h"
 #include "ov03_util.h"
 #include "ov03_w5o16.h"
 
@@ -28,126 +29,128 @@ typedef struct {
     Ov03Task *tasks; /* 0x3c */
 } Ov03TaskList;
 
-const u8 data_02250284[LISTS] = { 128, 32 };
+/* 0x02250284 */
+const u8 TSK_NUM[LISTS] = { 128, 32 };
 
-Ov03TaskList *data_02253C0C;
+/* 0x02253C0C */
+Ov03TaskList *MemTask;
 
-static void func_ov03_0224CBFC(s32 list, Ov03Task *task);
-static Ov03Task *func_ov03_0224CC7C(s32 list, Ov03TaskFunc callback, void *arg, u32 priority, u8 freeArg);
+static void deleteTcb(s32 list, Ov03Task *task);
+static Ov03Task *formTask(s32 list, Ov03TaskFunc callback, void *arg, u32 priority, u8 freeArg);
 
 /* 0x0224CE38 DWCi_TSKlInit */
-void func_ov03_0224CE38(void)
+void DWCi_TSKlInit(void)
 {
     s32 i;
 
-    data_02253C0C = func_ov03_0224BB48(sizeof(Ov03TaskList) * LISTS, 4);
+    MemTask = DWCi_HEAPlAlloc(sizeof(Ov03TaskList) * LISTS, 4);
     for (i = 0; i < LISTS; i++) {
-        data_02253C0C[i].count = data_02250284[i];
-        data_02253C0C[i].tasks = func_ov03_0224BB48(data_02250284[i] * sizeof(Ov03Task), 4);
-        data_02253C0C[i].freeTasks = func_ov03_0224AB98(data_02250284[i], data_02253C0C[i].tasks, sizeof(Ov03Task));
-        data_02253C0C[i].removals = func_ov03_0224ABD8(data_02250284[i]);
-        data_02253C0C[i].list = func_ov03_0224C46C();
-        data_02253C0C[i].head.priority = 0;
-        data_02253C0C[i].tail.priority = 0xff;
-        func_ov03_0224C3AC(data_02253C0C[i].list, &data_02253C0C[i].head);
-        func_ov03_0224C3BC(data_02253C0C[i].list, &data_02253C0C[i].tail);
-        data_02253C0C[i].active = TRUE;
+        MemTask[i].count = TSK_NUM[i];
+        MemTask[i].tasks = DWCi_HEAPlAlloc(TSK_NUM[i] * sizeof(Ov03Task), 4);
+        MemTask[i].freeTasks = DWCi_QUElFormEx(TSK_NUM[i], MemTask[i].tasks, sizeof(Ov03Task));
+        MemTask[i].removals = DWCi_QUElForm(TSK_NUM[i]);
+        MemTask[i].list = DWCi_LSTlForm();
+        MemTask[i].head.priority = 0;
+        MemTask[i].tail.priority = 0xff;
+        DWCi_LSTlPushFront(MemTask[i].list, &MemTask[i].head);
+        DWCi_LSTlPushBack(MemTask[i].list, &MemTask[i].tail);
+        MemTask[i].active = TRUE;
     }
 }
 
 /* 0x0224CDEC DWCi_TSKlEnd */
-void func_ov03_0224CDEC(void)
+void DWCi_TSKlEnd(void)
 {
     s32 i;
 
     for (i = 0; i < LISTS; i++) {
-        func_ov03_0224C448(data_02253C0C[i].list);
-        func_ov03_0224AB74(data_02253C0C[i].freeTasks);
+        DWCi_LSTlDelete(MemTask[i].list);
+        DWCi_QUElDelete(MemTask[i].freeTasks);
     }
-    func_ov03_0224BAD4(&data_02253C0C);
+    DWCi_HEAPlFree_(&MemTask);
 }
 
 /* 0x0224CD24 DWCi_TSKlAct */
-void func_ov03_0224CD24(s32 list)
+void DWCi_TSKlAct(s32 list)
 {
     Ov03Task *task;
     s32 i;
 
-    if (data_02253C0C[list].active) {
-        for (task = data_02253C0C[list].head.next; task != &data_02253C0C[list].tail; task = task->next) {
+    if (MemTask[list].active) {
+        for (task = MemTask[list].head.next; task != &MemTask[list].tail; task = task->next) {
             task->callback(task, task->arg);
         }
-        for (i = 0; i < data_02253C0C[list].count; i++) {
-            task = func_ov03_0224AABC(data_02253C0C[list].removals);
+        for (i = 0; i < MemTask[list].count; i++) {
+            task = DWCi_QUElPopBack(MemTask[list].removals);
             if (task == 0) {
                 break;
             }
-            func_ov03_0224CBFC(list, task);
+            deleteTcb(list, task);
         }
     }
 }
 
 /* 0x0224CD08 DWCi_TSKlForm */
-Ov03Task *func_ov03_0224CD08(s32 list, Ov03TaskFunc callback, void *arg, u32 priority)
+Ov03Task *DWCi_TSKlForm(s32 list, Ov03TaskFunc callback, void *arg, u32 priority)
 {
-    return func_ov03_0224CC7C(list, callback, arg, priority, FALSE);
+    return formTask(list, callback, arg, priority, FALSE);
 }
 
 /* 0x0224CC7C formTask: the new task goes behind those of the same priority */
-static Ov03Task *func_ov03_0224CC7C(s32 list, Ov03TaskFunc callback, void *arg, u32 priority, u8 freeArg)
+static Ov03Task *formTask(s32 list, Ov03TaskFunc callback, void *arg, u32 priority, u8 freeArg)
 {
     Ov03Task *position;
     Ov03Task *task;
     u32 irq;
 
-    task = func_ov03_0224AABC(data_02253C0C[list].freeTasks);
+    task = DWCi_QUElPopBack(MemTask[list].freeTasks);
     task->callback = callback;
     task->arg = arg;
     task->priority = priority;
     task->freeArg = freeArg;
-    irq = sub_020039bc(IRQ_VBLANK);
-    position = data_02253C0C[list].head.next;
+    irq = OS_DisableIrqMask(IRQ_VBLANK);
+    position = MemTask[list].head.next;
     for (;;) {
         if (priority < position->priority) {
-            func_ov03_0224C3CC(position, task);
+            DWCi_LSTlInsert(position, task);
             break;
         }
         position = position->next;
     }
-    sub_02003a04(irq);
+    OS_EnableIrqMask(irq);
     return task;
 }
 
 /* 0x0224CC74 DWCi_TSKlChangeFunc */
-void func_ov03_0224CC74(Ov03Task *task, Ov03TaskFunc callback)
+void DWCi_TSKlChangeFunc(Ov03Task *task, Ov03TaskFunc callback)
 {
     task->callback = callback;
 }
 
 /* 0x0224CC54 DWCi_TSKlDelete */
-void func_ov03_0224CC54(s32 list, Ov03Task *task)
+void DWCi_TSKlDelete(s32 list, Ov03Task *task)
 {
-    func_ov03_0224AB14(data_02253C0C[list].removals, task);
+    DWCi_QUElPushBack(MemTask[list].removals, task);
 }
 
 /* 0x0224CC48 DWCi_TSKlDeleteEx */
-void func_ov03_0224CC48(s32 list, Ov03Task *task)
+void DWCi_TSKlDeleteEx(s32 list, Ov03Task *task)
 {
-    func_ov03_0224CBFC(list, task);
+    deleteTcb(list, task);
 }
 
 /* 0x0224CBFC deleteTcb */
-static void func_ov03_0224CBFC(s32 list, Ov03Task *task)
+static void deleteTcb(s32 list, Ov03Task *task)
 {
     if (task->freeArg) {
-        func_ov03_0224BAD4(&task->arg);
+        DWCi_HEAPlFree_(&task->arg);
     }
-    func_ov03_0224C408(task);
-    func_ov03_0224AB14(data_02253C0C[list].freeTasks, task);
+    DWCi_LSTlErase(task);
+    DWCi_QUElPushBack(MemTask[list].freeTasks, task);
 }
 
 /* 0x0224CBE4 DWCi_TSKlOperate: 0 stops a list, 1 lets it run */
-void func_ov03_0224CBE4(s32 list, s32 operation)
+void DWCi_TSKlOperate(s32 list, s32 operation)
 {
-    data_02253C0C[list].active = operation;
+    MemTask[list].active = operation;
 }

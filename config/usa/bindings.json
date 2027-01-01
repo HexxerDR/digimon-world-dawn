@@ -63,7 +63,7 @@
   ]
  },
  "overlays": {
-  "src/engine/arm9_0202a56c.c": {
+  "src/engine/cursor_dialogs.c": {
    "func_ov00_021FE6C8": [
     "ov000",
     "0x021fe6c8",
@@ -75,7 +75,7 @@
     "the only overlay with a function at this address"
    ]
   },
-  "src/save/arm9_0202e748.c": {
+  "src/save/save_data.c": {
    "func_ov00_021FAC64": [
     "ov000",
     "0x021fac64",
@@ -87,7 +87,7 @@
     "the only overlay with an object at this address"
    ]
   },
-  "src/menu/arm9_02039204.c": {
+  "src/menu/main_menu.c": {
    "func_ov00_021FDEFC": [
     "ov000",
     "0x021fdefc",
@@ -139,7 +139,7 @@
     "the only overlay with a function at this address"
    ]
   },
-  "src/script/arm9_0203e12c.c": {
+  "src/script/script_commands.c": {
    "func_ov00_021FA95C": [
     "ov000",
     "0x021fa95c",
@@ -466,8 +466,8 @@
     "the only overlay with a function at this address"
    ]
   },
-  "src/digimon/arm9_0204d87c.c": {
-   "sub_021fc63c": [
+  "src/digimon/species_exp.c": {
+   "func_ov01_021FC63C": [
     "ov001",
     "0x021fc63c",
     "the only overlay with a function at this address"
@@ -477,12 +477,12 @@
     "0x021fc7d0",
     "the only overlay with a function at this address"
    ],
-   "sub_021fd070": [
+   "func_ov01_021FD070": [
     "ov001",
     "0x021fd070",
     "the only overlay with a function at this address"
    ],
-   "sub_021fd194": [
+   "func_ov01_021FD194": [
     "ov001",
     "0x021fd194",
     "the only overlay with a function at this address"
@@ -492,13 +492,13 @@
     "0x021fd8f4",
     "the only overlay with a function at this address"
    ],
-   "sub_021fec18": [
+   "func_ov01_021FEC18": [
     "ov001",
     "0x021fec18",
     "the only overlay with a function at this address"
    ]
   },
-  "src/battle/arm9_020537dc.c": {
+  "src/battle/battle_scene.c": {
    "func_ov00_021FEE9C": [
     "ov000",
     "0x021fee9c",
@@ -555,7 +555,7 @@
     "the only overlay with a function at this address"
    ]
   },
-  "src/battle/arm9_020540a4.c": {
+  "src/battle/battle_values.c": {
    "func_ov00_022037E8": [
     "ov000",
     "0x022037e8",
@@ -567,8 +567,8 @@
     "the only overlay with a function at this address"
    ]
   },
-  "src/digimon/arm9_0205b398.c": {
-   "sub_021fc63c": [
+  "src/digimon/digimon_status.c": {
+   "func_ov01_021FC63C": [
     "ov001",
     "0x021fc63c",
     "the only overlay with a function at this address"
@@ -578,17 +578,17 @@
     "0x021fcd24",
     "the only overlay with a function at this address"
    ],
-   "sub_021fd070": [
+   "func_ov01_021FD070": [
     "ov001",
     "0x021fd070",
     "the only overlay with a function at this address"
    ],
-   "sub_021fd194": [
+   "func_ov01_021FD194": [
     "ov001",
     "0x021fd194",
     "the only overlay with a function at this address"
    ],
-   "func_021FD8BC": [
+   "func_ov01_021FD8BC": [
     "ov001",
     "0x021fd8bc",
     "the only overlay with a function at this address"
@@ -598,7 +598,7 @@
     "0x021fd8f4",
     "the only overlay with a function at this address"
    ],
-   "sub_021fec18": [
+   "func_ov01_021FEC18": [
     "ov001",
     "0x021fec18",
     "the only overlay with a function at this address"
@@ -614,7 +614,7 @@
     "the only overlay with a function at this address"
    ]
   },
-  "src/field/arm9_0206018c.c": {
+  "src/field/characters.c": {
    "func_ov00_02200724": [
     "ov000",
     "0x02200724",
@@ -691,7 +691,7 @@
     "flag of ov00_02203ee8.c (sub screen: places on); 02063AC0 moves map characters and only runs on when it is set; in ov01 the address lies inside an array"
    ]
   },
-  "src/menu/arm9_0206700c.c": {
+  "src/menu/menu_panels.c": {
    "func_ov02_022292C8": [
     "ov002",
     "0x022292c8",
@@ -723,8 +723,8 @@
     "the only overlay with a function at this address"
    ]
   },
-  "src/digimon/arm9_02077924.c": {
-   "sub_021fc63c": [
+  "src/digimon/digivolve_scenes.c": {
+   "func_ov01_021FC63C": [
     "ov001",
     "0x021fc63c",
     "the only overlay with a function at this address"
@@ -734,22 +734,22 @@
     "0x021fc7d0",
     "the only overlay with a function at this address"
    ],
-   "sub_021fd070": [
+   "func_ov01_021FD070": [
     "ov001",
     "0x021fd070",
     "the only overlay with a function at this address"
    ],
-   "sub_021fd194": [
+   "func_ov01_021FD194": [
     "ov001",
     "0x021fd194",
     "the only overlay with a function at this address"
    ],
-   "sub_021fd258": [
+   "func_ov01_021FD258": [
     "ov001",
     "0x021fd258",
     "the only overlay with a function at this address"
    ],
-   "func_021FD8BC": [
+   "func_ov01_021FD8BC": [
     "ov001",
     "0x021fd8bc",
     "the only overlay with a function at this address"
@@ -759,20 +759,20 @@
     "0x021fd8f4",
     "the only overlay with a function at this address"
    ],
-   "func_021FD930": [
+   "func_ov01_021FD930": [
     "ov001",
     "0x021fd930",
     "the only overlay with a function at this address"
    ]
   },
-  "src/engine/arm9_0207d54c.c": {
+  "src/engine/background_loading.c": {
    "func_ov11_022A4EF4": [
     "ov011",
     "0x022a4ef4",
     "the only overlay with a function at this address"
    ]
   },
-  "src/engine/arm9_020cb754.c": {
+  "src/engine/scene_switch.c": {
    "func_ov00_021FEE9C": [
     "ov000",
     "0x021fee9c",
@@ -874,7 +874,7 @@
     "the only overlay with a function at this address"
    ]
   },
-  "src/graphics/arm9_020cf2e0.c": {
+  "src/graphics/sprite_groups.c": {
    "func_ov00_02203818": [
     "ov000",
     "0x02203818",
@@ -906,7 +906,7 @@
     "the only overlay with a function at this address"
    ]
   },
-  "src/farm/arm9_020d142c.c": {
+  "src/farm/farm_pc.c": {
    "func_ov06_02289E34": [
     "ov006",
     "0x02289e34",
@@ -1042,12 +1042,12 @@
     "0x0228f1e4",
     "the only overlay with a function at this address"
    ],
-   "sub_02292de8": [
+   "func_ov06_02292DE8": [
     "ov006",
     "0x02292de8",
     "the only overlay with a function at this address"
    ],
-   "sub_02292e38": [
+   "func_ov06_02292E38": [
     "ov006",
     "0x02292e38",
     "the only overlay with a function at this address"
@@ -1088,7 +1088,7 @@
     "the only overlay with a function at this address"
    ]
   },
-  "src/shop/arm9_020d9d24.c": {
+  "src/shop/shop_scene.c": {
    "func_ov00_021FEE9C": [
     "ov000",
     "0x021fee9c",
@@ -1175,14 +1175,14 @@
     "the only overlay with a function at this address"
    ]
   },
-  "src/wireless/arm9_020dd308.c": {
+  "src/wireless/wifi_session.c": {
    "func_ov03_02233FD8": [
     "ov003",
     "0x02233fd8",
     "the only overlay with a function at this address"
    ]
   },
-  "src/battle/arm9_020e05b8.c": {
+  "src/wireless/link_battle_job.c": {
    "func_ov02_02227E30": [
     "ov002",
     "0x02227e30",
@@ -1204,7 +1204,7 @@
     "the only overlay with a function at this address"
    ]
   },
-  "src/wireless/arm9_020e1630.c": {
+  "src/wireless/link_trade.c": {
    "func_ov12_022A4CA0": [
     "ov012",
     "0x022a4ca0",
@@ -1216,7 +1216,7 @@
     "the only overlay with a function at this address"
    ]
   },
-  "src/wireless/arm9_020e1998.c": {
+  "src/wireless/end_training.c": {
    "func_ov12_022A51B4": [
     "ov012",
     "0x022a51b4",
@@ -1228,13 +1228,13 @@
     "the only overlay with a function at this address"
    ]
   },
-  "src/wireless/arm9_020e2078.c": {
-   "sub_02285174": [
+  "src/wireless/digimon_matching.c": {
+   "func_ov06_02285174": [
     "ov006",
     "0x02285174",
     "the only overlay with a function at this address"
    ],
-   "sub_02286090": [
+   "func_ov06_02286090": [
     "ov006",
     "0x02286090",
     "the only overlay with a function at this address"
@@ -1310,7 +1310,7 @@
     "the only overlay with a function at this address"
    ]
   },
-  "src/wireless/arm9_020e3f18.c": {
+  "src/wireless/partner_farm.c": {
    "func_ov00_021FA95C": [
     "ov000",
     "0x021fa95c",
@@ -1321,17 +1321,17 @@
     "0x021fdefc",
     "the only overlay with a function at this address"
    ],
-   "sub_02285174": [
+   "func_ov06_02285174": [
     "ov006",
     "0x02285174",
     "the only overlay with a function at this address"
    ],
-   "sub_02286030": [
+   "func_ov06_02286030": [
     "ov006",
     "0x02286030",
     "the only overlay with a function at this address"
    ],
-   "sub_02286090": [
+   "func_ov06_02286090": [
     "ov006",
     "0x02286090",
     "the only overlay with a function at this address"
@@ -1397,7 +1397,7 @@
     "the only overlay with a function at this address"
    ]
   },
-  "src/farm/arm9_020e8b70.c": {
+  "src/farm/farm_training.c": {
    "func_ov14_022A4CA0": [
     "ov014",
     "0x022a4ca0",
@@ -1429,26 +1429,26 @@
     "the only overlay with a function at this address"
    ]
   },
-  "src/digimon/arm9_020e8f24.c": {
-   "sub_02286030": [
+  "src/digimon/digimon_list.c": {
+   "func_ov06_02286030": [
     "ov006",
     "0x02286030",
     "the only overlay with a function at this address"
    ]
   },
-  "src/digimon/arm9_020eb2f8.c": {
-   "sub_02285174": [
+  "src/digimon/move_digimon.c": {
+   "func_ov06_02285174": [
     "ov006",
     "0x02285174",
     "the only overlay with a function at this address"
    ],
-   "sub_02286090": [
+   "func_ov06_02286090": [
     "ov006",
     "0x02286090",
     "the only overlay with a function at this address"
    ]
   },
-  "src/battle/ov02_02227e20.c": {
+  "src/battle/battle.c": {
    "func_ov01_021FA900": [
     "ov001",
     "0x021fa900",
@@ -1479,12 +1479,12 @@
     "0x021fc26c",
     "the only overlay with a function at this address"
    ],
-   "sub_021fc2a8": [
+   "func_ov01_021FC2A8": [
     "ov001",
     "0x021fc2a8",
     "the only overlay with a function at this address"
    ],
-   "sub_021fc63c": [
+   "func_ov01_021FC63C": [
     "ov001",
     "0x021fc63c",
     "the only overlay with a function at this address"
@@ -1494,17 +1494,17 @@
     "0x021fc7d0",
     "the only overlay with a function at this address"
    ],
-   "sub_021fd070": [
+   "func_ov01_021FD070": [
     "ov001",
     "0x021fd070",
     "the only overlay with a function at this address"
    ],
-   "sub_021fd194": [
+   "func_ov01_021FD194": [
     "ov001",
     "0x021fd194",
     "the only overlay with a function at this address"
    ],
-   "sub_021fd258": [
+   "func_ov01_021FD258": [
     "ov001",
     "0x021fd258",
     "the only overlay with a function at this address"
@@ -1514,12 +1514,12 @@
     "0x021fd8f4",
     "the only overlay with a function at this address"
    ],
-   "func_021FD930": [
+   "func_ov01_021FD930": [
     "ov001",
     "0x021fd930",
     "the only overlay with a function at this address"
    ],
-   "func_021FD994": [
+   "func_ov01_021FD994": [
     "ov001",
     "0x021fd994",
     "the only overlay with a function at this address"
@@ -1539,7 +1539,7 @@
     "0x021fead8",
     "the only overlay with a function at this address"
    ],
-   "sub_021fec18": [
+   "func_ov01_021FEC18": [
     "ov001",
     "0x021fec18",
     "the only overlay with a function at this address"
@@ -1549,7 +1549,7 @@
     "0x021fecb8",
     "the only overlay with a function at this address"
    ],
-   "func_021FED14": [
+   "func_ov01_021FED14": [
     "ov001",
     "0x021fed14",
     "the only overlay with a function at this address"
@@ -1575,13 +1575,13 @@
     "the only overlay with a function at this address"
    ]
   },
-  "src/battle/ov02_0224d8f8.c": {
-   "sub_021fc2a8": [
+  "src/battle/link_battle_setup.c": {
+   "func_ov01_021FC2A8": [
     "ov001",
     "0x021fc2a8",
     "the only overlay with a function at this address"
    ],
-   "sub_021fc63c": [
+   "func_ov01_021FC63C": [
     "ov001",
     "0x021fc63c",
     "the only overlay with a function at this address"
@@ -1591,17 +1591,17 @@
     "0x021fc7d0",
     "the only overlay with a function at this address"
    ],
-   "sub_021fd070": [
+   "func_ov01_021FD070": [
     "ov001",
     "0x021fd070",
     "the only overlay with a function at this address"
    ],
-   "sub_021fd194": [
+   "func_ov01_021FD194": [
     "ov001",
     "0x021fd194",
     "the only overlay with a function at this address"
    ],
-   "sub_021fd258": [
+   "func_ov01_021FD258": [
     "ov001",
     "0x021fd258",
     "the only overlay with a function at this address"
@@ -1611,13 +1611,13 @@
     "0x021fd8f4",
     "the only overlay with a function at this address"
    ],
-   "sub_021fec18": [
+   "func_ov01_021FEC18": [
     "ov001",
     "0x021fec18",
     "the only overlay with a function at this address"
    ]
   },
-  "src/farm/ov06_0228c7e8.c": {
+  "src/farm/farm_map.c": {
    "func_ov00_02200754": [
     "ov000",
     "0x02200754",
@@ -1679,60 +1679,60 @@
     "the only overlay with a function at this address"
    ]
   },
-  "src/menu/ov07_02283de0.c": {
-   "sub_021FABA0": [
+  "src/menu/inventory.c": {
+   "func_ov01_021FABA0": [
     "ov001",
     "0x021faba0",
     "the only overlay with a function at this address"
    ],
-   "func_021FAC14": [
+   "func_ov01_021FAC14": [
     "ov001",
     "0x021fac14",
     "02283DE0 closes the screen 02283EDC opens, and that loads index 2 (-> ov01); result unused, ov01's returns nothing, ov00's a value"
    ],
-   "sub_021fc26c": [
+   "func_ov01_021FC26C": [
     "ov001",
     "0x021fc26c",
     "the only overlay with a function at this address"
    ],
-   "sub_021ff07c": [
+   "func_ov01_021FF07C": [
     "ov001",
     "0x021ff07c",
     "the only overlay with a function at this address"
    ],
-   "sub_021ffa6c": [
+   "func_ov01_021FFA6C": [
     "ov001",
     "0x021ffa6c",
     "the only overlay with a function at this address"
    ],
-   "sub_0222928c": [
+   "func_ov02_0222928C": [
     "ov002",
     "0x0222928c",
     "the only overlay with a function at this address"
    ],
-   "sub_02229298": [
+   "func_ov02_02229298": [
     "ov002",
     "0x02229298",
     "the only overlay with a function at this address"
    ],
-   "sub_022292a4": [
+   "func_ov02_022292A4": [
     "ov002",
     "0x022292a4",
     "the only overlay with a function at this address"
    ],
-   "sub_022292B0": [
+   "func_ov02_022292B0": [
     "ov002",
     "0x022292b0",
     "the only overlay with a function at this address"
    ],
-   "func_022292BC": [
+   "func_ov02_022292BC": [
     "ov002",
     "0x022292bc",
     "the only overlay with a function at this address"
    ]
   },
-  "src/digimon/ov07_02288af4.c": {
-   "sub_021fc63c": [
+  "src/digimon/digivolution_screen.c": {
+   "func_ov01_021FC63C": [
     "ov001",
     "0x021fc63c",
     "the only overlay with a function at this address"
@@ -1742,12 +1742,12 @@
     "0x021fc7d0",
     "the only overlay with a function at this address"
    ],
-   "sub_021fd070": [
+   "func_ov01_021FD070": [
     "ov001",
     "0x021fd070",
     "the only overlay with a function at this address"
    ],
-   "sub_021fd194": [
+   "func_ov01_021FD194": [
     "ov001",
     "0x021fd194",
     "the only overlay with a function at this address"
@@ -1757,13 +1757,13 @@
     "0x021fd8f4",
     "the only overlay with a function at this address"
    ],
-   "sub_021fec18": [
+   "func_ov01_021FEC18": [
     "ov001",
     "0x021fec18",
     "the only overlay with a function at this address"
    ]
   },
-  "src/menu/ov07_02292078.c": {
+  "src/menu/tamer_info.c": {
    "func_ov00_021FAC98": [
     "ov000",
     "0x021fac98",
@@ -1775,8 +1775,8 @@
     "the only overlay with a function at this address"
    ]
   },
-  "src/digimon/ov07_022935e4.c": {
-   "sub_021fc63c": [
+  "src/digimon/digimon_menu.c": {
+   "func_ov01_021FC63C": [
     "ov001",
     "0x021fc63c",
     "the only overlay with a function at this address"
@@ -1786,17 +1786,17 @@
     "0x021fc7d0",
     "the only overlay with a function at this address"
    ],
-   "sub_021fd070": [
+   "func_ov01_021FD070": [
     "ov001",
     "0x021fd070",
     "the only overlay with a function at this address"
    ],
-   "sub_021fd194": [
+   "func_ov01_021FD194": [
     "ov001",
     "0x021fd194",
     "the only overlay with a function at this address"
    ],
-   "func_021FD8BC": [
+   "func_ov01_021FD8BC": [
     "ov001",
     "0x021fd8bc",
     "the only overlay with a function at this address"
@@ -1806,7 +1806,7 @@
     "0x021fd8f4",
     "the only overlay with a function at this address"
    ],
-   "sub_021fec18": [
+   "func_ov01_021FEC18": [
     "ov001",
     "0x021fec18",
     "the only overlay with a function at this address"
@@ -1837,8 +1837,8 @@
     "the only overlay with a function at this address"
    ]
   },
-  "src/digimon/ov07_0229dc28.c": {
-   "sub_021fc63c": [
+  "src/digimon/gallery.c": {
+   "func_ov01_021FC63C": [
     "ov001",
     "0x021fc63c",
     "the only overlay with a function at this address"
@@ -1848,44 +1848,44 @@
     "0x021fcd24",
     "the only overlay with a function at this address"
    ],
-   "sub_021fd070": [
+   "func_ov01_021FD070": [
     "ov001",
     "0x021fd070",
     "the only overlay with a function at this address"
    ],
-   "sub_021fd194": [
+   "func_ov01_021FD194": [
     "ov001",
     "0x021fd194",
     "the only overlay with a function at this address"
    ],
-   "sub_021fd258": [
+   "func_ov01_021FD258": [
     "ov001",
     "0x021fd258",
     "the only overlay with a function at this address"
    ],
-   "func_021FD930": [
+   "func_ov01_021FD930": [
     "ov001",
     "0x021fd930",
     "the only overlay with a function at this address"
    ],
-   "func_021FD994": [
+   "func_ov01_021FD994": [
     "ov001",
     "0x021fd994",
     "the only overlay with a function at this address"
    ],
-   "sub_021fec18": [
+   "func_ov01_021FEC18": [
     "ov001",
     "0x021fec18",
     "the only overlay with a function at this address"
    ],
-   "func_021FED14": [
+   "func_ov01_021FED14": [
     "ov001",
     "0x021fed14",
     "the only overlay with a function at this address"
    ]
   },
-  "src/digimon/stats_screen_0229ad08.c": {
-   "sub_021fc63c": [
+  "src/digimon/species_stats.c": {
+   "func_ov01_021FC63C": [
     "ov001",
     "0x021fc63c",
     "the only overlay with a function at this address"
@@ -1895,17 +1895,17 @@
     "0x021fcd24",
     "the only overlay with a function at this address"
    ],
-   "sub_021fd070": [
+   "func_ov01_021FD070": [
     "ov001",
     "0x021fd070",
     "the only overlay with a function at this address"
    ],
-   "sub_021fd194": [
+   "func_ov01_021FD194": [
     "ov001",
     "0x021fd194",
     "the only overlay with a function at this address"
    ],
-   "func_021FD8BC": [
+   "func_ov01_021FD8BC": [
     "ov001",
     "0x021fd8bc",
     "the only overlay with a function at this address"
@@ -1915,14 +1915,14 @@
     "0x021fd8f4",
     "the only overlay with a function at this address"
    ],
-   "sub_021fec18": [
+   "func_ov01_021FEC18": [
     "ov001",
     "0x021fec18",
     "the only overlay with a function at this address"
    ]
   },
-  "src/digilab/combine_scene_022857b4.c": {
-   "sub_021fc63c": [
+  "src/digilab/digilab.c": {
+   "func_ov01_021FC63C": [
     "ov001",
     "0x021fc63c",
     "the only overlay with a function at this address"
@@ -1932,17 +1932,17 @@
     "0x021fc7d0",
     "the only overlay with a function at this address"
    ],
-   "sub_021fd070": [
+   "func_ov01_021FD070": [
     "ov001",
     "0x021fd070",
     "the only overlay with a function at this address"
    ],
-   "sub_021fd194": [
+   "func_ov01_021FD194": [
     "ov001",
     "0x021fd194",
     "the only overlay with a function at this address"
    ],
-   "func_021FD8BC": [
+   "func_ov01_021FD8BC": [
     "ov001",
     "0x021fd8bc",
     "the only overlay with a function at this address"
@@ -1952,19 +1952,19 @@
     "0x021fd8f4",
     "the only overlay with a function at this address"
    ],
-   "func_021FD930": [
+   "func_ov01_021FD930": [
     "ov001",
     "0x021fd930",
     "the only overlay with a function at this address"
    ],
-   "sub_021fec18": [
+   "func_ov01_021FEC18": [
     "ov001",
     "0x021fec18",
     "the only overlay with a function at this address"
    ]
   },
-  "src/digilab/ov11_022a4ca0.c": {
-   "sub_021fc63c": [
+  "src/digilab/digiconvert_list.c": {
+   "func_ov01_021FC63C": [
     "ov001",
     "0x021fc63c",
     "the only overlay with a function at this address"
@@ -1974,17 +1974,17 @@
     "0x021fcd24",
     "the only overlay with a function at this address"
    ],
-   "sub_021fd070": [
+   "func_ov01_021FD070": [
     "ov001",
     "0x021fd070",
     "the only overlay with a function at this address"
    ],
-   "sub_021fd194": [
+   "func_ov01_021FD194": [
     "ov001",
     "0x021fd194",
     "the only overlay with a function at this address"
    ],
-   "func_021FD8BC": [
+   "func_ov01_021FD8BC": [
     "ov001",
     "0x021fd8bc",
     "the only overlay with a function at this address"
@@ -1994,29 +1994,29 @@
     "0x021fd8f4",
     "the only overlay with a function at this address"
    ],
-   "func_021FD930": [
+   "func_ov01_021FD930": [
     "ov001",
     "0x021fd930",
     "the only overlay with a function at this address"
    ],
-   "func_021FD994": [
+   "func_ov01_021FD994": [
     "ov001",
     "0x021fd994",
     "the only overlay with a function at this address"
    ],
-   "sub_021fec18": [
+   "func_ov01_021FEC18": [
     "ov001",
     "0x021fec18",
     "the only overlay with a function at this address"
    ],
-   "func_021FED14": [
+   "func_ov01_021FED14": [
     "ov001",
     "0x021fed14",
     "the only overlay with a function at this address"
    ]
   },
-  "src/wireless/ov12_022a4ca0.c": {
-   "sub_02285088": [
+  "src/wireless/trade_screen.c": {
+   "func_ov06_02285088": [
     "ov006",
     "0x02285088",
     "the only overlay with a function at this address"
@@ -2026,17 +2026,17 @@
     "0x022850fc",
     "the only overlay with a function at this address"
    ],
-   "sub_02285174": [
+   "func_ov06_02285174": [
     "ov006",
     "0x02285174",
     "the only overlay with a function at this address"
    ],
-   "sub_02286030": [
+   "func_ov06_02286030": [
     "ov006",
     "0x02286030",
     "the only overlay with a function at this address"
    ],
-   "sub_02286090": [
+   "func_ov06_02286090": [
     "ov006",
     "0x02286090",
     "the only overlay with a function at this address"
@@ -2047,8 +2047,8 @@
     "the only overlay with a function at this address"
    ]
   },
-  "src/menu/ov13_022a4ca0.c": {
-   "func_021FEE9C": [
+  "src/menu/new_entry_screens.c": {
+   "func_ov00_021FEE9C": [
     "ov000",
     "0x021fee9c",
     "the only overlay with a function at this address"
@@ -2058,7 +2058,7 @@
     "0x02200c94",
     "the only overlay with a function at this address"
    ],
-   "func_022034D0": [
+   "func_ov00_022034D0": [
     "ov000",
     "0x022034d0",
     "the only overlay with a function at this address"
@@ -2068,13 +2068,13 @@
     "0x022036c8",
     "the only overlay with a function at this address"
    ],
-   "func_022036F4": [
+   "func_ov00_022036F4": [
     "ov000",
     "0x022036f4",
     "the only overlay with a function at this address"
    ]
   },
-  "src/farm/ov14_022a4ca0.c": {
+  "src/farm/training_digimon.c": {
    "func_ov06_022861D4": [
     "ov006",
     "0x022861d4",
@@ -2091,7 +2091,7 @@
     "the only overlay with a function at this address"
    ]
   },
-  "src/farm/ov14_022a527c.c": {
+  "src/farm/training_farms.c": {
    "func_ov06_02290058": [
     "ov006",
     "0x02290058",
@@ -2113,7 +2113,7 @@
     "between 02290058, 022900EC, 0229010C, which only ov06 has"
    ]
   },
-  "src/farm/ov14_022a67ec.c": {
+  "src/farm/training_food.c": {
    "func_ov06_0228A2D4": [
     "ov006",
     "0x0228a2d4",
@@ -2135,7 +2135,7 @@
     "the only overlay with a function at this address"
    ]
   },
-  "src/menu/ov15_022a4ca0.c": {
+  "src/menu/script_notice.c": {
    "func_02200C94": [
     "ov000",
     "0x02200c94",
@@ -2147,45 +2147,45 @@
     "the only overlay with a function at this address"
    ]
   },
-  "src/farm/ov16_022a4ca0.c": {
-   "sub_02285174": [
+  "src/farm/main_menu_farm.c": {
+   "func_ov06_02285174": [
     "ov006",
     "0x02285174",
     "the only overlay with a function at this address"
    ],
-   "sub_02286090": [
+   "func_ov06_02286090": [
     "ov006",
     "0x02286090",
     "the only overlay with a function at this address"
    ],
-   "sub_02292de8": [
+   "func_ov06_02292DE8": [
     "ov006",
     "0x02292de8",
     "the only overlay with a function at this address"
    ],
-   "sub_02292e38": [
+   "func_ov06_02292E38": [
     "ov006",
     "0x02292e38",
     "the only overlay with a function at this address"
    ],
-   "sub_0229623c": [
+   "func_ov06_0229623C": [
     "ov006",
     "0x0229623c",
     "the only overlay with a function at this address"
    ],
-   "sub_02296294": [
+   "func_ov06_02296294": [
     "ov006",
     "0x02296294",
     "the only overlay with a function at this address"
    ]
   },
-  "src/title/ov17_022a4ca0.c": {
-   "sub_021fc2a8": [
+  "src/title/title_menu.c": {
+   "func_ov01_021FC2A8": [
     "ov001",
     "0x021fc2a8",
     "the only overlay with a function at this address"
    ],
-   "sub_021fc63c": [
+   "func_ov01_021FC63C": [
     "ov001",
     "0x021fc63c",
     "the only overlay with a function at this address"
@@ -2195,17 +2195,17 @@
     "0x021fc7d0",
     "the only overlay with a function at this address"
    ],
-   "sub_021fd070": [
+   "func_ov01_021FD070": [
     "ov001",
     "0x021fd070",
     "the only overlay with a function at this address"
    ],
-   "sub_021fd194": [
+   "func_ov01_021FD194": [
     "ov001",
     "0x021fd194",
     "the only overlay with a function at this address"
    ],
-   "sub_021fd258": [
+   "func_ov01_021FD258": [
     "ov001",
     "0x021fd258",
     "the only overlay with a function at this address"
@@ -2215,12 +2215,12 @@
     "0x021fd8f4",
     "the only overlay with a function at this address"
    ],
-   "sub_021fdaa0": [
+   "func_ov01_021FDAA0": [
     "ov001",
     "0x021fdaa0",
     "the only overlay with a function at this address"
    ],
-   "sub_021fec18": [
+   "func_ov01_021FEC18": [
     "ov001",
     "0x021fec18",
     "the only overlay with a function at this address"

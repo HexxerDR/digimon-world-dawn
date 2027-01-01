@@ -1,6 +1,6 @@
 /* NitroSDK OS IRQ handler, the ITCM part (OS_IrqHandler, OS_IrqHandler_ThreadSwitch), 01FF8000-01FF81B4.
  * Public code: pret/pokediamond, arm9/lib/NitroSDK/src/OS_irqHandler.c. The arm9 part of the same file stands in
- * arm9_020037b4.c.
+ * OS_irqHandler.c. The labels of the assembly have names, there addresses (n31).
  * ASSEMBLY BY ORIGIN, both functions (asm functions in the SDK itself, in every public source of it): OS_IrqHandler is
  * entered by the exception vector and leaves by bx into the handler with lr set to the thread switch;
  * OS_IrqHandler_ThreadSwitch changes the processor mode (msr) and saves/restores the user registers (stmib/ldmib ^).
@@ -29,10 +29,10 @@ asm void OS_IrqHandler(void)
     ands r1, r1, r2
     ldmeqfd sp!, {pc}
     mov r3, #0x80000000
-_01FF8028:
+findHighestIrq:
     clz r0, r1
     bics r1, r1, r3, lsr r0
-    bne _01FF8028
+    bne findHighestIrq
     mov r1, r3, lsr r0
     str r1, [ip, #0x4]
     rsbs r0, r0, #0x1f
@@ -49,8 +49,8 @@ asm void OS_IrqHandler_ThreadSwitch(void)
     ldr ip, [ip]
     mov r2, #0x1
     cmp ip, #0x0
-    beq _01FF80A8
-_01FF8070:
+    beq checkReschedule
+wakeWaitingThread:
     str r2, [ip, #0x64]
     str r3, [ip, #0x78]
     str r3, [ip, #0x7c]
@@ -58,14 +58,14 @@ _01FF8070:
     str r3, [ip, #0x80]
     mov ip, r0
     cmp ip, #0x0
-    bne _01FF8070
+    bne wakeWaitingThread
     ldr ip, =OSi_IrqThreadQueue
     str r3, [ip]
     str r3, [ip, #0x4]
     ldr ip, =OSi_ThreadInfo
     mov r1, #0x1
     strh r1, [ip]
-_01FF80A8:
+checkReschedule:
     ldr ip, =OSi_ThreadInfo
     ldrh r1, [ip]
     cmp r1, #0x0
@@ -76,30 +76,30 @@ _01FF80A8:
     msr CPSR_c, r3
     add r2, ip, #0x8
     ldr r1, [r2]
-_01FF80D0:
+findReadyThread:
     cmp r1, #0x0
     ldrneh r0, [r1, #0x64]
     cmpne r0, #0x1
     ldrne r1, [r1, #0x68]
-    bne _01FF80D0
+    bne findReadyThread
     cmp r1, #0x0
-    bne _01FF80F8
-_01FF80EC:
+    bne readyThreadFound
+returnWithoutSwitch:
     mov r3, #0x92
     msr CPSR_c, r3
     ldr pc, [sp], #0x4
-_01FF80F8:
+readyThreadFound:
     ldr r0, [ip, #0x4]
     cmp r1, r0
-    beq _01FF80EC
+    beq returnWithoutSwitch
     ldr r3, [ip, #0xC]
     cmp r3, #0x0
-    beq _01FF8120
+    beq switchThread
     stmdb sp!, {r0, r1, ip}
     mov lr, pc
     bx r3
     ldmia sp!, {r0, r1, ip}
-_01FF8120:
+switchThread:
     str r1, [ip, #0x4]
     mrs r2, SPSR
     str r2, [r0, #0x0]!
@@ -136,7 +136,7 @@ _01FF8120:
 }
 #pragma section ITCM end
 
-#if 0 /* arm9 part of the public file (020037B4): arm9_020037b4.c */
+#if 0 /* arm9 part of the public file (020037B4): OS_irqHandler.c */
 void OS_WaitIrq(BOOL clear, OSIrqMask irqFlags)
 {
     OSIntrMode lastIntrMode = OS_DisableInterrupts();

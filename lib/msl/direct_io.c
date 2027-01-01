@@ -1,7 +1,7 @@
 /* Writing to a stream (direct_io.c of CodeWarrior's C library).
  * Public code: fossil-fighters, libs/msl/src/direct_io.c. Changes:
  * - the function is __fwrite, the inner one without the lock, as stdio_api.h and the pokeheartgold project name it (this library
- *   has the locks, see arm9_data_02134540).
+ *   has the locks, see critical_regions_nitro.c).
  * - save_buffer and save_size are declared together with their values, save_buffer first (the two loads at 02019DF4). */
 #include "types.h"
 #include <buffer_io.h>

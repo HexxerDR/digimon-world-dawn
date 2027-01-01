@@ -1,10 +1,10 @@
-/* ov03_02227e20: the AOSS client (aoss.c of Nintendo's DWC utility), Buffalo's one-touch setup. It looks for the access point named
+/* aoss.c (ov03, 0x02227E20): the AOSS client (aoss.c of Nintendo's DWC utility), Buffalo's one-touch setup. It looks for the access point named
  * ESSID-AOSS, joins it with a fixed WEP key and talks to it in UDP packets on port 22416 in three stages: hello, security settings, end.
  * The packets are encrypted with RC4 under the id of the access point; the result are the keys of the network.
  * Our own C. File border, names in the comments and struct fields from pokebw2, lib/dwcutil/src/aoss.c (a newer version).
  * THUMB code. Definitions from the last address to the first: the compiler puts them out in reverse order. */
 #include "types.h"
-#include "shared/arm9_lib.h"
+#include "shared/nitro_sdk.h"
 #include "ov03_util.h"
 
 #define AOSS_SSID "ESSID-AOSS"
@@ -63,8 +63,8 @@ typedef struct {
 
 typedef struct {
     u16 version;
-    u16 unk02;
-    u16 unk04;
+    u16 unused2; /* SetPacketHeader sets both to 0, nobody reads them */
+    u16 unused4;
     u16 command; /* 0x06 */
     u16 type;
     u16 size; /* 0x0a: of the body */
@@ -84,7 +84,7 @@ typedef struct {
 typedef struct {
     s32 sock;
     s32 length;
-    s32 unk08;
+    s32 unused8;
     u8 data[0x5ec];
 } Packet;
 
@@ -167,7 +167,7 @@ typedef struct {
 
 typedef struct {
     u32 router;
-    u32 unk04[3];
+    u32 pad4[3];
     u32 client;
 } Endpoints;
 
@@ -200,110 +200,128 @@ typedef struct {
     u8 key[0x62];
 } CipherKey;
 
-s32 sub_0200e6a0(RtcTime *time); /* RTC_GetTime */
+s32 RTC_GetTime(RtcTime *time); /* RTC_GetTime */
 
-void func_ov03_02227E20(s32 sock, Ov03PollFd *fd);
-void func_ov03_02227E28(Ov03PollFd *fd);
-u16 func_ov03_02227E34(void);
-s32 func_ov03_02227EB0(const char *text);
-u16 func_ov03_02227EC4(u16 value);
-u32 func_ov03_02227EDC(u32 value);
-u16 func_ov03_02227F14(u16 value);
-u32 func_ov03_02227F2C(u32 value);
-s32 func_ov03_02227F64(s32 sock);
-s32 func_ov03_02227F6C(s32 sock, Ov03SockAddr *addr, u8 length);
-s32 func_ov03_02227F78(s32 domain, s32 type, s32 protocol);
-s32 func_ov03_02227F80(s32 sock, s32 level, s32 name, const void *value, s32 length);
-s32 func_ov03_02227F84(s32 sock, const void *buffer, s32 size, s32 flags, Ov03SockAddr *to, s32 toLength);
-s32 func_ov03_02227F9C(s32 count, Ov03PollFd *readFds, void *writeFds, void *exceptFds, TimeVal *timeout);
-s32 func_ov03_02227FE8(s32 sock, void *buffer, s32 size, s32 flags, Ov03SockAddr *from, s32 *fromLength);
-void func_ov03_02228004(void *dst, s32 value, u32 size);
-void func_ov03_02228010(void *dst, const void *src, u32 size);
-s32 func_ov03_02228020(const u8 *a, const u8 *b, s32 size);
-s32 func_ov03_02228048(void);
-s32 func_ov03_02228074(u32 addr, u32 netmask, u32 router);
-void func_ov03_022280D8(u32 name, void *p, s32 size);
-void *func_ov03_022280F0(u32 name, s32 size);
-void func_ov03_02228114(u8 *block, s32 length, u8 *work);
-void func_ov03_02228150(const char *mask, u8 *block, s32 length);
-void func_ov03_0222817C(s32 round, char *out, s32 length, const char *key, s32 keyLength);
-s32 func_ov03_022281C8(u8 *block, s32 length, const char *key, s32 keyLength);
-void func_ov03_02228254(s32 ready, u32 *table);
-u32 func_ov03_02228290(u32 crc, const u8 *data, s32 length, s32 ready, u32 *table);
-u8 func_ov03_022282D0(const u8 *data, s32 length);
-u32 func_ov03_022282FC(Rc4 *rc4);
-void func_ov03_02228344(Rc4 *rc4, u8 *out, const u8 *in, u32 length);
-void func_ov03_02228374(Rc4 *rc4, const u8 *key, u32 keyLength, u32 n);
-s32 func_ov03_022283E0(const u8 *in, u8 *out, u32 length, u8 checksum, const u8 *iv, const u8 *key, u32 keyLength);
-s32 func_ov03_02228474(const u8 *in, u8 *out, u32 length, u8 *checksum, u8 *iv, const u8 *key, u32 keyLength);
-s32 func_ov03_022284F8(const void *buffer, s32 length, s32 toAll, s32 sock);
-void func_ov03_02228560(Header *header, s32 command, s32 length, s32 flags, s8 checksum, s8 protocol, const u8 *id);
-void func_ov03_022285C0(s32 encrypt, u8 *dst, const u8 *src, s16 *length, s16 *flags, s8 *checksum);
-s16 func_ov03_0222861C(u8 *buffer);
-s32 func_ov03_022286A8(const Endpoints *endpoints, const u8 *ids, s32 sock);
-s32 func_ov03_02228718(const Endpoints *endpoints, const u8 *ids, s32 sock);
-s32 func_ov03_0222880C(const Endpoints *endpoints, const u8 *ids, s32 sock);
-s32 func_ov03_02228964(s32 stage, const Endpoints *endpoints, const u8 *ids, s32 sock);
-s32 func_ov03_022289C8(s32 flags);
-s32 func_ov03_022289D8(s32 slot, const u8 *data, s32 length, Settings *settings, u8 (*session)[0x80]);
-s32 func_ov03_02228AFC(const Record *record, u8 *key);
-s32 func_ov03_02228B40(const Record *record, WpaSettings *settings);
-s32 func_ov03_02228C10(const Record *record, WepSettings *settings);
-u32 func_ov03_02228D74(const u8 *data, s32 length);
-s32 func_ov03_02228D98(const Item *items, Hello *hello);
-s32 func_ov03_02228E70(const u8 *expected, u8 *received);
-s32 func_ov03_02228EC4(s32 command, const u8 *id);
-s32 func_ov03_02228F0C(u8 *data);
-s32 func_ov03_0222901C(s32 state, Packet *packet, s32 *errors, const u8 *ids);
-s32 func_ov03_022290E0(s32 state, Packet *packet, s32 *errors, const u8 *ids);
-s32 func_ov03_022291E8(s32 state, Packet *packet, s32 *errors, const u8 *ids);
-s32 func_ov03_022292F8(s32 state, Packet *packet, s32 *errors, const u8 *ids, s32 sock);
-s32 func_ov03_022293B4(s32 mode);
-void func_ov03_022293EC(s32 count, u8 *ids, const u8 *mac);
-s32 func_ov03_02229424(Ov03AossTarget *target);
-s32 func_ov03_02229470(const Ov03AossApList *list);
-s32 func_ov03_022294F8(const u8 *text, s32 length);
-s32 func_ov03_0222951C(AossInfo *info);
-s32 func_ov03_0222972C(void);
-void func_ov03_02229738(s32 error);
-void func_ov03_02229744(AossInfo *info);
-void func_ov03_02229798(void);
-u32 func_ov03_022297D0(u32 addr, u32 netmask);
-s32 func_ov03_022297F0(AossInfo *info);
-void func_ov03_0222A3E4(void *p);
-void *func_ov03_0222A3F8(u32 size);
+void AOSS_FD_SET(s32 sock, Ov03PollFd *fd);
+void AOSS_FD_ZERO(Ov03PollFd *fd);
+u16 AOSS_Rand(void);
+s32 AOSS_Strlen(const char *text);
+u16 AOSS_Ntohs(u16 value);
+u32 AOSS_Ntohl(u32 value);
+u16 AOSS_Htons(u16 value);
+u32 AOSS_Htonl(u32 value);
+s32 AOSS_Close(s32 sock);
+s32 AOSS_Bind(s32 sock, Ov03SockAddr *addr, u8 length);
+s32 AOSS_Socket(s32 domain, s32 type, s32 protocol);
+s32 AOSS_Setsockopt(s32 sock, s32 level, s32 name, const void *value, s32 length);
+s32 AOSS_Sendto(s32 sock, const void *buffer, s32 size, s32 flags, Ov03SockAddr *to, s32 toLength);
+s32 AOSS_Select(s32 count, Ov03PollFd *readFds, void *writeFds, void *exceptFds, TimeVal *timeout);
+s32 AOSS_Recvfrom(s32 sock, void *buffer, s32 size, s32 flags, Ov03SockAddr *from, s32 *fromLength);
+void AOSS_Memset(void *dst, s32 value, u32 size);
+void AOSS_Memcpy(void *dst, const void *src, u32 size);
+s32 AOSS_Memcmp(const u8 *a, const u8 *b, s32 size);
+s32 AOSS_Disconnect(void);
+s32 AOSS_SetIPAddr(u32 addr, u32 netmask, u32 router);
+void aoss_Free(u32 name, void *p, s32 size);
+void *aoss_Alloc(u32 name, s32 size);
+void Rotate(u8 *block, s32 length, u8 *work);
+void AddKey(const char *mask, u8 *block, s32 length);
+void MakeKey(s32 round, char *out, s32 length, const char *key, s32 keyLength);
+s32 CryptSeqNo(u8 *block, s32 length, const char *key, s32 keyLength);
+void make_crc_table(s32 ready, u32 *table);
+u32 update_crc(u32 crc, const u8 *data, s32 length, s32 ready, u32 *table);
+u8 aoss_crc(const u8 *data, s32 length);
+u32 arcfour_byte(Rc4 *rc4);
+void RC4encrypt(Rc4 *rc4, u8 *out, const u8 *in, u32 length);
+void RC4init(Rc4 *rc4, const u8 *key, u32 keyLength, u32 n);
+s32 DecodeRC4(const u8 *in, u8 *out, u32 length, u8 checksum, const u8 *iv, const u8 *key, u32 keyLength);
+s32 EncodeRC4(const u8 *in, u8 *out, u32 length, u8 *checksum, u8 *iv, const u8 *key, u32 keyLength);
+s32 SendPacketUDP(const void *buffer, s32 length, s32 toAll, s32 sock);
+void SetPacketHeader(Header *header, s32 command, s32 length, s32 flags, s8 checksum, s8 protocol, const u8 *id);
+void PacketDataSet(s32 encrypt, u8 *dst, const u8 *src, s16 *length, s16 *flags, s8 *checksum);
+s16 SetStaData(u8 *buffer);
+s32 AstsRestartReq(const Endpoints *endpoints, const u8 *ids, s32 sock);
+s32 AstsSetSecureReq(const Endpoints *endpoints, const u8 *ids, s32 sock);
+s32 AstsSetInitReq(const Endpoints *endpoints, const u8 *ids, s32 sock);
+s32 SendMessage(s32 stage, const Endpoints *endpoints, const u8 *ids, s32 sock);
+s32 GetSecurityType(s32 flags);
+s32 GetSecurityData(s32 slot, const u8 *data, s32 length, Settings *settings, u8 (*session)[0x80]);
+s32 GetBssidData(const Record *record, u8 *key);
+s32 GetWPAData(const Record *record, WpaSettings *settings);
+s32 GetWEPData(const Record *record, WepSettings *settings);
+u32 aoss_get_bin(const u8 *data, s32 length);
+s32 GetProductInfo(const Item *items, Hello *hello);
+s32 CheckRecvSeqID(const u8 *expected, u8 *received);
+s32 CheckSeqID(s32 command, const u8 *id);
+s32 DecodePacket(u8 *data);
+s32 AstsRestartRes(s32 state, Packet *packet, s32 *errors, const u8 *ids);
+s32 AstsSetSecureRes(s32 state, Packet *packet, s32 *errors, const u8 *ids);
+s32 AstsSetInitRes(s32 state, Packet *packet, s32 *errors, const u8 *ids);
+s32 RecvMessage(s32 state, Packet *packet, s32 *errors, const u8 *ids, s32 sock);
+s32 AOSS_StatusExclusion(s32 mode);
+void MakeSendSeqID(s32 count, u8 *ids, const u8 *mac);
+s32 AOSS_set_APInfo(Ov03AossTarget *target);
+s32 checkAP(const Ov03AossApList *list);
+s32 aoss_check_str(const u8 *text, s32 length);
+s32 AOSS_seq_data_copy(AossInfo *info);
+s32 aoss_get_error(void);
+void aoss_set_error(s32 error);
+void aoss_data_init(AossInfo *info);
+void aoss_release(void);
+u32 aoss_IP_sta(u32 addr, u32 netmask);
+s32 AOSS_Init_old(AossInfo *info);
+void AOSS_FREE(void *p);
+void *AOSS_MALLOC(u32 size);
 
 /* In the order of the public version, which gives the ROM's layout (the compiler sorts by size and mixes equal sizes) */
-Retry data_022502A8 = { -1, -1 }; /* sDefaultRetry */
-u8 data_022502A0[3] = { 9, 8, 0 }; /* sRecordType: the record of each slot of settings */
-s32 data_022502A4 = -1; /* the socket */
-s32 data_022502AC = -1; /* the mode last told to aosslink.c */
-Ov03SocConfig data_022502B0 = { 0, 0x100, func_ov03_022280F0, func_ov03_022280D8, 0, 0, 0, 0, 0, 0, 0x1000, 0x1000 }; /* sSocConfig */
+/* 0x022502A8 */
+Retry sDefaultRetry = { -1, -1 }; /* sDefaultRetry */
+/* 0x022502A0 */
+u8 AttrNo[3] = { 9, 8, 0 }; /* sRecordType: the record of each slot of settings */
+/* 0x022502A4 */
+s32 s_sFd = -1; /* the socket */
+/* 0x022502AC */
+s32 aoss_before = -1; /* the mode last told to aosslink.c */
+/* 0x022502B0 */
+Ov03SocConfig soconfig = { 0, 0x100, aoss_Alloc, aoss_Free, 0, 0, 0, 0, 0, 0, 0x1000, 0x1000 }; /* sSocConfig */
 
-CipherKey data_02251568; /* sCipherKey */
-u8 data_02251538[8]; /* sPeerMac: the id of the access point */
-Settings data_02251C4C[2]; /* sApInfo */
-u32 data_0225184C[256]; /* sCrcTable */
-u8 data_022515CC[5][0x80]; /* sSession: the hello in the first ones, then the BSSIDs */
-s32 data_02251520; /* encrypt the packets */
-Ov03AossApList *data_02251524; /* the scan */
-s32 data_02251528; /* the random numbers have their seed */
-Ov03AossLink *data_0225152C;
-s32 data_02251530; /* the error */
-Packet *data_02251534;
-Random data_02251540;
-Request data_0225154C;
+/* 0x02251568 */
+CipherKey TANE; /* sCipherKey */
+/* 0x02251538 */
+u8 gSeqID[8]; /* sPeerMac: the id of the access point */
+/* 0x02251C4C */
+Settings SecurityInfo[2]; /* sApInfo */
+/* 0x0225184C */
+u32 crc_table[256]; /* sCrcTable */
+/* 0x022515CC */
+u8 ProductInfo[5][0x80]; /* sSession: the hello in the first ones, then the BSSIDs */
+/* 0x02251520 */
+s32 SecurityType; /* encrypt the packets */
+/* 0x02251524 */
+Ov03AossApList *bssList; /* the scan */
+/* 0x02251528 */
+s32 initflg; /* the random numbers have their seed */
+/* 0x0225152C */
+Ov03AossLink *linkInfo;
+/* 0x02251530 */
+s32 gError; /* the error */
+/* 0x02251534 */
+Packet *s_buf;
+/* 0x02251540 */
+Random randContext;
+/* 0x0225154C */
+Request gData;
 
 /* 0x0222A3F8 AOSS_MALLOC */
-void *func_ov03_0222A3F8(u32 size)
+void *AOSS_MALLOC(u32 size)
 {
-    return data_022522EC(size);
+    return aosslink_AOSSi_Alloc(size);
 }
 
 /* 0x0222A3E4 AOSS_FREE */
-void func_ov03_0222A3E4(void *p)
+void AOSS_FREE(void *p)
 {
-    data_022522F8(p);
+    AOSSi_Free(p);
 }
 
 static inline s32 CheckInfo(AossInfo *info)
@@ -317,32 +335,32 @@ static inline s32 CheckInfo(AossInfo *info)
 }
 
 /* 0x0222A2DC AOSSi_Init: runs the setup; 0 = done, -1 = failed, the reason stands in info->result */
-s32 func_ov03_0222A2DC(AossInfo *info)
+s32 AOSSi_Init(AossInfo *info)
 {
     s32 valid;
     s32 result;
 
     valid = CheckInfo(info);
-    if (data_022522EC == NULL || data_022522F8 == NULL) {
+    if (aosslink_AOSSi_Alloc == NULL || AOSSi_Free == NULL) {
         valid = -1;
     }
     if (valid == -1) {
         info->result = 15;
-        func_ov03_02229798();
+        aoss_release();
         return -1;
     }
-    data_02251534 = func_ov03_0222A3F8(sizeof(Packet));
-    if (data_02251534 == NULL) {
+    s_buf = AOSS_MALLOC(sizeof(Packet));
+    if (s_buf == NULL) {
         info->result = 15;
-        func_ov03_02229798();
+        aoss_release();
         return -1;
     }
-    func_ov03_022293B4(-1);
-    result = func_ov03_022297F0(info);
-    func_ov03_0222A3E4(data_02251534);
-    func_ov03_02229798();
-    if (data_022502A4 != -1) {
-        func_ov03_02227F64(data_022502A4);
+    AOSS_StatusExclusion(-1);
+    result = AOSS_Init_old(info);
+    AOSS_FREE(s_buf);
+    aoss_release();
+    if (s_sFd != -1) {
+        AOSS_Close(s_sFd);
     }
     return result;
 }
@@ -350,14 +368,14 @@ s32 func_ov03_0222A2DC(AossInfo *info)
 #define FAIL(code)            \
     do {                      \
         info->result = (code); \
-        func_ov03_02229798(); \
+        aoss_release(); \
         return -1;            \
     } while (0)
 
 /* 0x022297F0 AOSS_Init_old: the whole talk with the access point */
-s32 func_ov03_022297F0(AossInfo *info)
+s32 AOSS_Init_old(AossInfo *info)
 {
-    Retry scan = data_022502A8;
+    Retry scan = sDefaultRetry;
     Retry send = { 0, 0 };
     s16 timeout;
     s32 r;
@@ -381,7 +399,7 @@ s32 func_ov03_022297F0(AossInfo *info)
 
     errors = 0;
     ip = 0;
-    func_ov03_02228004(ids, 0, sizeof(ids));
+    AOSS_Memset(ids, 0, sizeof(ids));
     scan.count = info->scanCount;
     if (scan.count == -1) {
         scan.count = 10;
@@ -402,22 +420,22 @@ s32 func_ov03_022297F0(AossInfo *info)
     if (timeout == -1) {
         timeout = 2000;
     }
-    func_ov03_02229744(info);
-    if ((data_0225154C.wanted & TYPE_WEP40) != TYPE_WEP40) {
-        func_ov03_02229738(0x13);
+    aoss_data_init(info);
+    if ((gData.wanted & TYPE_WEP40) != TYPE_WEP40) {
+        aoss_set_error(0x13);
         FAIL(15);
     }
     i = 0;
-    func_ov03_022293B4(0);
+    AOSS_StatusExclusion(0);
     for (;;) {
-        if (data_02251524 != NULL) {
-            func_ov03_0222A3E4(data_02251524);
-            data_02251524 = NULL;
+        if (bssList != NULL) {
+            AOSS_FREE(bssList);
+            bssList = NULL;
         }
-        if (func_ov03_0222A614(&data_02251524) == -1) {
+        if (AOSSi_WLANGetBSSList(&bssList) == -1) {
             FAIL(15);
         }
-        r = func_ov03_02229470(data_02251524);
+        r = checkAP(bssList);
         if (r == SCAN_SEVERAL) {
             FAIL(2);
         }
@@ -427,84 +445,84 @@ s32 func_ov03_022297F0(AossInfo *info)
         if (i >= scan.count) {
             FAIL(1);
         }
-        func_ov03_0222A428(scan.time);
+        AOSSi_Sleep(scan.time);
         i++;
     }
-    func_ov03_022293B4(1);
-    func_ov03_02228004(&target, 0, sizeof(target));
-    if (func_ov03_02229424(&target) != 0) {
+    AOSS_StatusExclusion(1);
+    AOSS_Memset(&target, 0, sizeof(target));
+    if (AOSS_set_APInfo(&target) != 0) {
         FAIL(15);
     }
-    data_0225152C = func_ov03_0222A3F8(sizeof(Ov03AossLink));
-    if (data_0225152C == NULL) {
+    linkInfo = AOSS_MALLOC(sizeof(Ov03AossLink));
+    if (linkInfo == NULL) {
         FAIL(15);
     }
-    func_ov03_02228004(data_0225152C, 0, sizeof(Ov03AossLink));
+    AOSS_Memset(linkInfo, 0, sizeof(Ov03AossLink));
     for (i = 0; i < scan.count; i++) {
-        r = func_ov03_0222A430(&target, data_0225152C);
+        r = AOSSi_WLANConnect(&target, linkInfo);
         if (r == -1) {
             FAIL(15);
         }
         if (r == 0) {
-            if (r != 0 || data_0225152C->connected == 1) {
+            if (r != 0 || linkInfo->connected == 1) {
                 break;
             }
         }
-        func_ov03_0222A428(scan.time);
+        AOSSi_Sleep(scan.time);
     }
     if (i == scan.count) {
         FAIL(15);
     }
-    if (func_ov03_02228074(AOSS_CLIENT_ADDR, 0xffffff00, AOSS_CLIENT_ADDR) != 0) {
-        func_ov03_02229738(0xc);
+    if (AOSS_SetIPAddr(AOSS_CLIENT_ADDR, 0xffffff00, AOSS_CLIENT_ADDR) != 0) {
+        aoss_set_error(0xc);
         FAIL(15);
     }
-    func_ov03_02229798();
-    func_ov03_022293EC(3, ids[0], info->macAddress);
-    data_022502A4 = func_ov03_02227F78(2, 2, 0);
-    if (data_022502A4 < 0) {
+    aoss_release();
+    MakeSendSeqID(3, ids[0], info->macAddress);
+    s_sFd = AOSS_Socket(2, 2, 0);
+    if (s_sFd < 0) {
         FAIL(15);
     }
-    if (func_ov03_02227F80(data_022502A4, 0xffff, 1, &option, 4) < 0) {
-        func_ov03_02229738(0xb);
+    if (AOSS_Setsockopt(s_sFd, 0xffff, 1, &option, 4) < 0) {
+        aoss_set_error(0xb);
         FAIL(15);
     }
-    func_ov03_02228004(&addr, 0, sizeof(addr));
+    AOSS_Memset(&addr, 0, sizeof(addr));
     addr.family = 2;
-    addr.addr = func_ov03_02227F2C(AOSS_CLIENT_ADDR);
-    addr.port = func_ov03_02227F14(AOSS_PORT);
-    if (func_ov03_02227F6C(data_022502A4, &addr, 8) < 0) {
+    addr.addr = AOSS_Htonl(AOSS_CLIENT_ADDR);
+    addr.port = AOSS_Htons(AOSS_PORT);
+    if (AOSS_Bind(s_sFd, &addr, 8) < 0) {
         FAIL(15);
     }
     for (;;) {
-        packet = data_02251534;
-        func_ov03_02228004(&endpoints, 0, sizeof(endpoints));
+        packet = s_buf;
+        AOSS_Memset(&endpoints, 0, sizeof(endpoints));
         endpoints.client = AOSS_CLIENT_ADDR;
         endpoints.router = AOSS_ROUTER_ADDR;
         for (;;) {
-            if (state == STAGE_SECURITY && data_0225154C.reconnected != 1) {
+            if (state == STAGE_SECURITY && gData.reconnected != 1) {
                 /* once more with an address of the subnet that the hello named */
-                if (data_022502A4 != -1) {
-                    func_ov03_02227F64(data_022502A4);
+                if (s_sFd != -1) {
+                    AOSS_Close(s_sFd);
                 }
-                data_022502A4 = -1;
-                if (func_ov03_02228048() != 0) {
+                s_sFd = -1;
+                if (AOSS_Disconnect() != 0) {
                     FAIL(15);
                 }
-                data_02251524 = func_ov03_0222A3F8(sizeof(Ov03AossApList));
-                if (data_02251524 == NULL) {
+                bssList = AOSS_MALLOC(sizeof(Ov03AossApList));
+                if (bssList == NULL) {
                     FAIL(15);
                 }
                 for (;;) {
-                    if (data_02251524 != NULL) {
-                        func_ov03_0222A3E4(data_02251524);
-                        data_02251524 = NULL;
+                    if (bssList != NULL) {
+                        AOSS_FREE(bssList);
+                        bssList = NULL;
                     }
-                    scanResult = func_ov03_0222A614(&data_02251524);
+                    scanResult = AOSSi_WLANGetBSSList(&bssList);
                     if (scanResult == -1) {
                         FAIL(15);
                     }
-                    r = func_ov03_02229470(data_02251524);
+                    r = checkAP(bssList);
                     if (r == SCAN_SEVERAL) {
                         FAIL(2);
                     }
@@ -514,86 +532,86 @@ s32 func_ov03_022297F0(AossInfo *info)
                     if (i >= scan.count) {
                         FAIL(1);
                     }
-                    func_ov03_0222A428(scan.time);
+                    AOSSi_Sleep(scan.time);
                     i++;
                 }
                 if (scanResult == -1) {
                     FAIL(15);
                 }
-                data_0225152C = func_ov03_0222A3F8(sizeof(Ov03AossLink));
-                if (data_0225152C == NULL) {
+                linkInfo = AOSS_MALLOC(sizeof(Ov03AossLink));
+                if (linkInfo == NULL) {
                     FAIL(15);
                 }
-                func_ov03_02228004(data_0225152C, 0, sizeof(Ov03AossLink));
+                AOSS_Memset(linkInfo, 0, sizeof(Ov03AossLink));
                 for (i = 0; i < scan.count; i++) {
-                    r = func_ov03_0222A430(&target, data_0225152C);
+                    r = AOSSi_WLANConnect(&target, linkInfo);
                     if (r == -1) {
                         FAIL(15);
                     }
                     if (r == 0) {
-                        if (r != 0 || data_0225152C->connected == 1) {
+                        if (r != 0 || linkInfo->connected == 1) {
                             break;
                         }
                     }
-                    func_ov03_0222A428(scan.time);
+                    AOSSi_Sleep(scan.time);
                 }
                 if (i == scan.count) {
                     FAIL(15);
                 }
-                ip = func_ov03_022297D0(data_0225154C.addr, data_0225154C.netmask);
-                if (func_ov03_02228074(ip, data_0225154C.netmask, ip) != 0) {
-                    func_ov03_02229738(0xc);
+                ip = aoss_IP_sta(gData.addr, gData.netmask);
+                if (AOSS_SetIPAddr(ip, gData.netmask, ip) != 0) {
+                    aoss_set_error(0xc);
                     FAIL(15);
                 }
-                data_0225154C.reconnected = 1;
-                func_ov03_02229798();
-                data_022502A4 = func_ov03_02227F78(2, 2, 0);
-                if (data_022502A4 < 0) {
+                gData.reconnected = 1;
+                aoss_release();
+                s_sFd = AOSS_Socket(2, 2, 0);
+                if (s_sFd < 0) {
                     FAIL(15);
                 }
-                if (func_ov03_02227F80(data_022502A4, 0xffff, 1, &option, 4) < 0) {
-                    func_ov03_02229738(0xb);
+                if (AOSS_Setsockopt(s_sFd, 0xffff, 1, &option, 4) < 0) {
+                    aoss_set_error(0xb);
                     FAIL(15);
                 }
-                func_ov03_02228004(&addr, 0, sizeof(addr));
+                AOSS_Memset(&addr, 0, sizeof(addr));
                 addr.family = 2;
-                addr.addr = func_ov03_02227F2C(ip);
-                addr.port = func_ov03_02227F14(AOSS_PORT);
-                if (func_ov03_02227F6C(data_022502A4, &addr, 8) < 0) {
+                addr.addr = AOSS_Htonl(ip);
+                addr.port = AOSS_Htons(AOSS_PORT);
+                if (AOSS_Bind(s_sFd, &addr, 8) < 0) {
                     FAIL(15);
                 }
             }
-            if (func_ov03_02228964(state, &endpoints, ids[0], data_022502A4) == -1) {
-                func_ov03_02229738(state + 0x1000);
+            if (SendMessage(state, &endpoints, ids[0], s_sFd) == -1) {
+                aoss_set_error(state + 0x1000);
                 FAIL(15);
             }
-            func_ov03_02228004(packet, 0, sizeof(Packet));
-            func_ov03_02227E28(&fds);
-            func_ov03_02227E20(data_022502A4, &fds);
+            AOSS_Memset(packet, 0, sizeof(Packet));
+            AOSS_FD_ZERO(&fds);
+            AOSS_FD_SET(s_sFd, &fds);
             tv.sec = timeout / 1000;
             tv.usec = timeout % 1000 * 1000;
-            if (func_ov03_02227F9C(data_022502A4 + 1, &fds, NULL, NULL, &tv) > 0) {
+            if (AOSS_Select(s_sFd + 1, &fds, NULL, NULL, &tv) > 0) {
                 break;
             }
             errors++;
             if (errors > send.count) {
                 if (state == STAGE_HELLO) {
-                    func_ov03_02229738(0xf);
+                    aoss_set_error(0xf);
                 } else if (state == STAGE_SECURITY) {
-                    func_ov03_02229738(0x10);
+                    aoss_set_error(0x10);
                 } else {
-                    func_ov03_02229738(0x11);
+                    aoss_set_error(0x11);
                 }
                 result = -1;
                 goto end;
             }
-            func_ov03_0222A428(send.time);
+            AOSSi_Sleep(send.time);
         }
         fromLength = 8;
-        r = func_ov03_02227FE8(data_022502A4, packet->data, AOSS_PACKET_SIZE, 0, &from, &fromLength);
-        packet->sock = data_022502A4;
-        packet->length = func_ov03_02227EC4(r);
-        newState = func_ov03_022292F8(state, packet, &errors, ids[0], data_022502A4);
+        r = AOSS_Recvfrom(s_sFd, packet->data, AOSS_PACKET_SIZE, 0, &from, &fromLength);
+        packet->sock = s_sFd;
+        packet->length = AOSS_Ntohs(r);
+        newState = RecvMessage(state, packet, &errors, ids[0], s_sFd);
         if (newState == STATE_DONE) {
             result = 0;
             break;
@@ -605,24 +623,24 @@ s32 func_ov03_022297F0(AossInfo *info)
         if (state != newState) {
             if (newState == STAGE_END) {
                 /* the access point has taken its settings: connect again */
-                if (data_022502A4 != -1) {
-                    func_ov03_02227F64(data_022502A4);
+                if (s_sFd != -1) {
+                    AOSS_Close(s_sFd);
                 }
-                data_022502A4 = -1;
-                if (func_ov03_02228048() != 0) {
+                s_sFd = -1;
+                if (AOSS_Disconnect() != 0) {
                     FAIL(15);
                 }
                 i = 0;
-                func_ov03_022293B4(4);
+                AOSS_StatusExclusion(4);
                 for (;;) {
-                    if (data_02251524 != NULL) {
-                        func_ov03_0222A3E4(data_02251524);
-                        data_02251524 = NULL;
+                    if (bssList != NULL) {
+                        AOSS_FREE(bssList);
+                        bssList = NULL;
                     }
-                    if (func_ov03_0222A614(&data_02251524) == -1) {
+                    if (AOSSi_WLANGetBSSList(&bssList) == -1) {
                         FAIL(15);
                     }
-                    r = func_ov03_02229470(data_02251524);
+                    r = checkAP(bssList);
                     if (r == SCAN_SEVERAL) {
                         FAIL(2);
                     }
@@ -632,47 +650,47 @@ s32 func_ov03_022297F0(AossInfo *info)
                     if (i >= scan.count) {
                         FAIL(1);
                     }
-                    func_ov03_0222A428(scan.time);
+                    AOSSi_Sleep(scan.time);
                     i++;
                 }
-                data_0225152C = func_ov03_0222A3F8(sizeof(Ov03AossLink));
-                if (data_0225152C == NULL) {
+                linkInfo = AOSS_MALLOC(sizeof(Ov03AossLink));
+                if (linkInfo == NULL) {
                     FAIL(15);
                 }
-                func_ov03_02228004(data_0225152C, 0, sizeof(Ov03AossLink));
+                AOSS_Memset(linkInfo, 0, sizeof(Ov03AossLink));
                 for (i = 0; i < scan.count; i++) {
-                    r = func_ov03_0222A430(&target, data_0225152C);
+                    r = AOSSi_WLANConnect(&target, linkInfo);
                     if (r == -1) {
                         FAIL(15);
                     }
                     if (r == 0) {
-                        if (r != 0 || data_0225152C->connected == 1) {
+                        if (r != 0 || linkInfo->connected == 1) {
                             break;
                         }
                     }
-                    func_ov03_0222A428(scan.time);
+                    AOSSi_Sleep(scan.time);
                 }
                 if (i == scan.count) {
                     FAIL(15);
                 }
-                if (func_ov03_02228074(ip, data_0225154C.netmask, ip) != 0) {
-                    func_ov03_02229738(0xc);
+                if (AOSS_SetIPAddr(ip, gData.netmask, ip) != 0) {
+                    aoss_set_error(0xc);
                     FAIL(15);
                 }
-                func_ov03_02229798();
-                data_022502A4 = func_ov03_02227F78(2, 2, 0);
-                if (data_022502A4 < 0) {
+                aoss_release();
+                s_sFd = AOSS_Socket(2, 2, 0);
+                if (s_sFd < 0) {
                     FAIL(15);
                 }
-                if (func_ov03_02227F80(data_022502A4, 0xffff, 1, &option, 4) < 0) {
-                    func_ov03_02229738(0xb);
+                if (AOSS_Setsockopt(s_sFd, 0xffff, 1, &option, 4) < 0) {
+                    aoss_set_error(0xb);
                     FAIL(15);
                 }
-                func_ov03_02228004(&addr, 0, sizeof(addr));
+                AOSS_Memset(&addr, 0, sizeof(addr));
                 addr.family = 2;
-                addr.addr = func_ov03_02227F2C(ip);
-                addr.port = func_ov03_02227F14(AOSS_PORT);
-                if (func_ov03_02227F6C(data_022502A4, &addr, 8) < 0) {
+                addr.addr = AOSS_Htonl(ip);
+                addr.port = AOSS_Htons(AOSS_PORT);
+                if (AOSS_Bind(s_sFd, &addr, 8) < 0) {
                     FAIL(15);
                 }
             }
@@ -682,29 +700,29 @@ s32 func_ov03_022297F0(AossInfo *info)
         state = newState;
         if (errors > send.count) {
             if (state == STAGE_HELLO) {
-                func_ov03_02229738(0xf);
+                aoss_set_error(0xf);
             } else if (state == STAGE_SECURITY) {
-                func_ov03_02229738(0x10);
+                aoss_set_error(0x10);
             } else {
-                func_ov03_02229738(0x11);
+                aoss_set_error(0x11);
             }
             result = -1;
             break;
         }
-        func_ov03_0222A428(send.time);
+        AOSSi_Sleep(send.time);
     }
 end:
-    if (data_022502A4 != -1) {
-        func_ov03_02227F64(data_022502A4);
+    if (s_sFd != -1) {
+        AOSS_Close(s_sFd);
     }
-    data_022502A4 = -1;
-    if (func_ov03_02228048() != 0) {
+    s_sFd = -1;
+    if (AOSS_Disconnect() != 0) {
         FAIL(15);
     }
     if (result != 0) {
         u8 code;
 
-        switch (func_ov03_0222972C()) {
+        switch (aoss_get_error()) {
         case 0xf:
             code = 3;
             break;
@@ -726,14 +744,14 @@ end:
         }
         FAIL(code);
     }
-    if (func_ov03_0222951C(info) != 0) {
+    if (AOSS_seq_data_copy(info) != 0) {
         FAIL(6);
     }
     return 0;
 }
 
 /* 0x022297D0 aoss_IP_sta: the next address of the subnet, or its first one behind the last */
-u32 func_ov03_022297D0(u32 addr, u32 netmask)
+u32 aoss_IP_sta(u32 addr, u32 netmask)
 {
     u32 network = addr & netmask;
     u32 next = network | ((addr & ~netmask) + 1);
@@ -746,109 +764,109 @@ u32 func_ov03_022297D0(u32 addr, u32 netmask)
 }
 
 /* 0x02229798 aoss_release */
-void func_ov03_02229798(void)
+void aoss_release(void)
 {
-    if (data_0225152C != NULL) {
-        func_ov03_0222A3E4(data_0225152C);
-        data_0225152C = NULL;
+    if (linkInfo != NULL) {
+        AOSS_FREE(linkInfo);
+        linkInfo = NULL;
     }
-    if (data_02251524 != NULL) {
-        func_ov03_0222A3E4(data_02251524);
-        data_02251524 = NULL;
+    if (bssList != NULL) {
+        AOSS_FREE(bssList);
+        bssList = NULL;
     }
 }
 
 /* 0x02229744 aoss_data_init */
-void func_ov03_02229744(AossInfo *info)
+void aoss_data_init(AossInfo *info)
 {
-    func_ov03_02228004(data_02251538, 0, 8);
-    data_02251530 = 1;
-    func_ov03_02228004(&data_0225154C, 0, sizeof(data_0225154C));
-    data_0225154C.data = info->product.productName;
-    data_0225154C.length = info->product.dataLength;
-    data_0225154C.wanted = info->supportSecurity & 0xf;
-    data_0225154C.version = info->product.dataType;
-    data_0225154C.found = 0;
-    data_0225154C.addr = AOSS_ROUTER_ADDR;
-    data_0225154C.reconnected = 0;
+    AOSS_Memset(gSeqID, 0, 8);
+    gError = 1;
+    AOSS_Memset(&gData, 0, sizeof(gData));
+    gData.data = info->product.productName;
+    gData.length = info->product.dataLength;
+    gData.wanted = info->supportSecurity & 0xf;
+    gData.version = info->product.dataType;
+    gData.found = 0;
+    gData.addr = AOSS_ROUTER_ADDR;
+    gData.reconnected = 0;
 }
 
 /* 0x02229738 aoss_set_error */
-void func_ov03_02229738(s32 error)
+void aoss_set_error(s32 error)
 {
-    data_02251530 = error;
+    gError = error;
 }
 
 /* 0x0222972C aoss_get_error */
-s32 func_ov03_0222972C(void)
+s32 aoss_get_error(void)
 {
-    return data_02251530;
+    return gError;
 }
 
 /* 0x0222951C AOSS_seq_data_copy: gives the caller the keys, if they are text; 0 = done */
-s32 func_ov03_0222951C(AossInfo *info)
+s32 AOSS_seq_data_copy(AossInfo *info)
 {
     Keys *keys = &info->keys;
-    WepSettings *wep40 = &data_02251C4C[0].wep40;
-    WepSettings *wep104 = &data_02251C4C[0].wep104;
-    WpaSettings *tkip = &data_02251C4C[0].tkip;
-    WpaSettings *aes = &data_02251C4C[0].aes;
+    WepSettings *wep40 = &SecurityInfo[0].wep40;
+    WepSettings *wep104 = &SecurityInfo[0].wep104;
+    WpaSettings *tkip = &SecurityInfo[0].tkip;
+    WpaSettings *aes = &SecurityInfo[0].aes;
 
     if (keys == NULL) {
         return -1;
     }
-    info->supportSecurity = data_0225154C.wanted & data_0225154C.found;
-    func_ov03_02228004(keys, 0, sizeof(Keys));
+    info->supportSecurity = gData.wanted & gData.found;
+    AOSS_Memset(keys, 0, sizeof(Keys));
     if (info->supportSecurity & TYPE_WEP40) {
-        func_ov03_02228010(keys->wep40Key[0], wep40->keys[0], wep40->keyLength);
-        func_ov03_02228010(keys->wep40Key[1], wep40->keys[1], wep40->keyLength);
-        func_ov03_02228010(keys->wep40Key[2], wep40->keys[2], wep40->keyLength);
-        func_ov03_02228010(keys->wep40Key[3], wep40->keys[3], wep40->keyLength);
-        if (func_ov03_022294F8((u8 *)wep40->ssid, func_ov03_02227EB0(wep40->ssid)) != 0) {
+        AOSS_Memcpy(keys->wep40Key[0], wep40->keys[0], wep40->keyLength);
+        AOSS_Memcpy(keys->wep40Key[1], wep40->keys[1], wep40->keyLength);
+        AOSS_Memcpy(keys->wep40Key[2], wep40->keys[2], wep40->keyLength);
+        AOSS_Memcpy(keys->wep40Key[3], wep40->keys[3], wep40->keyLength);
+        if (aoss_check_str((u8 *)wep40->ssid, AOSS_Strlen(wep40->ssid)) != 0) {
             goto fail;
         }
-        func_ov03_02228010(keys->wep40Ssid, wep40->ssid, func_ov03_02227EB0(wep40->ssid));
+        AOSS_Memcpy(keys->wep40Ssid, wep40->ssid, AOSS_Strlen(wep40->ssid));
     }
     if (info->supportSecurity & TYPE_WEP104) {
-        func_ov03_02228010(keys->wep104Key[0], wep104->keys[0], wep104->keyLength);
-        func_ov03_02228010(keys->wep104Key[1], wep104->keys[1], wep104->keyLength);
-        func_ov03_02228010(keys->wep104Key[2], wep104->keys[2], wep104->keyLength);
-        func_ov03_02228010(keys->wep104Key[3], wep104->keys[3], wep104->keyLength);
-        if (func_ov03_022294F8((u8 *)wep104->ssid, func_ov03_02227EB0(wep104->ssid)) != 0) {
+        AOSS_Memcpy(keys->wep104Key[0], wep104->keys[0], wep104->keyLength);
+        AOSS_Memcpy(keys->wep104Key[1], wep104->keys[1], wep104->keyLength);
+        AOSS_Memcpy(keys->wep104Key[2], wep104->keys[2], wep104->keyLength);
+        AOSS_Memcpy(keys->wep104Key[3], wep104->keys[3], wep104->keyLength);
+        if (aoss_check_str((u8 *)wep104->ssid, AOSS_Strlen(wep104->ssid)) != 0) {
             goto fail;
         }
-        func_ov03_02228010(keys->wep104Ssid, wep104->ssid, func_ov03_02227EB0(wep104->ssid));
+        AOSS_Memcpy(keys->wep104Ssid, wep104->ssid, AOSS_Strlen(wep104->ssid));
     }
     if (info->supportSecurity & TYPE_TKIP) {
-        if (func_ov03_022294F8(tkip->key, tkip->keyLength - 1) != 0) {
+        if (aoss_check_str(tkip->key, tkip->keyLength - 1) != 0) {
             goto fail;
         }
-        func_ov03_02228010(keys->tkipKey, tkip->key, tkip->keyLength);
-        if (func_ov03_022294F8((u8 *)tkip->ssid, func_ov03_02227EB0(tkip->ssid)) != 0) {
+        AOSS_Memcpy(keys->tkipKey, tkip->key, tkip->keyLength);
+        if (aoss_check_str((u8 *)tkip->ssid, AOSS_Strlen(tkip->ssid)) != 0) {
             goto fail;
         }
-        func_ov03_02228010(keys->tkipSsid, tkip->ssid, func_ov03_02227EB0(tkip->ssid));
+        AOSS_Memcpy(keys->tkipSsid, tkip->ssid, AOSS_Strlen(tkip->ssid));
     }
     if (info->supportSecurity & TYPE_AES) {
-        if (func_ov03_022294F8(aes->key, aes->keyLength - 1) != 0) {
+        if (aoss_check_str(aes->key, aes->keyLength - 1) != 0) {
             goto fail;
         }
-        func_ov03_02228010(keys->aesKey, aes->key, aes->keyLength);
-        if (func_ov03_022294F8((u8 *)aes->ssid, func_ov03_02227EB0(aes->ssid)) != 0) {
+        AOSS_Memcpy(keys->aesKey, aes->key, aes->keyLength);
+        if (aoss_check_str((u8 *)aes->ssid, AOSS_Strlen(aes->ssid)) != 0) {
             goto fail;
         }
-        func_ov03_02228010(keys->aesSsid, aes->ssid, func_ov03_02227EB0(aes->ssid));
+        AOSS_Memcpy(keys->aesSsid, aes->ssid, AOSS_Strlen(aes->ssid));
     }
     info->result = 0;
     return 0;
 
 fail:
-    func_ov03_02228004(keys, 0, sizeof(Keys));
+    AOSS_Memset(keys, 0, sizeof(Keys));
     return -1;
 }
 
 /* 0x022294F8 aoss_check_str: 0 = only characters from 0x20 to 0x7f */
-s32 func_ov03_022294F8(const u8 *text, s32 length)
+s32 aoss_check_str(const u8 *text, s32 length)
 {
     s32 i;
 
@@ -863,7 +881,7 @@ s32 func_ov03_022294F8(const u8 *text, s32 length)
 }
 
 /* 0x02229470 checkAP: how many access points of the scan are named ESSID-AOSS */
-s32 func_ov03_02229470(const Ov03AossApList *list)
+s32 checkAP(const Ov03AossApList *list)
 {
     s32 count;
     s32 result = SCAN_ONE;
@@ -879,8 +897,8 @@ s32 func_ov03_02229470(const Ov03AossApList *list)
     }
     for (i = 0; i < count; i++) {
         if (list->aps[i].capability & 1) {
-            if (list->aps[i].ssidLength == func_ov03_02227EB0(AOSS_SSID)) {
-                if (func_ov03_02228020(list->aps[i].ssid, (u8 *)AOSS_SSID, func_ov03_02227EB0(AOSS_SSID)) == 0) {
+            if (list->aps[i].ssidLength == AOSS_Strlen(AOSS_SSID)) {
+                if (AOSS_Memcmp(list->aps[i].ssid, (u8 *)AOSS_SSID, AOSS_Strlen(AOSS_SSID)) == 0) {
                     found++;
                 }
             }
@@ -896,52 +914,52 @@ s32 func_ov03_02229470(const Ov03AossApList *list)
 }
 
 /* 0x02229424 AOSS_set_APInfo */
-s32 func_ov03_02229424(Ov03AossTarget *target)
+s32 AOSS_set_APInfo(Ov03AossTarget *target)
 {
-    target->ssidLength = func_ov03_02227EB0(AOSS_SSID);
-    func_ov03_02228010(target->ssid, AOSS_SSID, target->ssidLength);
+    target->ssidLength = AOSS_Strlen(AOSS_SSID);
+    AOSS_Memcpy(target->ssid, AOSS_SSID, target->ssidLength);
     target->authAlgo = 1;
-    target->keyLength = func_ov03_02227EB0(AOSS_KEY);
+    target->keyLength = AOSS_Strlen(AOSS_KEY);
     if (target->keyLength > 13) {
         return -1;
     }
-    func_ov03_02228010(target->key, AOSS_KEY, target->keyLength);
+    AOSS_Memcpy(target->key, AOSS_KEY, target->keyLength);
     return 0;
 }
 
 /* 0x022293EC MakeSendSeqID: ids of 8 bytes, this console's address and a random number */
-void func_ov03_022293EC(s32 count, u8 *ids, const u8 *mac)
+void MakeSendSeqID(s32 count, u8 *ids, const u8 *mac)
 {
     s32 i;
 
     for (i = 0; i < count; i++) {
-        func_ov03_02228010(ids, mac, 6);
-        *(u16 *)(ids + 6) = func_ov03_02227E34();
-        *(u16 *)(ids + 6) = func_ov03_02227F14(*(u16 *)(ids + 6));
+        AOSS_Memcpy(ids, mac, 6);
+        *(u16 *)(ids + 6) = AOSS_Rand();
+        *(u16 *)(ids + 6) = AOSS_Htons(*(u16 *)(ids + 6));
         ids += 8;
     }
 }
 
 /* 0x022293B4 AOSS_StatusExclusion: tells a new mode; -1 = forget the last one */
-s32 func_ov03_022293B4(s32 mode)
+s32 AOSS_StatusExclusion(s32 mode)
 {
     if (mode == -1) {
-        data_022502AC = mode;
+        aoss_before = mode;
         return 0;
     }
-    if (data_022502AC != mode) {
-        data_022502AC = mode;
-        return func_ov03_0222A40C(mode);
+    if (aoss_before != mode) {
+        aoss_before = mode;
+        return AOSSi_Status(mode);
     }
     return 0;
 }
 
 /* 0x022292F8 RecvMessage: the new state */
-s32 func_ov03_022292F8(s32 state, Packet *packet, s32 *errors, const u8 *ids, s32 sock)
+s32 RecvMessage(s32 state, Packet *packet, s32 *errors, const u8 *ids, s32 sock)
 {
     Header *header = (Header *)packet->data;
 
-    if (func_ov03_02227EC4(header->version) < 1) {
+    if (AOSS_Ntohs(header->version) < 1) {
         (*errors)++;
         return state;
     }
@@ -949,26 +967,26 @@ s32 func_ov03_022292F8(s32 state, Packet *packet, s32 *errors, const u8 *ids, s3
         (*errors)++;
         return state;
     }
-    if (func_ov03_02228F0C(packet->data) > 0) {
+    if (DecodePacket(packet->data) > 0) {
         (*errors)++;
         return state;
     }
-    switch (func_ov03_02227EC4(header->command)) {
+    switch (AOSS_Ntohs(header->command)) {
     case 0x1010:
-        state = func_ov03_022291E8(state, packet, errors, ids);
+        state = AstsSetInitRes(state, packet, errors, ids);
         break;
     case 0x2010:
-        state = func_ov03_022290E0(state, packet, errors, ids);
+        state = AstsSetSecureRes(state, packet, errors, ids);
         break;
     case 0x3010:
-        state = func_ov03_0222901C(state, packet, errors, ids);
+        state = AstsRestartRes(state, packet, errors, ids);
         break;
     }
     return state;
 }
 
 /* 0x022291E8 AstsSetInitRes */
-s32 func_ov03_022291E8(s32 state, Packet *packet, s32 *errors, const u8 *ids)
+s32 AstsSetInitRes(s32 state, Packet *packet, s32 *errors, const u8 *ids)
 {
     Record *record;
     Header *header;
@@ -980,23 +998,23 @@ s32 func_ov03_022291E8(s32 state, Packet *packet, s32 *errors, const u8 *ids)
     }
     header = (Header *)packet->data;
     record = (Record *)(packet->data + sizeof(Header));
-    if (func_ov03_02228E70(ids, header->id) < 0) {
+    if (CheckRecvSeqID(ids, header->id) < 0) {
         (*errors)++;
         return state;
     }
-    if (func_ov03_02227EC4(record->length) == 0) {
+    if (AOSS_Ntohs(record->length) == 0) {
         (*errors)++;
         return state;
     }
     if (record->type == RECORD_STATUS) {
         s32 *status = &record->payload.status; /* the ROM keeps this address in a register (02229246) */
 
-        if (func_ov03_02227EDC(*status) == -2) {
-            func_ov03_02229738(0x14);
-        } else if (func_ov03_02227EDC(*status) == -3) {
-            func_ov03_02229738(0x15);
+        if (AOSS_Ntohl(*status) == -2) {
+            aoss_set_error(0x14);
+        } else if (AOSS_Ntohl(*status) == -3) {
+            aoss_set_error(0x15);
         } else {
-            func_ov03_02229738(0x18);
+            aoss_set_error(0x18);
         }
         return -1;
     }
@@ -1004,22 +1022,22 @@ s32 func_ov03_022291E8(s32 state, Packet *packet, s32 *errors, const u8 *ids)
         (*errors)++;
         return state;
     }
-    result = func_ov03_02228D98(record->payload.items, (Hello *)data_022515CC[0]);
+    result = GetProductInfo(record->payload.items, (Hello *)ProductInfo[0]);
     if (result < 0) {
         if (result == -2) {
-            func_ov03_02229738(0x16);
+            aoss_set_error(0x16);
             return -1;
         }
         (*errors)++;
         return state;
     }
-    data_02251520 = func_ov03_022289C8(func_ov03_02227EC4(header->cryptType));
+    SecurityType = GetSecurityType(AOSS_Ntohs(header->cryptType));
     *errors = 0;
     return STAGE_SECURITY;
 }
 
 /* 0x022290E0 AstsSetSecureRes */
-s32 func_ov03_022290E0(s32 state, Packet *packet, s32 *errors, const u8 *ids)
+s32 AstsSetSecureRes(s32 state, Packet *packet, s32 *errors, const u8 *ids)
 {
     Record *record;
     Header *header;
@@ -1030,30 +1048,30 @@ s32 func_ov03_022290E0(s32 state, Packet *packet, s32 *errors, const u8 *ids)
     }
     header = (Header *)packet->data;
     record = (Record *)(packet->data + sizeof(Header));
-    if (func_ov03_02228E70(ids + 8, header->id) < 0) {
+    if (CheckRecvSeqID(ids + 8, header->id) < 0) {
         (*errors)++;
         return state;
     }
-    if (func_ov03_02227EC4(record->length) == 0) {
+    if (AOSS_Ntohs(record->length) == 0) {
         (*errors)++;
         return state;
     }
     if (record->type == RECORD_STATUS) {
-        if (func_ov03_02227EDC(record->payload.status) == -2) {
-            func_ov03_02229738(0x14);
-        } else if (func_ov03_02227EDC(record->payload.status) == -3) {
-            func_ov03_02229738(0x15);
+        if (AOSS_Ntohl(record->payload.status) == -2) {
+            aoss_set_error(0x14);
+        } else if (AOSS_Ntohl(record->payload.status) == -3) {
+            aoss_set_error(0x15);
         } else {
-            func_ov03_02229738(0x18);
+            aoss_set_error(0x18);
         }
         return -1;
     }
-    func_ov03_02228004(data_02251C4C, 0, sizeof(data_02251C4C));
-    if (func_ov03_022289D8(0, (u8 *)record, func_ov03_02227EC4(header->size), data_02251C4C, data_022515CC) < 0) {
+    AOSS_Memset(SecurityInfo, 0, sizeof(SecurityInfo));
+    if (GetSecurityData(0, (u8 *)record, AOSS_Ntohs(header->size), SecurityInfo, ProductInfo) < 0) {
         (*errors)++;
         return state;
     }
-    if ((data_0225154C.found & data_0225154C.wanted) == 0) {
+    if ((gData.found & gData.wanted) == 0) {
         return state;
     }
     *errors = 0;
@@ -1061,7 +1079,7 @@ s32 func_ov03_022290E0(s32 state, Packet *packet, s32 *errors, const u8 *ids)
 }
 
 /* 0x0222901C AstsRestartRes */
-s32 func_ov03_0222901C(s32 state, Packet *packet, s32 *errors, const u8 *ids)
+s32 AstsRestartRes(s32 state, Packet *packet, s32 *errors, const u8 *ids)
 {
     Record *record;
     Header *header;
@@ -1072,7 +1090,7 @@ s32 func_ov03_0222901C(s32 state, Packet *packet, s32 *errors, const u8 *ids)
     }
     record = (Record *)(packet->data + sizeof(Header));
     header = (Header *)packet->data;
-    if (func_ov03_02228E70(ids + 16, header->id) < 0) {
+    if (CheckRecvSeqID(ids + 16, header->id) < 0) {
         (*errors)++;
         return state;
     }
@@ -1080,27 +1098,27 @@ s32 func_ov03_0222901C(s32 state, Packet *packet, s32 *errors, const u8 *ids)
         (*errors)++;
         return state;
     }
-    if (func_ov03_02227EC4(record->length) == 0) {
+    if (AOSS_Ntohs(record->length) == 0) {
         (*errors)++;
         return state;
     }
-    if (func_ov03_02227EDC(record->payload.status) == 0) {
+    if (AOSS_Ntohl(record->payload.status) == 0) {
         return STATE_DONE;
     }
-    if (func_ov03_02227EDC(record->payload.status) == -2) {
-        func_ov03_02229738(0x14);
+    if (AOSS_Ntohl(record->payload.status) == -2) {
+        aoss_set_error(0x14);
         return -1;
     }
-    if (func_ov03_02227EDC(record->payload.status) == -3) {
-        func_ov03_02229738(0x15);
+    if (AOSS_Ntohl(record->payload.status) == -3) {
+        aoss_set_error(0x15);
         return -1;
     }
-    func_ov03_02229738(0x18);
+    aoss_set_error(0x18);
     return -1;
 }
 
 /* 0x02228F0C DecodePacket: checks the id of a message and decrypts its body; 0 = fit, above 0 = ignore the message */
-s32 func_ov03_02228F0C(u8 *data)
+s32 DecodePacket(u8 *data)
 {
     CryptBody *body = (CryptBody *)(data + sizeof(Header));
     Header *header = (Header *)data;
@@ -1109,55 +1127,55 @@ s32 func_ov03_02228F0C(u8 *data)
     u8 id[8];
     s32 result;
 
-    func_ov03_02228010(id, header->id, 8);
-    if (func_ov03_022281C8(id, 8, AOSS_KEY, func_ov03_02227EB0(AOSS_KEY)) == -1) {
-        func_ov03_02229738(2);
+    AOSS_Memcpy(id, header->id, 8);
+    if (CryptSeqNo(id, 8, AOSS_KEY, AOSS_Strlen(AOSS_KEY)) == -1) {
+        aoss_set_error(2);
         return -100;
     }
-    result = func_ov03_02228EC4(func_ov03_02227EC4(header->command), id);
+    result = CheckSeqID(AOSS_Ntohs(header->command), id);
     if (result != 0) {
         return result;
     }
-    if (func_ov03_02227EC4(header->command) == 0x1000) {
-        func_ov03_02228010(data_02251538, id, 8);
+    if (AOSS_Ntohs(header->command) == 0x1000) {
+        AOSS_Memcpy(gSeqID, id, 8);
     }
-    if ((func_ov03_02227EC4(header->cryptType) & 0xf) == 0) {
+    if ((AOSS_Ntohs(header->cryptType) & 0xf) == 0) {
         return 0;
     }
-    length = func_ov03_02227EC4(body->size);
-    buffer = func_ov03_0222A3F8(length);
+    length = AOSS_Ntohs(body->size);
+    buffer = AOSS_MALLOC(length);
     if (buffer == NULL) {
-        func_ov03_02229738(2);
+        aoss_set_error(2);
         return 100;
     }
-    if (func_ov03_022283E0(body->data, buffer, length, header->checksum, body->iv, data_02251538, 8) < 0) {
-        func_ov03_0222A3E4(buffer);
-        if (func_ov03_0222972C() == 2) {
+    if (DecodeRC4(body->data, buffer, length, header->checksum, body->iv, gSeqID, 8) < 0) {
+        AOSS_FREE(buffer);
+        if (aoss_get_error() == 2) {
             return 100;
         }
         return 200;
     }
-    func_ov03_02228010(body, buffer, length);
-    header->size = func_ov03_02227F14(length);
-    func_ov03_0222A3E4(buffer);
+    AOSS_Memcpy(body, buffer, length);
+    header->size = AOSS_Htons(length);
+    AOSS_FREE(buffer);
     return 0;
 }
 
 /* 0x02228EC4 CheckSeqID: 0 = from the access point we talk to, 1 = from another one, 2 = there is none yet */
-s32 func_ov03_02228EC4(s32 command, const u8 *id)
+s32 CheckSeqID(s32 command, const u8 *id)
 {
     s32 result = 0;
     s32 i = 0;
     s32 known = 0;
 
     for (i = 0; i < 6; i++) {
-        if (data_02251538[i] != 0) {
+        if (gSeqID[i] != 0) {
             known = 1;
             break;
         }
     }
     if (known != 0) {
-        if (func_ov03_02228020(data_02251538, id, 6) != 0) {
+        if (AOSS_Memcmp(gSeqID, id, 6) != 0) {
             result = 1;
         }
     } else {
@@ -1169,18 +1187,18 @@ s32 func_ov03_02228EC4(s32 command, const u8 *id)
 }
 
 /* 0x02228E70 CheckRecvSeqID: 0 = the id that was sent, its number one higher */
-s32 func_ov03_02228E70(const u8 *expected, u8 *received)
+s32 CheckRecvSeqID(const u8 *expected, u8 *received)
 {
     s32 result = 0;
     s32 sent;
     s32 answered;
 
-    func_ov03_022281C8(received, 8, AOSS_KEY, func_ov03_02227EB0(AOSS_KEY));
-    if (func_ov03_02228020(expected, received, 6) != 0) {
+    CryptSeqNo(received, 8, AOSS_KEY, AOSS_Strlen(AOSS_KEY));
+    if (AOSS_Memcmp(expected, received, 6) != 0) {
         result = -1;
     } else {
-        sent = func_ov03_02227EC4(*(u16 *)(expected + 6));
-        answered = func_ov03_02227EC4(*(u16 *)(received + 6));
+        sent = AOSS_Ntohs(*(u16 *)(expected + 6));
+        answered = AOSS_Ntohs(*(u16 *)(received + 6));
         if (sent + 1 != answered) {
             result = -2;
         }
@@ -1189,31 +1207,31 @@ s32 func_ov03_02228E70(const u8 *expected, u8 *received)
 }
 
 /* 0x02228D98 GetProductInfo: 0 = all items read */
-s32 func_ov03_02228D98(const Item *items, Hello *hello)
+s32 GetProductInfo(const Item *items, Hello *hello)
 {
     const Item *item;
     s32 length;
 
-    func_ov03_02228004(hello, 0, sizeof(Hello));
+    AOSS_Memset(hello, 0, sizeof(Hello));
     item = items;
     while (1) {
-        length = func_ov03_02227EC4(item->length);
+        length = AOSS_Ntohs(item->length);
         if (length <= 0) {
             return -1;
         }
         switch (item->type) {
         case 0:
-            func_ov03_02228010(hello->name, item->data, length);
+            AOSS_Memcpy(hello->name, item->data, length);
             break;
         case 1:
-            func_ov03_02228010(hello->info, item->data, length);
+            AOSS_Memcpy(hello->info, item->data, length);
             break;
         case 2:
-            func_ov03_02228010(hello->extra, item->data, length);
+            AOSS_Memcpy(hello->extra, item->data, length);
             break;
         case 3:
         case 4: {
-            s32 value = func_ov03_02227EC4(item->data[0]);
+            s32 value = AOSS_Ntohs(item->data[0]);
 
             if (value <= 0) {
                 return -2;
@@ -1221,10 +1239,10 @@ s32 func_ov03_02228D98(const Item *items, Hello *hello)
             break;
         }
         case 5:
-            data_0225154C.addr = func_ov03_02227EDC(func_ov03_02228D74(item->data, length));
+            gData.addr = AOSS_Ntohl(aoss_get_bin(item->data, length));
             break;
         case 6:
-            data_0225154C.netmask = func_ov03_02227EDC(func_ov03_02228D74(item->data, length));
+            gData.netmask = AOSS_Ntohl(aoss_get_bin(item->data, length));
             break;
         default:
             return -1;
@@ -1232,13 +1250,13 @@ s32 func_ov03_02228D98(const Item *items, Hello *hello)
         if (item->next == 0) {
             break;
         }
-        item = (const Item *)((const u8 *)items + func_ov03_02227EC4(item->next));
+        item = (const Item *)((const u8 *)items + AOSS_Ntohs(item->next));
     }
     return 0;
 }
 
 /* 0x02228D74 aoss_get_bin: the bytes as a little endian number */
-u32 func_ov03_02228D74(const u8 *data, s32 length)
+u32 aoss_get_bin(const u8 *data, s32 length)
 {
     u32 value = 0;
     s32 i = 0;
@@ -1251,13 +1269,13 @@ u32 func_ov03_02228D74(const u8 *data, s32 length)
 }
 
 /* 0x02228C10 GetWEPData: 0 = all items read */
-s32 func_ov03_02228C10(const Record *record, WepSettings *settings)
+s32 GetWEPData(const Record *record, WepSettings *settings)
 {
     const Item *item = record->payload.secure.items;
     u32 length;
 
     while (1) {
-        length = func_ov03_02227EC4(item->length);
+        length = AOSS_Ntohs(item->length);
         switch (item->type) {
         case 0x10:
         case 0x11:
@@ -1285,22 +1303,22 @@ s32 func_ov03_02228C10(const Record *record, WepSettings *settings)
         switch (item->type) {
         case 0x10:
         case 0x20:
-            func_ov03_02228010(settings->keys[0], item->data, length);
+            AOSS_Memcpy(settings->keys[0], item->data, length);
             settings->keyLength = length;
             break;
         case 0x11:
         case 0x21:
-            func_ov03_02228010(settings->keys[1], item->data, length);
+            AOSS_Memcpy(settings->keys[1], item->data, length);
             settings->keyLength = length;
             break;
         case 0x12:
         case 0x22:
-            func_ov03_02228010(settings->keys[2], item->data, length);
+            AOSS_Memcpy(settings->keys[2], item->data, length);
             settings->keyLength = length;
             break;
         case 0x13:
         case 0x23:
-            func_ov03_02228010(settings->keys[3], item->data, length);
+            AOSS_Memcpy(settings->keys[3], item->data, length);
             settings->keyLength = length;
             break;
         case 0x15:
@@ -1308,7 +1326,7 @@ s32 func_ov03_02228C10(const Record *record, WepSettings *settings)
             if (length != 0 && item->data[length - 1] != 0) {
                 return -1;
             }
-            func_ov03_02228010(settings->ssid, item->data, length);
+            AOSS_Memcpy(settings->ssid, item->data, length);
             break;
         default:
             return -1;
@@ -1316,19 +1334,19 @@ s32 func_ov03_02228C10(const Record *record, WepSettings *settings)
         if (item->next == 0) {
             break;
         }
-        item = (const Item *)((const u8 *)record->payload.secure.items + func_ov03_02227EC4(item->next));
+        item = (const Item *)((const u8 *)record->payload.secure.items + AOSS_Ntohs(item->next));
     }
     return 0;
 }
 
 /* 0x02228B40 GetWPAData: 0 = all items read */
-s32 func_ov03_02228B40(const Record *record, WpaSettings *settings)
+s32 GetWPAData(const Record *record, WpaSettings *settings)
 {
     const Item *item = record->payload.secure.items;
     u32 length;
 
     while (1) {
-        length = func_ov03_02227EC4(item->length);
+        length = AOSS_Ntohs(item->length);
         switch (item->type) {
         case 0x30:
         case 0x40:
@@ -1346,7 +1364,7 @@ s32 func_ov03_02228B40(const Record *record, WpaSettings *settings)
         switch (item->type) {
         case 0x30:
         case 0x40:
-            func_ov03_02228010(settings->key, item->data, length);
+            AOSS_Memcpy(settings->key, item->data, length);
             settings->keyLength = length;
             break;
         case 0x35:
@@ -1354,7 +1372,7 @@ s32 func_ov03_02228B40(const Record *record, WpaSettings *settings)
             if (length != 0 && item->data[length - 1] != 0) {
                 return -1;
             }
-            func_ov03_02228010(settings->ssid, item->data, length);
+            AOSS_Memcpy(settings->ssid, item->data, length);
             break;
         default:
             return -1;
@@ -1362,16 +1380,16 @@ s32 func_ov03_02228B40(const Record *record, WpaSettings *settings)
         if (item->next == 0) {
             break;
         }
-        item = (const Item *)((const u8 *)record->payload.secure.items + func_ov03_02227EC4(item->next));
+        item = (const Item *)((const u8 *)record->payload.secure.items + AOSS_Ntohs(item->next));
     }
     return 0;
 }
 
 /* 0x02228AFC GetBssidData */
-s32 func_ov03_02228AFC(const Record *record, u8 *key)
+s32 GetBssidData(const Record *record, u8 *key)
 {
     const Item *item = record->payload.secure.items;
-    s32 length = func_ov03_02227EC4(item->length);
+    s32 length = AOSS_Ntohs(item->length);
 
     if (length <= 0) {
         return -1;
@@ -1379,12 +1397,12 @@ s32 func_ov03_02228AFC(const Record *record, u8 *key)
     if (item->type != 0x70) {
         return -1;
     }
-    func_ov03_02228010(key, item->data, length);
+    AOSS_Memcpy(key, item->data, length);
     return 0;
 }
 
 /* 0x022289D8 GetSecurityData: reads the settings of a slot out of the records of a message; 0 = done */
-s32 func_ov03_022289D8(s32 slot, const u8 *data, s32 length, Settings *settings, u8 (*session)[0x80])
+s32 GetSecurityData(s32 slot, const u8 *data, s32 length, Settings *settings, u8 (*session)[0x80])
 {
     const Record *record;
     s32 step;
@@ -1397,10 +1415,10 @@ s32 func_ov03_022289D8(s32 slot, const u8 *data, s32 length, Settings *settings,
     }
     while (1) {
         record = (const Record *)data;
-        if (record->type == data_022502A0[slot]) {
+        if (record->type == AttrNo[slot]) {
             break;
         }
-        step = func_ov03_02227EC4(record->length) + 4;
+        step = AOSS_Ntohs(record->length) + 4;
         data += step;
         length -= step;
         if (length <= 0) {
@@ -1408,27 +1426,27 @@ s32 func_ov03_022289D8(s32 slot, const u8 *data, s32 length, Settings *settings,
         }
     }
     data += 4;
-    size = func_ov03_02227EC4(record->length);
+    size = AOSS_Ntohs(record->length);
     do {
         switch (((const Record *)data)->type) {
         case RECORD_WEP40:
-            result = func_ov03_02228C10((const Record *)data, &settings[slot].wep40);
+            result = GetWEPData((const Record *)data, &settings[slot].wep40);
             found |= TYPE_WEP40;
             break;
         case RECORD_WEP104:
-            result = func_ov03_02228C10((const Record *)data, &settings[slot].wep104);
+            result = GetWEPData((const Record *)data, &settings[slot].wep104);
             found |= TYPE_WEP104;
             break;
         case RECORD_TKIP:
-            result = func_ov03_02228B40((const Record *)data, &settings[slot].tkip);
+            result = GetWPAData((const Record *)data, &settings[slot].tkip);
             found |= TYPE_TKIP;
             break;
         case RECORD_AES:
-            result = func_ov03_02228B40((const Record *)data, &settings[slot].aes);
+            result = GetWPAData((const Record *)data, &settings[slot].aes);
             found |= TYPE_AES;
             break;
         case RECORD_BSSID:
-            result = func_ov03_02228AFC((const Record *)data, session[slot + 3]);
+            result = GetBssidData((const Record *)data, session[slot + 3]);
             break;
         default:
             result = -3;
@@ -1437,16 +1455,16 @@ s32 func_ov03_022289D8(s32 slot, const u8 *data, s32 length, Settings *settings,
         if (result != 0) {
             return result;
         }
-        step = func_ov03_02227EC4(((const Record *)data)->length) + 4;
+        step = AOSS_Ntohs(((const Record *)data)->length) + 4;
         data += step;
         size -= step;
     } while (size > 0);
-    data_0225154C.found |= found;
+    gData.found |= found;
     return 0;
 }
 
 /* 0x022289C8 GetSecurityType: whether the access point wants encrypted packets */
-s32 func_ov03_022289C8(s32 flags)
+s32 GetSecurityType(s32 flags)
 {
     s32 result = 0;
 
@@ -1457,74 +1475,74 @@ s32 func_ov03_022289C8(s32 flags)
 }
 
 /* 0x02228964 SendMessage */
-s32 func_ov03_02228964(s32 stage, const Endpoints *endpoints, const u8 *ids, s32 sock)
+s32 SendMessage(s32 stage, const Endpoints *endpoints, const u8 *ids, s32 sock)
 {
     switch (stage) {
     case STAGE_HELLO:
-        func_ov03_022293B4(2);
-        return func_ov03_0222880C(endpoints, ids, sock);
+        AOSS_StatusExclusion(2);
+        return AstsSetInitReq(endpoints, ids, sock);
     case STAGE_SECURITY:
-        func_ov03_022293B4(3);
-        return func_ov03_02228718(endpoints, ids, sock);
+        AOSS_StatusExclusion(3);
+        return AstsSetSecureReq(endpoints, ids, sock);
     case STAGE_END:
-        func_ov03_022293B4(5);
-        return func_ov03_022286A8(endpoints, ids, sock);
+        AOSS_StatusExclusion(5);
+        return AstsRestartReq(endpoints, ids, sock);
     }
     return -1;
 }
 
 /* 0x0222880C AstsSetInitReq */
-s32 func_ov03_0222880C(const Endpoints *endpoints, const u8 *ids, s32 sock)
+s32 AstsSetInitReq(const Endpoints *endpoints, const u8 *ids, s32 sock)
 {
     s8 checksum = 0;
     s16 length = 0;
     s16 flags = 0;
     u8 id[8];
-    Header *header = (Header *)data_02251534;
+    Header *header = (Header *)s_buf;
     u8 *body;
     u8 *payload;
 
-    func_ov03_02228004(header, 0, AOSS_PACKET_SIZE);
-    body = func_ov03_0222A3F8(0x210);
+    AOSS_Memset(header, 0, AOSS_PACKET_SIZE);
+    body = AOSS_MALLOC(0x210);
     if (body == NULL) {
-        func_ov03_02229738(2);
+        aoss_set_error(2);
         return -1;
     }
-    func_ov03_02228004(body, 0, 0x210);
+    AOSS_Memset(body, 0, 0x210);
     payload = (u8 *)(header + 1);
-    func_ov03_02228010(data_02251538, ids, 8);
-    func_ov03_02228010(id, data_02251538, 8);
-    length = func_ov03_0222861C(body + 4);
+    AOSS_Memcpy(gSeqID, ids, 8);
+    AOSS_Memcpy(id, gSeqID, 8);
+    length = SetStaData(body + 4);
     if (length < 0) {
-        func_ov03_02229738(3);
+        aoss_set_error(3);
         if (body != NULL) {
-            func_ov03_0222A3E4(body);
+            AOSS_FREE(body);
         }
         return -1;
     }
     body[0] = 0;
-    *(u16 *)(body + 2) = func_ov03_02227F14(length);
+    *(u16 *)(body + 2) = AOSS_Htons(length);
     length += 4;
-    func_ov03_022285C0(0, payload, body, &length, &flags, &checksum);
+    PacketDataSet(0, payload, body, &length, &flags, &checksum);
     flags |= 0x10;
-    if (func_ov03_022281C8(id, 8, AOSS_KEY, sizeof(AOSS_KEY)) != 0) {
-        func_ov03_02229738(2);
+    if (CryptSeqNo(id, 8, AOSS_KEY, sizeof(AOSS_KEY)) != 0) {
+        aoss_set_error(2);
         if (body != NULL) {
-            func_ov03_0222A3E4(body);
+            AOSS_FREE(body);
         }
         return -1;
     }
-    func_ov03_02228560(header, 0x1000, length, flags, checksum, AOSS_PROTOCOL, id);
+    SetPacketHeader(header, 0x1000, length, flags, checksum, AOSS_PROTOCOL, id);
     length += sizeof(Header);
-    func_ov03_022284F8(header, length, AOSS_TO_ALL, sock);
+    SendPacketUDP(header, length, AOSS_TO_ALL, sock);
     if (body != NULL) {
-        func_ov03_0222A3E4(body);
+        AOSS_FREE(body);
     }
     return 0;
 }
 
 /* 0x02228718 AstsSetSecureReq */
-s32 func_ov03_02228718(const Endpoints *endpoints, const u8 *ids, s32 sock)
+s32 AstsSetSecureReq(const Endpoints *endpoints, const u8 *ids, s32 sock)
 {
     s8 checksum = 0;
     s16 length = 0;
@@ -1536,44 +1554,44 @@ s32 func_ov03_02228718(const Endpoints *endpoints, const u8 *ids, s32 sock)
         u16 length;
         u32 wanted;
     } record;
-    Header *header = (Header *)data_02251534;
+    Header *header = (Header *)s_buf;
 
-    func_ov03_02228004(&record, 0, sizeof(record));
-    func_ov03_02228004(header, 0, AOSS_PACKET_SIZE);
+    AOSS_Memset(&record, 0, sizeof(record));
+    AOSS_Memset(header, 0, AOSS_PACKET_SIZE);
     record.type = RECORD_SECURITY;
     record.reserved = 0;
-    record.length = func_ov03_02227F14(4);
-    record.wanted = data_0225154C.wanted;
-    record.wanted = func_ov03_02227F2C(record.wanted);
+    record.length = AOSS_Htons(4);
+    record.wanted = gData.wanted;
+    record.wanted = AOSS_Htonl(record.wanted);
     length = sizeof(record);
-    func_ov03_022285C0(data_02251520, (u8 *)(header + 1), (u8 *)&record, &length, &flags, &checksum);
-    func_ov03_02228010(id, ids + 8, 8);
-    if (func_ov03_022281C8(id, 8, AOSS_KEY, sizeof(AOSS_KEY)) != 0) {
-        func_ov03_02229738(2);
+    PacketDataSet(SecurityType, (u8 *)(header + 1), (u8 *)&record, &length, &flags, &checksum);
+    AOSS_Memcpy(id, ids + 8, 8);
+    if (CryptSeqNo(id, 8, AOSS_KEY, sizeof(AOSS_KEY)) != 0) {
+        aoss_set_error(2);
         return -1;
     }
-    func_ov03_02228560(header, 0x2000, length, flags, checksum, AOSS_PROTOCOL, id);
+    SetPacketHeader(header, 0x2000, length, flags, checksum, AOSS_PROTOCOL, id);
     length += sizeof(Header);
-    func_ov03_022284F8(header, length, 0, sock);
+    SendPacketUDP(header, length, 0, sock);
     return 0;
 }
 
 /* 0x022286A8 AstsRestartReq */
-s32 func_ov03_022286A8(const Endpoints *endpoints, const u8 *ids, s32 sock)
+s32 AstsRestartReq(const Endpoints *endpoints, const u8 *ids, s32 sock)
 {
-    Header *header = (Header *)data_02251534;
+    Header *header = (Header *)s_buf;
     u8 id[8];
 
-    func_ov03_02228004(header, 0, AOSS_PACKET_SIZE);
-    func_ov03_02228010(id, ids + 16, 8);
-    func_ov03_022281C8(id, 8, AOSS_KEY, func_ov03_02227EB0(AOSS_KEY));
-    func_ov03_02228560(header, 0x3000, 0, 0, 0, AOSS_PROTOCOL, id);
-    func_ov03_022284F8(header, sizeof(Header), 0, sock);
+    AOSS_Memset(header, 0, AOSS_PACKET_SIZE);
+    AOSS_Memcpy(id, ids + 16, 8);
+    CryptSeqNo(id, 8, AOSS_KEY, AOSS_Strlen(AOSS_KEY));
+    SetPacketHeader(header, 0x3000, 0, 0, 0, AOSS_PROTOCOL, id);
+    SendPacketUDP(header, sizeof(Header), 0, sock);
     return 0;
 }
 
 /* 0x0222861C SetStaData: the body of the hello, the caller's text and the item 0x60 with 14; returns its length */
-s16 func_ov03_0222861C(u8 *buffer)
+s16 SetStaData(u8 *buffer)
 {
     Item *first = (Item *)buffer;
     Item *second;
@@ -1583,116 +1601,116 @@ s16 func_ov03_0222861C(u8 *buffer)
     u32 value;
 
     total = 0;
-    first->type = data_0225154C.version;
+    first->type = gData.version;
     first->reserved = 1;
-    length = data_0225154C.length;
-    func_ov03_02228010(first->data, data_0225154C.data, length);
-    first->length = func_ov03_02227F14(length);
+    length = gData.length;
+    AOSS_Memcpy(first->data, gData.data, length);
+    first->length = AOSS_Htons(length);
     offset = ((s16)(length + 6) + 1) / 2 * 2;
-    first->next = func_ov03_02227F14(offset);
+    first->next = AOSS_Htons(offset);
     total += offset;
     second = (Item *)(buffer + offset);
     second->type = 0x60;
     second->reserved = 0;
-    second->next = func_ov03_02227F14(0);
-    value = func_ov03_02227F2C(14);
-    func_ov03_02228010(second->data, &value, 4);
-    second->length = func_ov03_02227F14(4);
+    second->next = AOSS_Htons(0);
+    value = AOSS_Htonl(14);
+    AOSS_Memcpy(second->data, &value, 4);
+    second->length = AOSS_Htons(4);
     total += 10;
     return total;
 }
 
 /* 0x022285C0 PacketDataSet */
-void func_ov03_022285C0(s32 encrypt, u8 *dst, const u8 *src, s16 *length, s16 *flags, s8 *checksum)
+void PacketDataSet(s32 encrypt, u8 *dst, const u8 *src, s16 *length, s16 *flags, s8 *checksum)
 {
     if (encrypt == 1) {
         *flags = 1;
-        func_ov03_02228474(src, dst + 4, *length, (u8 *)checksum, dst + 2, data_02251538, 8);
-        *(u16 *)dst = func_ov03_02227F14(*length);
+        EncodeRC4(src, dst + 4, *length, (u8 *)checksum, dst + 2, gSeqID, 8);
+        *(u16 *)dst = AOSS_Htons(*length);
         *length = *length + 4;
     } else {
-        func_ov03_02228010(dst, src, *length);
+        AOSS_Memcpy(dst, src, *length);
     }
 }
 
 /* 0x02228560 SetPacketHeader */
-void func_ov03_02228560(Header *header, s32 command, s32 length, s32 flags, s8 checksum, s8 protocol, const u8 *id)
+void SetPacketHeader(Header *header, s32 command, s32 length, s32 flags, s8 checksum, s8 protocol, const u8 *id)
 {
-    header->version = func_ov03_02227F14(1);
-    header->unk02 = 0;
-    header->unk04 = 0;
-    header->command = func_ov03_02227F14(command);
+    header->version = AOSS_Htons(1);
+    header->unused2 = 0;
+    header->unused4 = 0;
+    header->command = AOSS_Htons(command);
     header->type = 0;
-    header->size = func_ov03_02227F14(length);
-    header->cryptType = func_ov03_02227F14(flags);
+    header->size = AOSS_Htons(length);
+    header->cryptType = AOSS_Htons(flags);
     header->checksum = checksum;
     header->protocol = protocol;
-    func_ov03_02228010(header->id, id, 8);
+    AOSS_Memcpy(header->id, id, 8);
 }
 
 /* 0x022284F8 SendPacketUDP: to everyone as long as there is no address of the access point's subnet */
-s32 func_ov03_022284F8(const void *buffer, s32 length, s32 toAll, s32 sock)
+s32 SendPacketUDP(const void *buffer, s32 length, s32 toAll, s32 sock)
 {
     Ov03SockAddr to;
 
-    func_ov03_02228004(&to, 0, sizeof(to));
+    AOSS_Memset(&to, 0, sizeof(to));
     to.family = 2;
-    to.port = func_ov03_02227F14(AOSS_PORT);
-    to.addr = func_ov03_02227F2C(data_0225154C.addr);
-    if (toAll == AOSS_TO_ALL || data_0225154C.reconnected == 0) {
+    to.port = AOSS_Htons(AOSS_PORT);
+    to.addr = AOSS_Htonl(gData.addr);
+    if (toAll == AOSS_TO_ALL || gData.reconnected == 0) {
         to.addr = -1;
     }
-    return func_ov03_02227F84(sock, buffer, length, 0, &to, 8);
+    return AOSS_Sendto(sock, buffer, length, 0, &to, 8);
 }
 
 /* 0x02228474 EncodeRC4 */
-s32 func_ov03_02228474(const u8 *in, u8 *out, u32 length, u8 *checksum, u8 *iv, const u8 *key, u32 keyLength)
+s32 EncodeRC4(const u8 *in, u8 *out, u32 length, u8 *checksum, u8 *iv, const u8 *key, u32 keyLength)
 {
     Rc4 rc4;
     u16 number;
 
-    *checksum = func_ov03_022282D0(in, length);
-    rc4.s = func_ov03_0222A3F8(length);
+    *checksum = aoss_crc(in, length);
+    rc4.s = AOSS_MALLOC(length);
     if (rc4.s == NULL) {
         return -1;
     }
-    number = func_ov03_02227E34();
-    func_ov03_02228010(iv, &number, 2);
-    func_ov03_02228010(data_02251568.iv, iv, 2);
-    func_ov03_02228010(data_02251568.key, key, keyLength);
-    func_ov03_02228374(&rc4, data_02251568.iv, keyLength + 2, length);
-    func_ov03_02228344(&rc4, out, in, length);
-    func_ov03_0222A3E4(rc4.s);
+    number = AOSS_Rand();
+    AOSS_Memcpy(iv, &number, 2);
+    AOSS_Memcpy(TANE.iv, iv, 2);
+    AOSS_Memcpy(TANE.key, key, keyLength);
+    RC4init(&rc4, TANE.iv, keyLength + 2, length);
+    RC4encrypt(&rc4, out, in, length);
+    AOSS_FREE(rc4.s);
     return 0;
 }
 
 /* 0x022283E0 DecodeRC4: 0 = the checksum fits */
-s32 func_ov03_022283E0(const u8 *in, u8 *out, u32 length, u8 checksum, const u8 *iv, const u8 *key, u32 keyLength)
+s32 DecodeRC4(const u8 *in, u8 *out, u32 length, u8 checksum, const u8 *iv, const u8 *key, u32 keyLength)
 {
     Rc4 rc4;
     u8 actual;
 
-    rc4.s = func_ov03_0222A3F8(length);
+    rc4.s = AOSS_MALLOC(length);
     if (rc4.s == NULL) {
-        func_ov03_02229738(2);
+        aoss_set_error(2);
         return -1;
     }
-    func_ov03_02228010(data_02251568.iv, iv, 2);
-    func_ov03_02228010(data_02251568.key, key, keyLength);
-    func_ov03_02228374(&rc4, data_02251568.iv, keyLength + 2, length);
-    func_ov03_02228344(&rc4, out, in, length);
-    actual = func_ov03_022282D0(out, length);
+    AOSS_Memcpy(TANE.iv, iv, 2);
+    AOSS_Memcpy(TANE.key, key, keyLength);
+    RC4init(&rc4, TANE.iv, keyLength + 2, length);
+    RC4encrypt(&rc4, out, in, length);
+    actual = aoss_crc(out, length);
     if (actual != checksum) {
-        func_ov03_02229738(0x12);
-        func_ov03_0222A3E4(rc4.s);
+        aoss_set_error(0x12);
+        AOSS_FREE(rc4.s);
         return -1;
     }
-    func_ov03_0222A3E4(rc4.s);
+    AOSS_FREE(rc4.s);
     return 0;
 }
 
 /* 0x02228374 RC4init: RC4 with a state of n bytes instead of 256 */
-void func_ov03_02228374(Rc4 *rc4, const u8 *key, u32 keyLength, u32 n)
+void RC4init(Rc4 *rc4, const u8 *key, u32 keyLength, u32 n)
 {
     u8 *s = rc4->s;
     u32 i;
@@ -1723,19 +1741,19 @@ void func_ov03_02228374(Rc4 *rc4, const u8 *key, u32 keyLength, u32 n)
 }
 
 /* 0x02228344 RC4encrypt */
-void func_ov03_02228344(Rc4 *rc4, u8 *out, const u8 *in, u32 length)
+void RC4encrypt(Rc4 *rc4, u8 *out, const u8 *in, u32 length)
 {
     u32 i;
 
     for (i = 0; i < length; i++) {
-        u8 key = func_ov03_022282FC(rc4);
+        u8 key = arcfour_byte(rc4);
 
         out[i] = key ^ in[i];
     }
 }
 
 /* 0x022282FC arcfour_byte */
-u32 func_ov03_022282FC(Rc4 *rc4)
+u32 arcfour_byte(Rc4 *rc4)
 {
     u8 *s = rc4->s;
     u32 n = rc4->n;
@@ -1752,18 +1770,18 @@ u32 func_ov03_022282FC(Rc4 *rc4)
 }
 
 /* 0x022282D0 crc: the low byte of the CRC-32 */
-u8 func_ov03_022282D0(const u8 *data, s32 length)
+u8 aoss_crc(const u8 *data, s32 length)
 {
-    return func_ov03_02228290(-1, data, length, 0, data_0225184C) ^ -1;
+    return update_crc(-1, data, length, 0, crc_table) ^ -1;
 }
 
 /* 0x02228290 update_crc */
-u32 func_ov03_02228290(u32 crc, const u8 *data, s32 length, s32 ready, u32 *table)
+u32 update_crc(u32 crc, const u8 *data, s32 length, s32 ready, u32 *table)
 {
     s32 i;
 
     if (ready == 0) {
-        func_ov03_02228254(ready, table);
+        make_crc_table(ready, table);
     }
     for (i = 0; i < length; i++) {
         crc = (crc >> 8) ^ table[(crc ^ data[i]) & 0xff];
@@ -1772,7 +1790,7 @@ u32 func_ov03_02228290(u32 crc, const u8 *data, s32 length, s32 ready, u32 *tabl
 }
 
 /* 0x02228254 make_crc_table */
-void func_ov03_02228254(s32 ready, u32 *table)
+void make_crc_table(s32 ready, u32 *table)
 {
     u32 value;
     s32 i;
@@ -1794,32 +1812,32 @@ void func_ov03_02228254(s32 ready, u32 *table)
 }
 
 /* 0x022281C8 CryptSeqNo: scrambles a block in two rounds under a text; 0 = done */
-s32 func_ov03_022281C8(u8 *block, s32 length, const char *key, s32 keyLength)
+s32 CryptSeqNo(u8 *block, s32 length, const char *key, s32 keyLength)
 {
-    char *mask = func_ov03_0222A3F8(length / 2);
+    char *mask = AOSS_MALLOC(length / 2);
     u8 *work;
     s32 round;
 
     if (mask == NULL) {
         return -1;
     }
-    work = func_ov03_0222A3F8(length);
+    work = AOSS_MALLOC(length);
     if (work == NULL) {
-        func_ov03_0222A3E4(mask);
+        AOSS_FREE(mask);
         return -1;
     }
     for (round = 0; round < 2; round++) {
-        func_ov03_0222817C(round, mask, length, key, keyLength);
-        func_ov03_02228150(mask, block, length);
-        func_ov03_02228114(block, length, work);
+        MakeKey(round, mask, length, key, keyLength);
+        AddKey(mask, block, length);
+        Rotate(block, length, work);
     }
-    func_ov03_0222A3E4(mask);
-    func_ov03_0222A3E4(work);
+    AOSS_FREE(mask);
+    AOSS_FREE(work);
     return 0;
 }
 
 /* 0x0222817C MakeKey */
-void func_ov03_0222817C(s32 round, char *out, s32 length, const char *key, s32 keyLength)
+void MakeKey(s32 round, char *out, s32 length, const char *key, s32 keyLength)
 {
     s32 half = length / 2;
     s32 k = round % keyLength;
@@ -1835,7 +1853,7 @@ void func_ov03_0222817C(s32 round, char *out, s32 length, const char *key, s32 k
 }
 
 /* 0x02228150 AddKey */
-void func_ov03_02228150(const char *mask, u8 *block, s32 length)
+void AddKey(const char *mask, u8 *block, s32 length)
 {
     s32 half = length / 2;
     s32 i;
@@ -1846,61 +1864,61 @@ void func_ov03_02228150(const char *mask, u8 *block, s32 length)
 }
 
 /* 0x02228114 Rotate: exchanges the halves */
-void func_ov03_02228114(u8 *block, s32 length, u8 *work)
+void Rotate(u8 *block, s32 length, u8 *work)
 {
     s32 half = length / 2;
 
-    func_ov03_02228010(work, block + half, half);
-    func_ov03_02228010(work + half, block, half);
-    func_ov03_02228010(block, work, length);
+    AOSS_Memcpy(work, block + half, half);
+    AOSS_Memcpy(work + half, block, half);
+    AOSS_Memcpy(block, work, length);
 }
 
 /* 0x022280F0 Alloc, for the socket library */
-void *func_ov03_022280F0(u32 name, s32 size)
+void *aoss_Alloc(u32 name, s32 size)
 {
     if (size > 0) {
-        return data_022522EC(size);
+        return aosslink_AOSSi_Alloc(size);
     }
     return NULL;
 }
 
 /* 0x022280D8 Free */
-void func_ov03_022280D8(u32 name, void *p, s32 size)
+void aoss_Free(u32 name, void *p, s32 size)
 {
-    data_022522F8(p);
+    AOSSi_Free(p);
 }
 
 /* 0x02228074 AOSS_SetIPAddr: starts the socket library with a fixed address */
-s32 func_ov03_02228074(u32 addr, u32 netmask, u32 router)
+s32 AOSS_SetIPAddr(u32 addr, u32 netmask, u32 router)
 {
-    data_022502B0.addr = func_ov03_02227F2C(addr);
-    data_022502B0.netmask = func_ov03_02227F2C(netmask);
-    data_022502B0.router = func_ov03_02227F2C(router);
-    if (sub_0208da00(&data_022502B0) < 0) {
+    soconfig.addr = AOSS_Htonl(addr);
+    soconfig.netmask = AOSS_Htonl(netmask);
+    soconfig.router = AOSS_Htonl(router);
+    if (SOC_Startup(&soconfig) < 0) {
         return -1;
     }
-    if (data_021f34a0 == 0) {
+    if (CPSMyIp == 0) {
         do {
-            sub_02004b48(100);
-        } while (data_021f34a0 == 0);
+            OS_Sleep(100);
+        } while (CPSMyIp == 0);
     }
     return 0;
 }
 
 /* 0x02228048 AOSS_Disconnect */
-s32 func_ov03_02228048(void)
+s32 AOSS_Disconnect(void)
 {
-    if (sub_0208d9f4() < 0) {
+    if (SOC_Cleanup() < 0) {
         return -1;
     }
-    if (func_ov03_0222A7A4() != 0) {
+    if (AOSSi_Disconnect() != 0) {
         return -1;
     }
     return 0;
 }
 
 /* 0x02228020 AOSS_Memcmp */
-s32 func_ov03_02228020(const u8 *a, const u8 *b, s32 size)
+s32 AOSS_Memcmp(const u8 *a, const u8 *b, s32 size)
 {
     s32 difference = 0;
 
@@ -1912,26 +1930,26 @@ s32 func_ov03_02228020(const u8 *a, const u8 *b, s32 size)
 }
 
 /* 0x02228010 AOSS_Memcpy */
-void func_ov03_02228010(void *dst, const void *src, u32 size)
+void AOSS_Memcpy(void *dst, const void *src, u32 size)
 {
-    sub_020075bc(src, dst, size);
+    MI_CpuCopy8(src, dst, size);
 }
 
 /* 0x02228004 AOSS_Memset */
-void func_ov03_02228004(void *dst, s32 value, u32 size)
+void AOSS_Memset(void *dst, s32 value, u32 size)
 {
-    sub_02007528(dst, value, size);
+    MI_CpuFill8(dst, value, size);
 }
 
 /* 0x02227FE8 AOSS_Recvfrom */
-s32 func_ov03_02227FE8(s32 sock, void *buffer, s32 size, s32 flags, Ov03SockAddr *from, s32 *fromLength)
+s32 AOSS_Recvfrom(s32 sock, void *buffer, s32 size, s32 flags, Ov03SockAddr *from, s32 *fromLength)
 {
     from->len = *fromLength;
-    return sub_0208dfc0(sock, buffer, size, flags, from);
+    return SOC_RecvFrom(sock, buffer, size, flags, from);
 }
 
 /* 0x02227F9C AOSS_Select: waits for one descriptor to be ready */
-s32 func_ov03_02227F9C(s32 count, Ov03PollFd *readFds, void *writeFds, void *exceptFds, TimeVal *timeout)
+s32 AOSS_Select(s32 count, Ov03PollFd *readFds, void *writeFds, void *exceptFds, TimeVal *timeout)
 {
     Ov03PollFd fd;
     long long ticks = 0;
@@ -1942,43 +1960,43 @@ s32 func_ov03_02227F9C(s32 count, Ov03PollFd *readFds, void *writeFds, void *exc
     ticks += part;
     part = timeout->usec * 33514000 / 64;
     ticks += part;
-    return sub_0208d7ec(&fd, 1, ticks);
+    return SOC_Poll(&fd, 1, ticks);
 }
 
 /* 0x02227F84 AOSS_Sendto */
-s32 func_ov03_02227F84(s32 sock, const void *buffer, s32 size, s32 flags, Ov03SockAddr *to, s32 toLength)
+s32 AOSS_Sendto(s32 sock, const void *buffer, s32 size, s32 flags, Ov03SockAddr *to, s32 toLength)
 {
     to->len = toLength;
-    return sub_0208df10(sock, buffer, size, flags, to);
+    return SOC_SendTo(sock, buffer, size, flags, to);
 }
 
 /* 0x02227F80 AOSS_Setsockopt: the socket library has no options. A bug of the original: the caller tests the result,
  * but nothing sets it (the ROM has only the return) */
-s32 func_ov03_02227F80(s32 sock, s32 level, s32 name, const void *value, s32 length)
+s32 AOSS_Setsockopt(s32 sock, s32 level, s32 name, const void *value, s32 length)
 {
 }
 
 /* 0x02227F78 AOSS_Socket */
-s32 func_ov03_02227F78(s32 domain, s32 type, s32 protocol)
+s32 AOSS_Socket(s32 domain, s32 type, s32 protocol)
 {
-    return sub_0208e110(domain, type, protocol);
+    return SOC_Socket(domain, type, protocol);
 }
 
 /* 0x02227F6C AOSS_Bind */
-s32 func_ov03_02227F6C(s32 sock, Ov03SockAddr *addr, u8 length)
+s32 AOSS_Bind(s32 sock, Ov03SockAddr *addr, u8 length)
 {
     addr->len = length;
-    return sub_0208e0e4(sock, addr);
+    return SOC_Bind(sock, addr);
 }
 
 /* 0x02227F64 AOSS_Close */
-s32 func_ov03_02227F64(s32 sock)
+s32 AOSS_Close(s32 sock)
 {
-    return sub_0208def8(sock);
+    return SOC_Close(sock);
 }
 
 /* 0x02227F2C AOSS_Htonl */
-u32 func_ov03_02227F2C(u32 value)
+u32 AOSS_Htonl(u32 value)
 {
     u32 a = (value << 24) & 0xff000000;
     u32 b = (value << 8) & 0xff0000;
@@ -1991,7 +2009,7 @@ u32 func_ov03_02227F2C(u32 value)
 }
 
 /* 0x02227F14 AOSS_Htons */
-u16 func_ov03_02227F14(u16 value)
+u16 AOSS_Htons(u16 value)
 {
     u32 high = (value >> 8) & 0xff;
     u32 low = (value << 8) & 0xff00;
@@ -1999,7 +2017,7 @@ u16 func_ov03_02227F14(u16 value)
 }
 
 /* 0x02227EDC AOSS_Ntohl */
-u32 func_ov03_02227EDC(u32 value)
+u32 AOSS_Ntohl(u32 value)
 {
     u32 a = (value << 24) & 0xff000000;
     u32 b = (value << 8) & 0xff0000;
@@ -2012,7 +2030,7 @@ u32 func_ov03_02227EDC(u32 value)
 }
 
 /* 0x02227EC4 AOSS_Ntohs */
-u16 func_ov03_02227EC4(u16 value)
+u16 AOSS_Ntohs(u16 value)
 {
     u32 high = (value >> 8) & 0xff;
     u32 low = (value << 8) & 0xff00;
@@ -2020,7 +2038,7 @@ u16 func_ov03_02227EC4(u16 value)
 }
 
 /* 0x02227EB0 AOSS_Strlen */
-s32 func_ov03_02227EB0(const char *text)
+s32 AOSS_Strlen(const char *text)
 {
     s32 length = 0;
 
@@ -2031,30 +2049,30 @@ s32 func_ov03_02227EB0(const char *text)
 }
 
 /* 0x02227E34 AOSS_Rand: a linear congruential generator, the time of day is the seed */
-u16 func_ov03_02227E34(void)
+u16 AOSS_Rand(void)
 {
     RtcTime time;
 
-    if (data_02251528 == 0) {
+    if (initflg == 0) {
         u32 seed = 0;
 
-        func_ov03_02228004(&time, 0, sizeof(time));
-        if (sub_0200e6a0(&time) == 0) {
+        AOSS_Memset(&time, 0, sizeof(time));
+        if (RTC_GetTime(&time) == 0) {
             seed += time.hour << 10;
             seed += time.minute << 3;
             seed += time.second;
         }
-        data_02251540.state = seed;
-        data_02251540.mul = 0x5d588b65;
-        data_02251540.add = 0x269ec3;
-        data_02251528 = 1;
+        randContext.state = seed;
+        randContext.mul = 0x5d588b65;
+        randContext.add = 0x269ec3;
+        initflg = 1;
     }
-    data_02251540.state = data_02251540.add + data_02251540.mul * data_02251540.state;
-    return ((data_02251540.state >> 16) * 0x7fff) >> 16;
+    randContext.state = randContext.add + randContext.mul * randContext.state;
+    return ((randContext.state >> 16) * 0x7fff) >> 16;
 }
 
 /* 0x02227E28 AOSS_FD_ZERO */
-void func_ov03_02227E28(Ov03PollFd *fd)
+void AOSS_FD_ZERO(Ov03PollFd *fd)
 {
     fd->fd = 0;
     fd->events = 0;
@@ -2062,7 +2080,7 @@ void func_ov03_02227E28(Ov03PollFd *fd)
 }
 
 /* 0x02227E20 AOSS_FD_SET */
-void func_ov03_02227E20(s32 sock, Ov03PollFd *fd)
+void AOSS_FD_SET(s32 sock, Ov03PollFd *fd)
 {
     fd->fd = sock;
     fd->events = 1;

@@ -1,6 +1,6 @@
 /* MI_dma of the NitroSDK: DMA transfers, the ITCM part (the MIi_DmaSetParams functions), 01FF84E4-01FF8608.
  * Public code: pret/pokediamond, arm9/lib/NitroSDK/src/MI_dma.c. The arm9 part of the same file stands in
- * arm9_02007000.c. Changed: the arm9 part is left out here (#if 0). MIi_DmaSetParams_noInt is not in the ROM (nothing
+ * MI_dma.c. Changed: the arm9 part is left out here (#if 0). MIi_DmaSetParams_noInt is not in the ROM (nothing
  * calls it, the linker left it out).
  * Needs -lang c99. */
 #include "MI_dma.h"
@@ -81,7 +81,7 @@ void MIi_DmaSetParams_wait_noInt(u32 dmaNo, u32 src, u32 dest, u32 ctrl) {
 }
 #pragma section ITCM end
 
-#if 0 /* arm9 part of the public file (02007000-02007444): arm9_02007000.c */
+#if 0 /* arm9 part of the public file (02007000-02007444): MI_dma.c */
 void MI_DmaFill32(u32 dmaNo, void *dest, u32 data, u32 size) {
     vu32 *dmaCntp;
     if (!size) {

@@ -24,6 +24,7 @@ import rbelf
 from rbelf import Obj, Sym
 from rebuild_merged import write_elf
 from libnames import REAL, lib_names
+from ournames import old_names
 from libdrop import drop_unused
 
 
@@ -39,6 +40,7 @@ class File:
         self.key = e["bin"] if e["bin"] in ("arm9", "itcm", "dtcm") else f"ov{int(e['bin'][2:]):03d}"
         p = Path(arg("--objs", "-")) / f"{self.name}.o"  # an edited copy, compiled by edit_build.py
         o = self.o = Obj(p if p.is_file() else R / "merged/obj" / f"{self.name}.o")
+        old_names(o, e["id"])
         lib = "lib" in e
         if lib and "asm" not in e:
             nm = lib_names(e["id"])
@@ -86,6 +88,9 @@ def bind(files, T):
                     continue
                 if s.shndx != 0:
                     sys.exit(f"FAILED: {f.name}: {s.name} lies in a section that is not linked")
+                if s.name in T.get("wrong", {}):            # --wrong goes before the name's own definition
+                    out[f.name, s.name] = tuple(T["wrong"][s.name][:2])
+                    continue
                 e = T["files"].get(f.name, {}).get(s.name) or (None if s.name in defs else T["names"].get(s.name))
                 if e:
                     if e[0] not in defs:
@@ -164,7 +169,7 @@ def main():
         a, b = arg("--wrong").split("=")
         b, _, d = b.partition("+")
         old = T["names"].get(a, [a, 0, None])
-        T["names"][a] = [b, int(d or "0", 0), old[2]]
+        T["names"][a] = T.setdefault("wrong", {})[a] = [b, int(d or "0", 0), old[2]]
         print(f"NEGATIVE TEST: {a}: {old} -> {T['names'][a]}")
     out = Path(arg("--out", R / "linked"))
     if out.exists():

@@ -1,5 +1,5 @@
 /* OS_exception of the NitroSDK: exception handler and its report. Contains the SDK's own assembly.
- * Public code: pret/pokediamond, arm9/lib/NitroSDK/src/OS_exception.c. Unchanged. */
+ * Public code: pret/pokediamond, arm9/lib/NitroSDK/src/OS_exception.c. Unchanged but for the names of the labels (n31). */
 #include "OS_exception.h"
 
 #include "nitro/types.h"
@@ -61,26 +61,26 @@ asm void OSi_ExceptionHandler(void)
     and r1, r1, #0x1f
 
     teq r1, #0x17
-    bne _020CCA38
+    bne notAbortMode
     bl OSi_GetAndDisplayContext
-    b _020CCA44
+    b contextShown
 
-_020CCA38:
+notAbortMode:
     teq r1, #0x1b
-    bne _020CCA44
+    bne contextShown
     bl OSi_GetAndDisplayContext
 
-_020CCA44:
+contextShown:
     ldr r12, =OSi_DebuggerHandler
     ldr r12, [r12]
     cmp r12, #0
 
-_020CCA50:
-    beq _020CCA50
+stopWithoutDebugger:
+    beq stopWithoutDebugger
 
-_020CCA54:
+stopWithDebugger:
     mov r0, r0
-    b _020CCA54
+    b stopWithDebugger
 
     ldmfd sp!, {r0-r3, r12, lr}
     mov sp, r12

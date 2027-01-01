@@ -1,10 +1,9 @@
-/* ov03_022341b4: hands the connection settings to another console by DS Download Play, for the Wi-Fi setup screen (move.c of
+/* move.c: hands the connection settings to another console by DS Download Play, for the Wi-Fi setup screen (move.c of
  * Nintendo's DWC utility). Our own C, but for one function:
  * Public code: pokebw2, lib/dwcutilui/src/move.c for 0x022341B4, with our names.
  * Definitions from the last address to the first: the compiler puts them out in reverse order. */
 #include "types.h"
-#include "shared/arm9_lib.h"
-#include "shared/arm9_lib_c.h"
+#include "shared/nitro_sdk.h"
 #include "ov03_util.h"
 
 /* the program that is sent */
@@ -28,159 +27,161 @@ typedef struct {
 } Ov03Move;
 
 /* the download library */
-const void *func_ov03_022496CC(void); /* DWCi_GetChildInfo */
-void func_ov03_022496DC(u8 *state, u8 *changed); /* DWCi_MOVGetStatus */
-void func_ov03_02249724(void); /* DWCi_MOVFramework */
-void func_ov03_02249B40(void); /* DWCi_MOVStartDownloadandBootChild */
-BOOL func_ov03_02249B80(void); /* DWCi_MOVStartAdmitChild */
-BOOL func_ov03_02249C68(void); /* DWCi_MOVFinalize */
-void func_ov03_02249D80(void *context, Ov03MoveGame *game); /* DWCi_MOVInit */
+const void *DWCi_GetChildInfo(void); /* DWCi_GetChildInfo */
+void DWCi_MOVGetStatus(u8 *state, u8 *changed); /* DWCi_MOVGetStatus */
+void DWCi_MOVFramework(void); /* DWCi_MOVFramework */
+void DWCi_MOVStartDownloadandBootChild(void); /* DWCi_MOVStartDownloadandBootChild */
+BOOL DWCi_MOVStartAdmitChild(void); /* DWCi_MOVStartAdmitChild */
+BOOL DWCi_MOVFinalize(void); /* DWCi_MOVFinalize */
+void DWCi_MOVInit(void *context, Ov03MoveGame *game); /* DWCi_MOVInit */
 
-void func_ov03_022344BC(Ov03Task *task, void *arg);
-void func_ov03_022341B4(Ov03Task *task, void *arg);
+void move_taskEnd(Ov03Task *task, void *arg);
+void taskFramework(Ov03Task *task, void *arg);
 
-Ov03MoveGame data_0225088C = {
+/* 0x0225088C */
+Ov03MoveGame MOVDATA = {
     "dwc:/move/child.srl", 0, 0, "dwc:/move/banner.char", "dwc:/move/banner.plt", 0x159, 0,
 };
-Ov03Move *data_02253A74;
+/* 0x02253A74 */
+Ov03Move *MemMov;
 
 /* 0x02234518 DWCi_MOVlInit */
-void func_ov03_02234518(Ov03MoveCallback callback)
+void DWCi_MOVlInit(Ov03MoveCallback callback)
 {
     Ov03MoveGame game;
 
-    data_02253A74 = func_ov03_0224BB48(sizeof(Ov03Move), 32);
-    data_02253A74->callback = callback;
-    data_02253A74->pending = FALSE;
-    data_02253A74->ended = FALSE;
-    game = data_0225088C;
-    game.name = func_ov03_022340AC(data_02253A7C, 0);
-    game.introduction = func_ov03_022340AC(data_02253A7C, 1);
-    game.maxPlayers = func_ov03_02233A78() + '1';
-    func_ov03_02249D80(data_02253A74->context, &game);
-    if (!func_ov03_02249B80()) {
-        sub_02006fdc();
+    MemMov = DWCi_HEAPlAlloc(sizeof(Ov03Move), 32);
+    MemMov->callback = callback;
+    MemMov->pending = FALSE;
+    MemMov->ended = FALSE;
+    game = MOVDATA;
+    game.name = DWCi_MSGlGet(DWCiMsgCmn, 0);
+    game.introduction = DWCi_MSGlGet(DWCiMsgCmn, 1);
+    game.maxPlayers = DWCi_Language() + '1';
+    DWCi_MOVInit(MemMov->context, &game);
+    if (!DWCi_MOVStartAdmitChild()) {
+        OS_Terminate();
     }
-    data_02253A74->task = func_ov03_0224CD08(0, func_ov03_022341B4, 0, 120);
+    MemMov->task = DWCi_TSKlForm(0, taskFramework, 0, 120);
 }
 
 /* 0x022344F8 DWCi_MOVlEnd */
-void func_ov03_022344F8(void)
+void DWCi_MOVlEnd(void)
 {
-    func_ov03_0224CD08(0, func_ov03_022344BC, 0, 120);
+    DWCi_TSKlForm(0, move_taskEnd, 0, 120);
 }
 
 /* 0x022344BC taskEnd */
-void func_ov03_022344BC(Ov03Task *task, void *arg)
+void move_taskEnd(Ov03Task *task, void *arg)
 {
-    if (func_ov03_02249C68()) {
-        data_02253A74->ended = TRUE;
-        func_ov03_0224CC54(0, task);
+    if (DWCi_MOVFinalize()) {
+        MemMov->ended = TRUE;
+        DWCi_TSKlDelete(0, task);
     }
 }
 
 /* 0x022344A0 DWCi_MOVlIsEnd */
-BOOL func_ov03_022344A0(void)
+BOOL DWCi_MOVlIsEnd(void)
 {
-    return data_02253A74 == 0;
+    return MemMov == 0;
 }
 
 /* 0x02234488 DWCi_MOVlChangeCallback */
-void func_ov03_02234488(Ov03MoveCallback callback)
+void DWCi_MOVlChangeCallback(Ov03MoveCallback callback)
 {
-    data_02253A74->callback = callback;
+    MemMov->callback = callback;
 }
 
 /* 0x0223447C DWCi_MOVlAdmitChild */
-void func_ov03_0223447C(void)
+void DWCi_MOVlAdmitChild(void)
 {
-    func_ov03_02249B40();
+    DWCi_MOVStartDownloadandBootChild();
 }
 
 /* 0x02234460 DWCi_MOVlGetChild */
-const void *func_ov03_02234460(void)
+const void *DWCi_MOVlGetChild(void)
 {
-    return data_02253A74->user;
+    return MemMov->user;
 }
 
 /* the SDK's inline function over MIi_CpuCopy16 (mi.h); the ROM works out the target before the call that gives the source */
 static inline void MI_CpuCopy16(const void *src, void *dest, u32 size)
 {
-    sub_0200745c(src, dest, size);
+    MIi_CpuCopy16(src, dest, size);
 }
 
 /* 0x022341B4 taskFramework: tells the callback what happened; the states are those of the SDK's Download Play example (public code) */
-void func_ov03_022341B4(Ov03Task *task, void *arg)
+void taskFramework(Ov03Task *task, void *arg)
 {
     u8 state;
     u8 changed;
 
-    func_ov03_02249724();
-    if (data_02253A74->pending && !data_02253A74->ended) {
-        if (data_02253A74->callback == 0) {
+    DWCi_MOVFramework();
+    if (MemMov->pending && !MemMov->ended) {
+        if (MemMov->callback == 0) {
             return;
         }
-        data_02253A74->callback(OV03_MOVE_ENTERED);
+        MemMov->callback(OV03_MOVE_ENTERED);
         return;
     }
-    func_ov03_022496DC(&state, &changed);
+    DWCi_MOVGetStatus(&state, &changed);
     switch (state) {
     case 5: /* a child has entered */
         if (!changed) {
             return;
         }
-        MI_CpuCopy16(func_ov03_022496CC(), data_02253A74->user, 0x16);
-        if (data_02253A74->callback != 0) {
-            data_02253A74->callback(OV03_MOVE_ENTERED);
+        MI_CpuCopy16(DWCi_GetChildInfo(), MemMov->user, 0x16);
+        if (MemMov->callback != 0) {
+            MemMov->callback(OV03_MOVE_ENTERED);
             return;
         }
-        data_02253A74->pending = TRUE;
+        MemMov->pending = TRUE;
         return;
     case 13: /* the child has left */
         if (!changed) {
             return;
         }
-        if (data_02253A74->callback != 0) {
-            data_02253A74->callback(OV03_MOVE_CHILD_LEFT);
+        if (MemMov->callback != 0) {
+            MemMov->callback(OV03_MOVE_CHILD_LEFT);
             return;
         }
-        data_02253A74->pending = TRUE;
+        MemMov->pending = TRUE;
         return;
     case 20: /* the connection has ended */
     case 23:
         if (!changed) {
             return;
         }
-        if (data_02253A74->callback != 0) {
-            data_02253A74->callback(OV03_MOVE_ENDED);
+        if (MemMov->callback != 0) {
+            MemMov->callback(OV03_MOVE_ENDED);
             return;
         }
-        data_02253A74->pending = TRUE;
+        MemMov->pending = TRUE;
         return;
     case 26: /* cancelled or an error */
     case 29:
         if (!changed) {
             return;
         }
-        if (data_02253A74->callback != 0) {
-            data_02253A74->callback(OV03_MOVE_FAILED);
+        if (MemMov->callback != 0) {
+            MemMov->callback(OV03_MOVE_FAILED);
             return;
         }
-        data_02253A74->pending = TRUE;
+        MemMov->pending = TRUE;
         return;
     case 12: /* sent */
         if (!changed) {
             return;
         }
-        if (data_02253A74->callback != 0) {
-            data_02253A74->callback(OV03_MOVE_DONE);
+        if (MemMov->callback != 0) {
+            MemMov->callback(OV03_MOVE_DONE);
             return;
         }
-        data_02253A74->pending = TRUE;
+        MemMov->pending = TRUE;
         return;
     case 34: /* all over */
-        func_ov03_0224CC54(0, task);
-        func_ov03_0224BAD4(&data_02253A74);
+        DWCi_TSKlDelete(0, task);
+        DWCi_HEAPlFree_(&MemMov);
         return;
     case 1: /* ready, starting, waiting for a child */
     case 2:

@@ -1,7 +1,8 @@
-/* ov03_0222facc: files, buttons and text by language and layout, for the Wi-Fi setup screen (common.c of Nintendo's DWC utility).
+/* common.c (ov03, 0x0222FACC): files, buttons and text by language and layout, for the Wi-Fi setup screen (common.c of Nintendo's DWC utility).
  * Our own C. Definitions from the last address to the first: the compiler puts them out in reverse order. */
 #include "types.h"
-#include "shared/arm9_lib_e.h"
+#include "shared/nitro_sdk.h"
+#include "shared/runtime.h"
 #include "ov03_util.h"
 
 typedef struct {
@@ -12,91 +13,97 @@ typedef struct {
 } Ov03TextBox;
 
 /* per language */
-const u32 data_0224F7EC[6] = { 0x480, 0x280, 0x280, 0x280, 0x280, 0x280 };
-const Ov03Point data_0224F804[6] = { { 107, 34 }, { 108, 34 }, { 124, 34 }, { 93, 34 }, { 95, 34 }, { 125, 34 } };
-const Ov03TextBox data_0224F7E4 = { 13, 60, 230, 94 }; /* the message under a string */
-const Ov03TextBox data_0224F7DC = { 13, 40, 230, 112 }; /* the message alone */
-const char data_0224F7D4[] = "jefgis";
-char data_022539F0[0x40];
+/* 0x0224F7EC */
+const u32 FONT_FLAG[6] = { 0x480, 0x280, 0x280, 0x280, 0x280, 0x280 };
+/* 0x0224F804 */
+const Ov03Point C_MESSAGE_U[6] = { { 107, 34 }, { 108, 34 }, { 124, 34 }, { 93, 34 }, { 95, 34 }, { 125, 34 } };
+/* 0x0224F7E4 */
+const Ov03TextBox A_MESSAGE_U = { 13, 60, 230, 94 }; /* the message under a string */
+/* 0x0224F7DC */
+const Ov03TextBox common_A_MESSAGE = { 13, 40, 230, 112 }; /* the message alone */
+/* 0x0224F7D4 */
+const char LANG_TBL[] = "jefgis";
+/* 0x022539F0 */
+char common_file[0x40];
 
 /* 0x0222FD00 DWCi_Char: 'x' stands for no language, 'y' for one file for all but Japanese */
-char *func_ov03_0222FD00(const char *path)
+char *DWCi_Char(const char *path)
 {
     s32 language;
 
-    sub_0201dc40(data_022539F0, path, sizeof(data_022539F0) - 1);
+    strncpy(common_file, path, sizeof(common_file) - 1);
     if (path[5] == 'x') {
-        return data_022539F0;
+        return common_file;
     }
-    language = func_ov03_02233A78();
+    language = DWCi_Language();
     if (path[5] == 'y' && language != 0) {
-        return data_022539F0;
+        return common_file;
     }
-    data_022539F0[5] = data_0224F7D4[language];
-    return data_022539F0;
+    common_file[5] = LANG_TBL[language];
+    return common_file;
 }
 
 /* 0x0222FCB8 DWCi_CMNlLoadResource; s32 without a return, see ov03_util.h */
-s32 func_ov03_0222FCB8(const char *path, void (*upload)(const void *src, u32 offset, u32 size))
+s32 DWCi_CMNlLoadResource(const char *path, void (*upload)(const void *src, u32 offset, u32 size))
 {
     u32 size;
     void *data;
 
-    data = func_ov03_02249F1C(func_ov03_0222FD00(path), &size, 4);
-    sub_02005ce4(data, size);
+    data = DWCi_ARClReadEx(DWCi_Char(path), &size, 4);
+    DC_FlushRange(data, size);
     upload(data, 0, size);
-    func_ov03_02249EE0(data);
+    DWCi_ARClRelease(data);
 }
 
 /* 0x0222FC68 DWCi_CMNlStep */
-void func_ov03_0222FC68(s32 variant)
+void DWCi_CMNlStep(s32 variant)
 {
     u32 layout;
 
-    func_ov03_02233AC4(&layout, 0);
+    DWCi_GetParam_(&layout, 0);
     if (layout == 1) {
-        func_ov03_02245904(variant);
+        DWCi_STEPlBegin(variant);
     } else if (layout == 2) {
-        func_ov03_02245364(variant);
+        DWCi_STEPlChange(variant);
     }
 }
 
 /* 0x0222FC30 DWCi_CMNlButton */
-void func_ov03_0222FC30(s32 variant)
+void DWCi_CMNlButton(s32 variant)
 {
     u32 layout;
 
-    func_ov03_02233AC4(0, &layout);
+    DWCi_GetParam_(0, &layout);
     if (layout == 1) {
-        func_ov03_0222F89C(variant);
+        DWCi_BTNlInit(variant);
     }
 }
 
 /* 0x0222FBB4 DWCi_CMNlMsgDraw */
-void func_ov03_0222FBB4(s32 msgIndex)
+void DWCi_CMNlMsgDraw(s32 msgIndex)
 {
-    Ov03Text *text = func_ov03_0224B334(0, 0);
-    u16 *str = func_ov03_022340AC(data_02253A7C, msgIndex);
+    Ov03Text *text = DWCi_FNTlFormBgEx(0, 0);
+    u16 *str = DWCi_MSGlGet(DWCiMsgCmn, msgIndex);
 
-    func_ov03_0224B034(text, data_0224F7DC.x, data_0224F7DC.y, data_0224F7DC.width, data_0224F7DC.height, 2,
-                       func_ov03_0222FACC(), str);
-    func_ov03_0224AF54(text);
+    DWCi_FNTlDrawRect(text, common_A_MESSAGE.x, common_A_MESSAGE.y, common_A_MESSAGE.width, common_A_MESSAGE.height, 2,
+                       DWCi_CMNlFontFlag(), str);
+    DWCi_FNTlRenewBg(text);
 }
 
 /* 0x0222FAEC DWCi_CMNlMsgNameDraw */
-void func_ov03_0222FAEC(const void *str, s32 msgIndex)
+void DWCi_CMNlMsgNameDraw(const void *str, s32 msgIndex)
 {
-    Ov03Text *text = func_ov03_0224B334(0, 0);
-    u16 *msg = func_ov03_022340AC(data_02253A7C, msgIndex);
+    Ov03Text *text = DWCi_FNTlFormBgEx(0, 0);
+    u16 *msg = DWCi_MSGlGet(DWCiMsgCmn, msgIndex);
 
-    func_ov03_0224B034(text, data_0224F7E4.x, data_0224F7E4.y, data_0224F7E4.width, data_0224F7E4.height, 2,
-                       func_ov03_0222FACC(), msg);
-    func_ov03_0224B178(text, data_0224F804[func_ov03_02233A78()].x, data_0224F804[func_ov03_02233A78()].y, 2, 0x209, str);
-    func_ov03_0224AF54(text);
+    DWCi_FNTlDrawRect(text, A_MESSAGE_U.x, A_MESSAGE_U.y, A_MESSAGE_U.width, A_MESSAGE_U.height, 2,
+                       DWCi_CMNlFontFlag(), msg);
+    DWCi_FNTlDraw(text, C_MESSAGE_U[DWCi_Language()].x, C_MESSAGE_U[DWCi_Language()].y, 2, 0x209, str);
+    DWCi_FNTlRenewBg(text);
 }
 
 /* 0x0222FACC DWCi_CMNlFontFlag */
-u32 func_ov03_0222FACC(void)
+u32 DWCi_CMNlFontFlag(void)
 {
-    return data_0224F7EC[func_ov03_02233A78()];
+    return FONT_FLAG[DWCi_Language()];
 }
